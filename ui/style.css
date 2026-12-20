@@ -57,3 +57,7 @@ body.reduced .management-page,body.reduced .transfer-page{transform:none;transit
 .scene-grid .pin-scene{grid-column:1/-1}
 .scene-grid .select-trigger{display:flex;justify-content:space-between;align-items:center}
 .scene-grid .select-label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* The player continues running while the listener looks through the window. */
+#return-player:not([hidden]){display:block;position:fixed;inset:0;width:100%;height:100%;z-index:200;border:0;background:transparent;outline:none;cursor:pointer}
+body.clean-view :is(#pages,#room-transport,.shade,.settings-wash){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.clean-view #wallpaper-stack{transform:none!important}

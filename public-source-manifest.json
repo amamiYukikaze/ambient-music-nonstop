@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -24,8 +24,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12171,
-      "sha256": "37660a44df450f77ddd767b5176f446ea971ff6e927d093158e75273e653cc57"
+      "bytes": 12500,
+      "sha256": "a9ffa53de5407b04fa0b6fa0d5f503ca37bfd1c7564b69d0d0ad230a5b0f6caa"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -190,12 +190,12 @@
     {
       "path": "docs/CLEAN_WINDOWS_ACCEPTANCE.md",
       "bytes": 6612,
-      "sha256": "296ab7d31bd017843a9867da55e62a264f56bccb805b1d3894ef53d5c9da1cfe"
+      "sha256": "1745dc0bdb34612080e2c868bed8c54ddd502dab6b54e1146946ef2c8b6fd8ca"
     },
     {
       "path": "docs/PUBLIC_RELEASE_CHECKLIST.md",
-      "bytes": 3676,
-      "sha256": "1083b763f69a9b13b0c032090c311bf877bb55784340fba0ec11292dde6ce989"
+      "bytes": 3678,
+      "sha256": "c1d0997e076ef60fc9dcc939d0a96ec6444c307de8649218af0ff7db1f5d10b8"
     },
     {
       "path": "docs/RECOVERY_AND_UPGRADE.md",
@@ -221,6 +221,11 @@
       "path": "docs/RELEASE_NOTES_1.4.0.md",
       "bytes": 2394,
       "sha256": "da574b6e368c7efcf9f47bdd3ec3a5b3f9ea8c4b305ce5602620b2e8cf1ac5a3"
+    },
+    {
+      "path": "docs/RELEASE_NOTES_1.5.0.md",
+      "bytes": 1960,
+      "sha256": "0cac955ac7676d20aa7ddb9043e85fb4d8dbd6836e1d1cfd746337c0e946a887"
     },
     {
       "path": "docs/ROOM_V13.md",
@@ -275,12 +280,12 @@
     {
       "path": "package-lock.json",
       "bytes": 26200,
-      "sha256": "c75ad578ece906041e3331dd42d6c673e20a18a636edabc8d729b0609d66183a"
+      "sha256": "352d75b4a208da3de5ec16a6cc0856742e8ba74ac62d98bf02de751c71f5ccda"
     },
     {
       "path": "package.json",
       "bytes": 716,
-      "sha256": "5c8bcc3f720bf5f8a8468a9935a00bf97a2f50ed38cc1691eedbe18612f8eaa7"
+      "sha256": "683a6edd763900ce8e7d69f97efea801d9d10497bc05bd8fe0ad4facb8c9719f"
     },
     {
       "path": "pytest.ini",
@@ -299,8 +304,8 @@
     },
     {
       "path": "scripts/export-wallpaper.cjs",
-      "bytes": 1211,
-      "sha256": "8c3afcf16d19f5fca3475aa42329d16c2958eb36d57035679aaf9395f518b214"
+      "bytes": 1259,
+      "sha256": "9214cf1cbe1cd6eace7ee592d2264b124ca7ca909e165599776c34b14e519c50"
     },
     {
       "path": "scripts/generate_sa3_worker.py",
@@ -324,13 +329,13 @@
     },
     {
       "path": "scripts/package.cjs",
-      "bytes": 2951,
-      "sha256": "2ad22902bc769b9df584323a34aef2e538d8663d2f40e1af7d508b8842791927"
+      "bytes": 2976,
+      "sha256": "9601621fdbe77fccb7ba696d2a41b075bd0872e70ac38e74398bfabe7dcfa2ca"
     },
     {
       "path": "scripts/public-files.json",
-      "bytes": 12914,
-      "sha256": "9bae7c195e75218d8ee37c8e3952c54462d8745fc1cfebf9e9034912b37e9abe"
+      "bytes": 13058,
+      "sha256": "179551b7187900a3dd19758eafe3a3d5a0e36b9ea45b79125c20f71491134b1d"
     },
     {
       "path": "scripts/qc_worker.py",
@@ -414,8 +419,8 @@
     },
     {
       "path": "scripts/verify-package.cjs",
-      "bytes": 5031,
-      "sha256": "798471100fa184ace9dfebe159875f6874bab51a065fbcd7a7b5d211bc06fccb"
+      "bytes": 5061,
+      "sha256": "0af49a0fa2ba56eefb241dfa922e6f785fe718b9f14c85ec37c811089610770f"
     },
     {
       "path": "scripts/verify-public-index.cjs",
@@ -429,8 +434,8 @@
     },
     {
       "path": "scripts/wallpaper.html",
-      "bytes": 4664,
-      "sha256": "132b8fe3a36fb606cac5a4b3bd72423dc76c48b58566f29267bf2a0182e943ef"
+      "bytes": 4695,
+      "sha256": "dcf40b97ae75b2589a0469a084f34333f6320a67ef46006e81e8b2a426ceb353"
     },
     {
       "path": "scripts/window_visibility.py",
@@ -573,6 +578,11 @@
       "sha256": "21fea7cf60dc828d77b0d77e2f9ac9a547f18b30d566b30d26eb62a624abee2e"
     },
     {
+      "path": "tests/living.test.cjs",
+      "bytes": 2481,
+      "sha256": "7b3c6fb5cd20ff30e28d6d5bde2cdeef564dfe7047628c52c94e89abfca407be"
+    },
+    {
       "path": "tests/release-source.test.cjs",
       "bytes": 3290,
       "sha256": "b79235c7729642d16c1152ba09b1b1e9df3d5f4abb9d81bdf3a81394dfd0ad37"
@@ -694,8 +704,8 @@
     },
     {
       "path": "ui/app.js",
-      "bytes": 24080,
-      "sha256": "21fe0c0f91ac49674b8852f5aafdb5adb7027389cd2a5f731de0fb782083faba"
+      "bytes": 24812,
+      "sha256": "e28a8ba609a95c99ff12fee32814416916fa6d4dc3b3a7af2e358f47489c48cd"
     },
     {
       "path": "ui/assets/brand.png",
@@ -1493,6 +1503,16 @@
       "sha256": "74a83f3fc3a3b9fe324bd6d971515c0f82555ec0a8fcbd6eea6035f9aaad9b2c"
     },
     {
+      "path": "ui/glass.js",
+      "bytes": 2629,
+      "sha256": "4a4707f81b431c35ea88e12264150f01511c3f0c48beaf10940710a235e4c543"
+    },
+    {
+      "path": "ui/hair.js",
+      "bytes": 9689,
+      "sha256": "6544c7d59a99f6681940d38ca2b8ec3b09f8e2f17af65f3855b280ae7971346c"
+    },
+    {
       "path": "ui/home-brightness.css",
       "bytes": 754,
       "sha256": "1cefb9a1f7bda8fe17ca9216649e0291a7e5064975f18a1221d98993b658c0f9"
@@ -1509,13 +1529,18 @@
     },
     {
       "path": "ui/index.html",
-      "bytes": 9882,
-      "sha256": "ac90d70fc6af4a2cd3dea985647b98a831d39a778e0e54ee777d460421b5f205"
+      "bytes": 10352,
+      "sha256": "08bb87588dfd9f0b3dcab1a14b5e58c98fac83cf87f9bab74862fbc3393e1df4"
     },
     {
       "path": "ui/library-settings.js",
       "bytes": 13245,
       "sha256": "4f36bf65faedcb460addb039cb99da4eb9625d4e52ded9959122fd9a510e719a"
+    },
+    {
+      "path": "ui/living.js",
+      "bytes": 8666,
+      "sha256": "b6ffb7e07cfae0883a40f8bbd09874482ef3898a8e8da2624c952f135624f2d0"
     },
     {
       "path": "ui/mix-editor.js",
@@ -1544,8 +1569,8 @@
     },
     {
       "path": "ui/painting.js",
-      "bytes": 4099,
-      "sha256": "6c84cf919937f0246a6538968d7c85c82155c8ece0f716f3bbd229fc62bee1b8"
+      "bytes": 4149,
+      "sha256": "76d21d8c2b9ab0d15bb9ca408fe80c413eddf5055cba54d79d3b09d24f3843ad"
     },
     {
       "path": "ui/pool-chart.js",
@@ -1553,9 +1578,14 @@
       "sha256": "f8cde6c541ab04f8031b8aefd5a4f5017acb2d6c8b4c82aca20c1679e35f8c74"
     },
     {
+      "path": "ui/portraits.js",
+      "bytes": 12945,
+      "sha256": "485a5fa165cfc3fdf70b0310d89dedccac70e97a40a592f87be920f1e52d3b2c"
+    },
+    {
       "path": "ui/room-atmosphere.js",
-      "bytes": 7081,
-      "sha256": "d3a00aa46c7ab78229e1c1f840e0470dafdda79d8dc6528201e000ca124a6708"
+      "bytes": 7084,
+      "sha256": "71237ce47a60dd3d86f3154dc7cad29cfd4a6ef364741d21bcef97da7f0cc735"
     },
     {
       "path": "ui/room-interactions.css",
@@ -1634,8 +1664,8 @@
     },
     {
       "path": "ui/style.css",
-      "bytes": 40098,
-      "sha256": "f0751623b89d42d3f120910dd8a8c0f7021ee7e11d9abbd05520f8ffc2413289"
+      "bytes": 40544,
+      "sha256": "149d220d9768d1c99938eb31296b143d8b61a57a2f55d31cfa638b6ecf223342"
     },
     {
       "path": "ui/typography.css",

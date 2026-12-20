@@ -43,7 +43,7 @@ async function switchView(){
  if(seq!==token)return;
  const last=atmosphere.art;
  get('wallpaper-stack').querySelectorAll('.wallpaper').forEach(el=>{if(el!==last)el.remove()});
- image.dataset.scene=id;image.className='wallpaper';fx.before(image);atmosphere.setScene(scene,image);current=id;
+ image.dataset.scene=id;image.className='wallpaper';fx.before(image);atmosphere.setScene(scene,image);current=id;document.body.dataset.scene=id;
  if(last)setTimeout(()=>last.remove(),2200);
 }
 for(const [id,list] of Object.entries({style:names,place:{auto:'随曲风',...LOCATIONS},period:{auto:'随时间',...PERIODS},sky:SKIES})){

@@ -1,9 +1,11 @@
+import {LivingRoom} from './living.js';
 import {coverPoint} from './scenes.js';
 const palette={amber:'255,191,99',sun:'255,224,162',ice:'166,209,243',mint:'201,234,163',steam:'243,242,237',shade:'0,0,0'};
 function sprite(color){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${color},.9)`);g.addColorStop(.25,`rgba(${color},.46)`);g.addColorStop(.6,`rgba(${color},.09)`);g.addColorStop(1,`rgba(${color},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return c;}
-/** Pre-rendered soft sprites; one capped-resolution canvas, no video or WebGL. */
+/** Capped 2D effects with an optional WebGL2 stage behind the particles. */
 export class RoomAtmosphere{
  constructor(canvas,getEffects){
+  this.living=new LivingRoom(canvas);
   this.canvas=canvas;this.ctx=canvas.getContext('2d');this.getEffects=getEffects;
   this.sprites=Object.fromEntries(Object.entries(palette).map(([k,v])=>[k,sprite(v)]));
   this.last=0;this.frames=0;this.totalMs=0;this.maxMs=0;this.lastAnchors={};this.time=0;
@@ -11,7 +13,7 @@ export class RoomAtmosphere{
  setScene(scene,art){
   this.scene=scene;this.art=art;this.changed=performance.now();this.clear();
  }
- clear(){this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);}
+ clear(){this.living.hide();this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);}
  draw(t){
   const {scene,art}=this,options=this.getEffects();
   if(!scene||scene.custom||!options.enabled){
@@ -23,7 +25,8 @@ export class RoomAtmosphere{
   const step=Math.min((t-(this.previousDraw||t))/1000,.12);
   this.previousDraw=t;this.last=t-((t-this.last)%(1000/18));this.time+=step;
   const start=performance.now(),w=this.canvas.width,h=this.canvas.height;
-  this.clear();
+  this.ctx.clearRect(0,0,w,h);
+  this.step=step;
   if(w&&h)this.paint(scene,this.time,Math.min(1,Math.max(0,(t-this.changed)/1750)),w,h,art,options);
   this.ctx.globalAlpha=1;this.ctx.globalCompositeOperation='source-over';
   this.frames++;const ms=performance.now()-start;this.totalMs+=ms;this.maxMs=Math.max(this.maxMs,ms);
@@ -33,6 +36,8 @@ export class RoomAtmosphere{
   const c=this.ctx,unit=Math.max(w/1672,h/941)*1672,P=(x,y)=>coverPoint(x,y,w,h,1672,941,scene.focus),draw=(key,x,y,rx,ry,a,angle=0)=>{c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=opacity*a;c.drawImage(this.sprites[key],-rx,-ry,rx*2,ry*2);c.restore();};
   const level=id=>layers.get(id)||0;
   const [left,top]=P(0,0),[right,bottom]=P(1,1);
+  const amount=Math.max(0,Math.min(1,(performance.now()-this.changed-2400)/900));
+  this.living.render(art,scene,t,this.step||0,layers,amount);
   const {sky,period,environment:place}=scene;
   const dim=period==='twilight'||period==='night';
   const wind=level('wind');
@@ -44,28 +49,20 @@ export class RoomAtmosphere{
   if(sky!=='clear'){
    const rain=sky==='rain',strength=level(rain?'rain':'snow');
    c.lineCap='round';
-   for(let i=0;i<150+strength*65;i++){
+   for(let i=0;i<(rain?45:150)+strength*65;i++){
     const z=random(i+41),age=t*(.5+z);
     const y=(random(i)+age*(rain?.48:.043))%1;
     const x=(random(i+9)+.012*Math.sin(age+i)+100-age*(.009+wind*.05))%1;
     const p=P(x,y);
     if(rain){
-     c.globalAlpha=opacity*(.13+.21*z);c.strokeStyle='#c7deef';c.lineWidth=unit*(.00042+z*.00052);
+     c.globalAlpha=opacity*(.05+.105*z);c.strokeStyle='#c7deef';c.lineWidth=unit*(.00042+z*.00052);
      c.beginPath();c.moveTo(...p);c.lineTo(...P(x-(.002+wind*.006)*z,y+.008+.017*z));c.stroke();
     }else{
      c.globalAlpha=opacity*(.27+.5*z);c.fillStyle='#f3f8ff';
      c.beginPath();c.arc(...p,unit*(.00046+.0012*z),0,Math.PI*2);c.fill();
     }
    }
-   if(rain){
-    // Small rivulets move at different speeds on the outer glass.
-    for(let i=0;i<19;i++){
-     const y=(random(i+7)+t*(.014+.04*random(i)))%1;
-     const x=.08+.76*random(i+28)+.0014*Math.sin(55*y+i);
-     draw('ice',...P(x,y),unit*.0016,unit*.003,.64);
-     draw('ice',...P(x,y-.016),unit*.00074,unit*.017,.26);
-    }
-   }
+
   }
   if(water&&sky!=='snow'){
    const center=scene.style==='guzheng'&&place==='forest'?.305:.334;
@@ -101,6 +98,7 @@ export class RoomAtmosphere{
   // Remove all outdoor particles hidden by the actual frame, desk and character.
   c.save();c.globalAlpha=1;c.globalCompositeOperation='destination-out';
   c.drawImage(art.occlusion,left,top,right-left,bottom-top);c.restore();
+  this.living.foreground(c,scene,left,top,right-left,t,amount);
   const heat=Math.max(level('fireplace'),sky==='clear'?level('campfire')*.35:0);
   if(heat)draw('amber',...P(.16,.81),unit*.26,unit*.19,heat*(.16+.018*Math.sin(3.4*t)));
   c.globalCompositeOperation='screen';

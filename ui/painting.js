@@ -7,20 +7,15 @@ async function decode(src){
  const img=new Image();img.src=src;
  await img.decode();return img;
 }
-function specks(ctx,weather,night){
+function specks(ctx,night){
  // Keep the weather visible even when battery saver stops the motion canvas.
  let seed=3917;
  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
- const snow=weather==='snow';
- ctx.save();
- for(let i=0;i<(snow?820:1650);i++){
+  ctx.save();
+ for(let i=0;i<820;i++){
   const x=W*rand(),y=H*rand(),size=rand()**2;
   ctx.globalAlpha=(.10+size*.44)*(night ? .87:1);
-  if(snow){
-   ctx.fillStyle='#fcfdff';ctx.beginPath();ctx.arc(x,y,.46+size*1.84,0,Math.PI*2);ctx.fill();
-  }else{
-   ctx.strokeStyle='#d9e7f8';ctx.lineWidth=.4+size*.48;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-1-size*2,y+5+size*15);ctx.stroke();
-  }
+  ctx.fillStyle='#fcfdff';ctx.beginPath();ctx.arc(x,y,.46+size*1.84,0,Math.PI*2);ctx.fill();
  }
  ctx.restore();
 }
@@ -38,7 +33,7 @@ function exterior(ctx,image,scene){
  veil.addColorStop(.56,'rgba('+tone+','+(night ? .13:.26)+')');
  veil.addColorStop(1,'rgba('+tone+','+(wet ? .12:.32)+')');
  ctx.fillStyle=veil;ctx.fillRect(0,0,W,H);
- specks(ctx,scene.sky,night);
+ if(snow)specks(ctx,night);
 }
 export function setClock(el,date=new Date()){
  if(!el.roomClock)return;
@@ -81,15 +76,20 @@ export async function paintScene(scene,customImage,resolve=file=>file){
  const [bg,frame,desk]=await Promise.all([scene.asset,scene.frame,scene.overlay].map(file=>decode(resolve('assets/'+file+'.webp'))));
  const art=bitmap(),ctx=art.getContext('2d',{alpha:false});
  exterior(ctx,bg,scene);
+ const sky=bitmap();sky.getContext('2d').drawImage(art,0,0);art.plates=[sky];
  art.lights=scene.period==='night'||scene.period==='twilight'?sparkleMap(ctx):[];
  const mask=bitmap(1000,563),alpha=mask.getContext('2d');
  const sun={morning:.94,day:1,twilight:.88,night:.72}[scene.period];
  for(const img of [frame,desk]){
   alpha.drawImage(img,0,0,mask.width,mask.height);
-  ctx.save();
+  const plate=bitmap();
+  const layer=plate.getContext('2d');
+  layer.save();
   const level=(img===desk?sun:sun**1.3)*(scene.sky==='rain' ? .90:1);
-  ctx.filter='brightness('+level+') saturate('+(scene.sky==='clear'?1:.87)+')';
-  ctx.drawImage(img,0,0,W,H);ctx.restore();
+  layer.filter='brightness('+level+') saturate('+(scene.sky==='clear'?1:.87)+')';
+  layer.drawImage(img,0,0,W,H);layer.restore();
+  if(img===frame){plate.roomClock=scene.clock;setClock(plate);}
+  art.plates.push(plate);ctx.drawImage(plate,0,0);
  }
  art.occlusion=mask;art.roomClock=scene.clock;setClock(art);
  return art;

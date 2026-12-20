@@ -36,7 +36,7 @@ const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)e
 const text=(id,value)=>morphText($(id),value);
 function toast(message){text('toast',message);$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),5000);}
 function weather(){return resolveWeather(layers,weatherMode);}
-const audio=new RoomAudio(api,toast,()=>{if(!audio.blocked){preferences.playing=audio.playing;save();}renderPlayback();refresh().catch(e=>toast(e.message));});
+const audio=new RoomAudio(api,toast,()=>{if(!audio.blocked){preferences.playing=audio.playing;save();}renderPlayback();updateScene();refresh().catch(e=>toast(e.message));});
 audio.setVolume(Math.max(0,Math.min(100,Number(preferences.volume)||0))/100);
 if(preferences.style)audio.style=({bright_piano:'daily_piano',hybrid:'orchestral'})[preferences.style]||preferences.style;
 const canvas=visuals(audio,()=>({layers,weather:weatherMode,enabled:preferences.effects!==false})),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
@@ -57,7 +57,8 @@ async function updateScene(force=false){
  if(!layersReady)return;
  const now=Date.now(),hour=new Date(now).getHours();
  const {viewLocation:environment='auto',viewPeriod:period='auto',viewStyle='auto'}=preferences;
- const style=viewStyle==='auto'?audio.style:viewStyle;
+ const playingStyle=(audio.playing&&audio.current?.track.style)||audio.style;
+ const style=viewStyle==='auto'?playingStyle:viewStyle;
  const manual=[environment,period,viewStyle].some(v=>v!=='auto');
  const selected=followPlace(layers,now,force);
  clearTimeout(sceneTimer);
@@ -198,6 +199,21 @@ setInterval(()=>refresh().catch(e=>toast(`服务连接中断：${e.message}`)),7
 attachHomeBrightness({navigation,toast});
 management=librarySettings({api,audio,navigation,getState:()=>state,refresh,restoreLayers:()=>{for(const [id,v] of layers)audio.layer(id,v).catch(e=>toast(e.message));}});
 sharedTransport(navigation);
+const returnToPlayer=$('return-player');
+function cleanView(enabled){
+ document.body.classList.toggle('clean-view',enabled);
+ $('pages').inert=$('room-transport').inert=enabled;
+ returnToPlayer.hidden=!enabled;
+ (enabled?returnToPlayer:$('scenery')).focus({preventScroll:true});
+}
+$('scenery').onclick=()=>cleanView(true);
+returnToPlayer.onclick=()=>cleanView(false);
+window.addEventListener('keydown',e=>{
+ if(!returnToPlayer.hidden&&e.key==='Escape'){
+  e.preventDefault();e.stopPropagation();cleanView(false);
+ }
+},true);
+window.addEventListener('wheel',e=>{if(!returnToPlayer.hidden)e.stopPropagation();},{capture:true,passive:true});
 Promise.all([management.recover().then(refresh),outputReady]).then(()=>{if(Number.isFinite(preferences.volume)){$('music-volume').value=String(preferences.volume);audio.setVolume(preferences.volume/100);}canvas.reduce(Boolean(preferences.reduced)||matchMedia('(prefers-reduced-motion: reduce)').matches);$('motion').setAttribute('aria-pressed',String(canvas.reduced));for(const [id,v] of Object.entries(preferences.layers||{}))if(state.ambience.some(x=>x.id===id))setLayer(id,Math.max(0,Math.min(1,Number(v)||0)));layersReady=true;updateScene(true);if(migrated)toast('旧画作已切换为随曲风变化的窗景。');if(preferences.playing&&!audio.playing)audio.toggle().catch(e=>toast(e.message));}).catch(e=>toast(e.message));setInterval(updateScene,60000);
 
 document.addEventListener('dblclick',e=>{if(e.target.closest('button,input,textarea,label,select,a,dialog,[role=button],[role=combobox],[popover]'))return;getSelection()?.removeAllRanges();window.ambient.window('fullscreen');});

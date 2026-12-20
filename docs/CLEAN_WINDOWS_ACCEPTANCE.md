@@ -6,7 +6,7 @@
 
 ## 发行物与安装
 
-1. 将发行 ZIP 和 `SHA256SUMS.txt` 复制到机器。在 PowerShell 执行 `Get-FileHash -Algorithm SHA256 .\Ambient-Music-Nonstop-1.4.0-win32-x64.zip`，与摘要逐字符比对。
+1. 将发行 ZIP 和 `SHA256SUMS.txt` 复制到机器。在 PowerShell 执行 `Get-FileHash -Algorithm SHA256 .\Ambient-Music-Nonstop-1.5.0-win32-x64.zip`，与摘要逐字符比对。
 2. 解压到中文用户目录中的 `Apps\栖声 Release Test`，运行完整包中的 EXE。记录 SmartScreen/签名提示；当前无代码签名证书的构建不得记为签名通过。
 3. 首次拒绝设备读取，确认不能安装且提示明确。再允许并安装，确认不弹 PowerShell 交互确认、不调用系统 Python/uv/FFmpeg、不要求 D: 盘。
 4. 在下载过程中关闭窗口，再打开并重试。确认安装完成前不会进入播放器，错误可以重试，模型/曲库未提前创建音乐。记录安装日志与耗时。

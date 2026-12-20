@@ -8,7 +8,7 @@ for(const file of require('./public-files.json').files){
   assets[file.slice(3)]='data:image/webp;base64,'+fs.readFileSync(path.join(root,file)).toString('base64');
 }
 if(Object.keys(assets).length!==144)throw Error('Missing room artwork');
-const sources=['framing.js','assets/rooms.js','scenes.js','painting.js','room-atmosphere.js'].map(f=>
+const sources=['framing.js','assets/rooms.js','scenes.js','painting.js','glass.js','portraits.js','hair.js','living.js','room-atmosphere.js'].map(f=>
  fs.readFileSync(path.join(ui,f),'utf8').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n');
 const names=Object.fromEntries(require('../server/styles.json').map(s=>[s.id,s.name]));
 const html=fs.readFileSync(path.join(__dirname,'wallpaper.html'),'utf8')
