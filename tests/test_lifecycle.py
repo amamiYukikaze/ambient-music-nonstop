@@ -48,7 +48,8 @@ def full_play(lib,id):
 def test_weighted_refill_converges_by_counts_and_respects_disabled(system):
     _,_,queue,config=system
     enabled=list(config.STYLE_MAP);sizes={s:0 for s in enabled}
-    assert config.STYLE_MAP['lofi']['weight']+config.STYLE_MAP['ambient']['weight']==60
+    assert sum(s['weight'] for s in config.STYLE_MAP.values())==100
+    assert config.STYLE_MAP['winterlake']['weight']==10
     for i in range(10000):
         selected=queue.refill_style(sizes,enabled)
         sizes[selected]+=1
@@ -64,10 +65,10 @@ def test_every_new_style_requests_major(system):
         id=queue.enqueue(style,180)
         p=json.loads(db.rows('SELECT params FROM jobs WHERE id=?',(id,))[0]['params'])
         if style=='guzheng':
-            assert p['tonal_policy']=='gong-pentatonic-prompt-only'
+            assert p['tonal_policy']=='major-v6'
             assert p['bpm'] is None and p['timesignature']=='free'
-            assert p['prompt'] in cfg.STYLE_MAP[style]['prompts']
-            assert p['model_variant']=='stable-audio-3-medium'
+            assert p['key'] in p['prompt'] and '{tonic}' not in p['prompt']
+            assert p['model_variant']=='ace-music-v1-flash'
             continue
         assert p['key'].endswith(' Major') and p['key'] in p['prompt']
         assert p['tonal_policy']=='major-v6'
@@ -92,19 +93,18 @@ def test_repeated_style_rejection_cannot_starve_other_styles(system):
     assert queue.style_retry_after('guitar')==0
 
 
-def test_sa3_specialist_recipes_keep_major_tempo_and_independent_backends(system):
+def test_all_builtin_recipes_use_flash_and_expand_their_conditioning(system):
     db,_,queue,cfg=system
-    for style in ['daily_piano','orchestral','guitar','artcore']:
+    assert len(cfg.STYLE_MAP)==8
+    for style in cfg.STYLE_MAP:
         id=queue.enqueue(style,180)
         p=json.loads(db.rows('SELECT params FROM jobs WHERE id=?',(id,))[0]['params'])
-        assert p['model_variant']=='stable-audio-3-medium'
+        assert p['model_variant']=='ace-music-v1-flash'
         assert p['key'].endswith(' Major') and p['key'] in p['prompt']
-        assert f'{p["bpm"]} BPM' in p['prompt'] and '{bpm}' not in p['prompt']
-        assert p['prompt'].startswith('TrackType: Instrument' if style in ('guitar','daily_piano') else 'TrackType: Music')
+        if p['bpm'] is not None:
+            assert str(p['bpm']) in p['prompt']
+        assert '{' not in p['prompt'] and not p['prompt'].startswith('TrackType:')
         assert p['duration']==180 and not p['lm_enabled']
-    assert cfg.STYLE_MAP['lofi']['model_variant']=='acestep-v15-turbo'
-    assert cfg.STYLE_MAP['ambient']['model_variant']=='stable-audio-3-medium'
-    assert cfg.STYLE_MAP['anime_daily']['model_variant']=='acestep-v15-sft'
 
 
 def test_recipe_change_releases_cooldown_and_preserves_historical_log_model(system):
@@ -124,7 +124,7 @@ def test_recipe_change_releases_cooldown_and_preserves_historical_log_model(syst
     assert historical=={'model_variant':'acestep-v15-sft','model_name':'ACE-Step 1.5 SFT'}
     new=queue.enqueue('guitar');db.event('generation_started','test',new)
     current=db.rows("SELECT model_variant,model_name FROM events WHERE code='generation_started'")[0]
-    assert current=={'model_variant':'stable-audio-3-medium','model_name':'Stable Audio 3 Medium'}
+    assert current=={'model_variant':'ace-music-v1-flash','model_name':'ACE Music v1 Flash · Q4'}
 
 
 def test_refill_plan_matches_producer_and_exposes_underrepresented_style(system):
@@ -138,7 +138,7 @@ def test_refill_plan_matches_producer_and_exposes_underrepresented_style(system)
     plan=queue.refill_plan();first=plan['priority'][0]
     assert first['style']==queue.refill_style(sizes,list(sizes))=='daily_piano'
     assert first['target_percent']==10 and first['current_percent']<2
-    assert first['model']=='Stable Audio 3 Medium' and plan['basis']=='tracks'
+    assert first['model']=='ACE Music v1 Flash · Q4' and plan['basis']=='tracks'
     with db.connection() as c:c.execute('UPDATE tracks SET bytes=bytes*20')
     assert queue.refill_plan()==plan
     with db.connection() as c:c.execute("UPDATE settings SET value='[]' WHERE key='enabled_styles'")
@@ -235,7 +235,9 @@ def test_live_inference_lease_prevents_restart_stealing_job(system):
 
 
 def test_crashed_retry_cannot_reuse_stale_worker_success(system):
-    db,_,q,cfg=system;id=q.enqueue();job=db.rows('SELECT * FROM jobs')[0]
+    db,_,q,cfg=system
+    cfg.STYLE_MAP['lofi']['model_variant']='acestep-v15-turbo'
+    id=q.enqueue();job=db.rows('SELECT * FROM jobs')[0]
     work=cfg.DATA/'staging'/id;work.mkdir()
     (work/'result.json').write_text(json.dumps({'success':True,'path':'obsolete.wav'}))
     (work/'qc-result.json').write_text(json.dumps({'success':True}))
@@ -256,6 +258,7 @@ def test_crashed_retry_cannot_reuse_stale_worker_success(system):
 
 def test_sa3_dispatch_keeps_free_rhythm_and_actual_fallback_duration(system):
     db,_,q,cfg=system
+    cfg.STYLE_MAP['guzheng']['model_variant']='stable-audio-3-medium'
     id=q.enqueue('guzheng',180);job=db.rows('SELECT * FROM jobs')[0]
     for name in ['model_config.json','model.safetensors','t5gemma-b-b-ul2/model.safetensors','t5gemma-b-b-ul2/tokenizer.json']:
         p=cfg.DATA/'models/stable-audio-3-medium'/name;p.parent.mkdir(parents=True,exist_ok=True);p.touch()
@@ -311,7 +314,7 @@ def test_api_requires_token_and_validates_mutations(system,monkeypatch):
     from fastapi.testclient import TestClient
     from server.app import app
     from server import provisioning
-    monkeypatch.setattr(provisioning,'model_status',lambda:[{'id':'acestep-v15-turbo','installed':True,'eligible':True}])
+    monkeypatch.setattr(provisioning,'model_status',lambda:[{'id':system[3].STYLE_MAP['lofi']['model_variant'],'installed':True,'eligible':True}])
     with TestClient(app) as client:
         assert client.get('/state').status_code==401
         client.headers['x-ambient-token']='test-token-not-a-secret'

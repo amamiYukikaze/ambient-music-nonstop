@@ -8,7 +8,7 @@
 
 本地 AI 音乐生成 · 持续轮转的私人曲库 · 环境声混合 · 会呼吸的窗边风景
 
-Windows x64 · Electron + Python · ACE-Step 1.5 / Stable Audio 3 Medium
+Windows x64 · Electron + Python · ACE Music v1 Flash / ACE-Step 1.5 / Stable Audio 3 Medium
 
 </div>
 
@@ -16,13 +16,17 @@ Windows x64 · Electron + Python · ACE-Step 1.5 / Stable Audio 3 Medium
 
 栖声先在后台生成音乐，经过检查、响度处理和重复筛选后进入本地曲库。播放器从库存取用音乐，播放到设定次数后自动退休、补充。目标是让音乐成为生活空间的一部分。
 
+[1.4.0 预发布说明](docs/RELEASE_NOTES_1.4.0.md) · 新版分层窗景和低功耗模式
+
+![放学以后 · 站前的雨](docs/screenshots/station.png)
+
 ## 在房间里
 
-- **本地生成**：按曲风使用 ACE Turbo、ACE SFT 或 SA3 Medium；任务失败有原因记录，CUDA OOM 有恢复与回退流程。
-- **八种默认声音**：窗边咖啡、云间慢拍、城市晨光、放学以后、庭园来信、空谷听泉、木色午后、星河涌动。支持编辑或新增配方。
+- **本地生成**：按曲风使用 Flash、ACE Turbo、ACE SFT 或 SA3 Medium；任务失败有原因记录，CUDA OOM 有恢复与回退流程。
+- **八种默认声音**包括窗边咖啡、云间慢拍、城市晨光、放学以后、庭园来信、空谷听泉、木色午后、冬湖微光。支持编辑或新增配方。
 - **会更新的曲库**：按可播放曲目数量分配库存；容量默认 10 GB，完整播放四次后退休，可在高级设置调整。
 - **环境声叠加**：雨、海、森林、火炉、列车等独立音量；支持导入 2 秒至 3 分钟的录音、名称与图标；关闭声音层后释放解码缓存。
-- **窗边风景**：36 张内置插画随曲风、环境声和时间变化。支持导入图片、指定关联和主体裁切焦点。
+- **窗边风景**：八间独立的房间，四种地点、四个时段和晴雨雪共 384 种组合。支持导入图片、指定关联和主体裁切焦点。
 - **桌面体验**：鼠标牵引的玻璃控件、呼吸浮动、频谱与光影；同一组播放器随页面移动，设置中常驻右上角。内置 D-DIN 字体，双击非控件区域全屏。支持 WMI 的 Windows 内置屏幕可调亮度。
 
 ## 第一次打开
@@ -143,3 +147,14 @@ v1.0 的工程验证与人工验收应分别记录；干净 Windows/NVIDIA 安�
 音频可视化的思路参考 [LyciaMusic](https://github.com/Billy636/LyciaMusic)，本项目以 Web Audio 实现。音乐模型来自 [ACE-Step](https://github.com/ace-step/ACE-Step-1.5) 与 [Stable Audio 3](https://github.com/Stability-AI/stable-audio-3)。
 
 应用源码采用 [AGPL-3.0](LICENSE)。模型权重、环境录音与依赖各自保留原许可证，应用源码许可不替代模型条款。录音来源见 [素材清单](builtin-ambience/manifest.json)，其余见 [第三方说明](THIRD_PARTY_NOTICES.md)。
+
+## 1.4.0 分层窗景与 Flash 配置
+
+1.4.0 的八种配方均以 ACE Music v1 Flash 为默认模型。冬湖微光保留原有提示词。窗边咖啡用分段主脉冲检查持续变速和节拍丢失，城市晨光使用有呼吸感的独奏钢琴，放学以后突出木管与拨弦问答。大调与音色检查用于初筛，不能保证主观听感。首次设置时，本机引擎与设备条件符合要求就可勾选 Flash。只装了 ACE-Step 或 SA3 时，向导会根据可用模型分配曲风。
+
+窗景可以跟随曲风、环境声和本机时钟，也可以单独选择画面曲风、地点、时段和天气。清晨为 05–08 时，白天为 08–17 时，黄昏为 17–20 时，其余为夜晚。固定画作保留个人导入图片，旧版内置插画已退役。改动画面曲风、地点或时段会回到组合模式。
+
+[ACE Music](https://acemusic.ai) v1 Flash 通过 [audio.cpp](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.8-mr3-acemusic) 的 Windows x64 CUDA 13.3 CLI 离线生成。
+压缩包不包含模型、引擎和个人曲库。使用 Flash 前需在数据目录 tools/audio-v0.9.8-mr3-acemusic 下放置该版本的 audiocpp_cli.exe、bin 包的 DLL、LICENSE 以及 cudart 包的 DLL。
+在模型目录 ace-music-v1-flash 下放置 [Q4_0 权重及随附许可](https://huggingface.co/audio-cpp/ACE-Music-V1-Flash-GGUF/tree/992ec990d757354e82d0854ef2a00e7950a8c6c6)。
+模型受 ACE Music v1 Flash Community License 约束，另见该目录的 LICENSE 和 NOTICE。请保留署名及链接。

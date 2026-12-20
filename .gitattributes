@@ -4,3 +4,4 @@
 *.opus binary
 *.woff2 binary
 *.npz binary
+*.webp binary

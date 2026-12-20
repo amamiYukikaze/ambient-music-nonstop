@@ -17,6 +17,7 @@ from .embedding import compare
 from .library import maintenance
 from .locks import InferenceLease
 from .models import MODELS
+from . import flash
 from .tonality import MAJOR_KEYS, condition
 from .operation_lock import gate,exclusive
 from .migration import manager as migration
@@ -32,22 +33,33 @@ def enqueue(style='lofi',duration=None):
     if len(rows("SELECT id FROM jobs WHERE status IN ('queued','running','processing')"))>=10:
         raise ValueError('Queue full')
     spec=STYLE_MAP[style]; rnd=random.SystemRandom(); id=uuid.uuid4().hex
-    p=dict(style=style,prompt=rnd.choice(spec['prompts']),bpm=rnd.randint(*spec['bpm']) if spec.get('bpm') else None,
+    # Cycle through all arrangements before repeating one, including across restarts.
+    prompts=spec['prompts']
+    history=rows("SELECT json_extract(params,'$.arrangement') idx,json_extract(params,'$.position') pos FROM jobs WHERE style=? AND json_extract(params,'$.prompt_revision')=? ORDER BY created DESC,rowid DESC LIMIT ?",
+                 (style,spec.get('prompt_revision','2026-09-24-initial'),len(prompts)))
+    position=(history[0]['pos']+1)%len(prompts) if history and type(history[0]['pos']) is int else 0
+    recent={entry['idx'] for entry in history[:max(position,1)]} if len(prompts)>1 else set()
+    index=rnd.choice([i for i in range(len(prompts)) if i not in recent])
+    p=dict(style=style,arrangement=index,position=position,prompt=prompts[index],bpm=rnd.randint(*spec['bpm']) if spec.get('bpm') else None,
            prompt_revision=spec.get('prompt_revision','2026-09-24-initial'),model_variant=spec.get('model_variant','acestep-v15-turbo'),
            key=rnd.choice(spec.get('keys',MAJOR_KEYS)),timesignature=spec.get('timesignature','4'),
            seed=rnd.randrange(1,2**31),duration=duration or cfg['duration'],vram_gb=cfg['vram_gb'],lm_enabled=spec.get('lm_enabled',False),encoding=spec.get('encoding',{'codec':'opus','bitrate_kbps':128}))
     p['tonal_policy']=spec.get('tonal_policy','major-v6')
     p['shift']=spec.get('shift',1.0)
-    p['prompt']=p['prompt'].replace('{bpm}',str(p['bpm'])).replace('{key}',p['key'])
+    p['prompt']=p['prompt'].replace('{bpm}',str(p['bpm'])).replace('{key}',p['key']).replace('{tonic}',p['key'].split()[0])
+    if style=='guitar':
+        for beats,meter in [('6/8','6'),('3/4','3'),('4/4','4')]:
+            if beats in p['prompt']:p['timesignature']=meter
     if p['tonal_policy']=='major-v6':
-        if p['model_variant']=='stable-audio-3-medium':
-            # Keep upstream AudioSparx TrackType at the beginning; do not inject
-            # the cafe-specific quiet-energy wording into fast Artcore.
-            p['prompt']+=f' Entirely in {p["key"]}, bright major harmony throughout, stable major tonic and affirmative phrase endings; no minor-key sections or melancholy mood.'
+        if p['model_variant']==flash.ID:
+            if p['key'] not in p['prompt']:p['prompt']+=f" Warm major harmony in {p['key']}."
+        elif p['model_variant']=='stable-audio-3-medium':
+            # Preserve AudioSparx headers and condition with positive language.
+            if p['key'] not in p['prompt']:
+                p['prompt']+=f' Bright {p["key"]} throughout, radiant major thirds and clear major cadences.'
         else:p['prompt']=condition(p['prompt'],p['key'])
     if p['model_variant']=='stable-audio-3-medium':
         p['duration']=max(120,min(180,p['duration']))
-        if style=='guzheng':p['key']='Chinese gong mode / major pentatonic (prompt only)'
     with connection() as db:
         db.execute('INSERT INTO jobs(id,style,status,created,updated,params) VALUES(?,?,?,?,?,?)',(id,style,'queued',now(),now(),json.dumps(p)))
     event('job_queued',style,id)
@@ -123,8 +135,10 @@ class Producer:
         variant=p.get('model_variant','acestep-v15-turbo')
         if variant not in MODELS:return self.fail(job,'model_load_error','Unknown model variant')
         sa3=variant=='stable-audio-3-medium'
-        model_root=configured_model_root('stable-audio-3-medium' if sa3 else 'ace-step')
-        if sa3:
+        model_root=configured_model_root(variant if sa3 or variant==flash.ID else 'ace-step')
+        if variant==flash.ID:
+            required=flash.required(model_root)
+        elif sa3:
             required=[SA3_PYTHON]+[model_root/name for name in ['model_config.json','model.safetensors','t5gemma-b-b-ul2/model.safetensors','t5gemma-b-b-ul2/tokenizer.json']]
         else:
             required=[model_root/'checkpoints'/name for name in [variant+'/model.safetensors','Qwen3-Embedding-0.6B/model.safetensors','vae/diffusion_pytorch_model.safetensors']]
@@ -139,9 +153,13 @@ class Producer:
         req=work/'request.json'; req.write_text(json.dumps(p),encoding='utf8')
         # A restart/retry must never treat an earlier worker's result as fresh output.
         for name in ('result.json','qc-result.json'):(work/name).unlink(missing_ok=True)
-        code=self.invoke('generate_sa3_worker.py' if sa3 else 'generate_worker.py',req,DATA/'.log'/f'{id}.log',7200 if sa3 else 1800)
-        if not (work/'result.json').exists():return self.fail(job,'generation_error',f'Inference worker exited {code} without result')
-        result=json.loads((work/'result.json').read_text(encoding='utf8'))
+        if variant==flash.ID:
+            result=flash.render(self,p,DATA/'.log'/f'{id}.log')
+            (work/'result.json').write_text(json.dumps(result),encoding='utf8')
+        else:
+            code=self.invoke('generate_sa3_worker.py' if sa3 else 'generate_worker.py',req,DATA/'.log'/f'{id}.log',7200 if sa3 else 1800)
+            if not (work/'result.json').exists():return self.fail(job,'generation_error',f'Inference worker exited {code} without result')
+            result=json.loads((work/'result.json').read_text(encoding='utf8'))
         if not result['success']:return self.fail(job,result['error_code'],result['error'])
         p.update(source=result['path'],duration=result.get('duration_requested',p['duration'])); req.write_text(json.dumps(p),encoding='utf8')
         with connection() as db:db.execute("UPDATE jobs SET status='processing',updated=? WHERE id=?",(now(),id))

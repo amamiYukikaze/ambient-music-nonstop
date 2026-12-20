@@ -8,7 +8,7 @@ const {exportSource}=require('./release-source.cjs');
  const relative=path.relative(root,out);if(!relative||relative.startsWith('..')||path.isAbsolute(relative))throw Error('Package output must be inside the project');
  const cachedElectron=path.join(root,'artifacts/electron');
  const source=exportSource(root,path.join(root,'dist','package-source-'+require('../package.json').version+'-'+Date.now()));
- const dirs=await packager({ dir:source,out,electronVersion:require('../package.json').devDependencies.electron,...(fs.existsSync(cachedElectron)?{electronZipDir:cachedElectron}:{}),name:'Ambient Music Nonstop',icon:path.join(source,'desktop/icon.ico'),platform:'win32',arch:'x64',overwrite:true,asar:true,
+ const dirs=await packager({ dir:source,out,electronVersion:require('../package.json').devDependencies.electron,...(fs.existsSync(path.join(cachedElectron,`electron-v${require('../package.json').devDependencies.electron}-win32-x64.zip`))?{electronZipDir:cachedElectron}:{}),name:'Ambient Music Nonstop',icon:path.join(source,'desktop/icon.ico'),platform:'win32',arch:'x64',overwrite:true,asar:true,
    ignore:[/^\/builtin-ambience/,/^\/tests/,/^\/\.git/,/^\/\.pytest_cache/,/^\/docs/,/^\/server/,/^\/scripts/],prune:true });
  for(const dir of dirs){
   const target=path.join(dir,'resources/backend');fs.mkdirSync(target,{recursive:true});
@@ -22,7 +22,7 @@ const {exportSource}=require('./release-source.cjs');
   fs.mkdirSync(path.join(dir,'builtin-ambience'),{recursive:true});
   for(const file of ['manifest.json','provenance.json'])fs.copyFileSync(path.join(source,'builtin-ambience',file),path.join(dir,'builtin-ambience',file));
   fs.mkdirSync(path.join(dir,'docs'),{recursive:true});
-  for(const file of ['RECOVERY_AND_UPGRADE.md','CLEAN_WINDOWS_ACCEPTANCE.md','RELEASE_NOTES_1.0.md','RELEASE_NOTES_1.0.1.md','RELEASE_NOTES_1.0.2.md'])fs.copyFileSync(path.join(source,'docs',file),path.join(dir,'docs',file));
+  for(const file of ['RECOVERY_AND_UPGRADE.md','CLEAN_WINDOWS_ACCEPTANCE.md','RELEASE_NOTES_1.0.md','RELEASE_NOTES_1.0.1.md','RELEASE_NOTES_1.0.2.md','RELEASE_NOTES_1.4.0.md'])fs.copyFileSync(path.join(source,'docs',file),path.join(dir,'docs',file));
  }
  console.log(dirs.join('\n'));
  fs.writeFileSync(path.join(out,'build-source.json'),JSON.stringify({source,directories:dirs},null,2)+'\n');

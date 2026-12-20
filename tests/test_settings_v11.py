@@ -157,3 +157,19 @@ def test_first_setup_saves_pins_and_queues_real_recipe(system,monkeypatch):
     assert prefs.read_config()['settings']['style_pins']==['lofi']
     job=db.rows('SELECT params FROM jobs')[0]
     assert json.loads(job['params'])['model_variant']=='acestep-v15-turbo'
+
+def test_first_setup_uses_verified_flash_across_styles(system,monkeypatch):
+    db,prefs,p,root=system
+    from server.config import STYLE_MAP
+    from server import flash
+    cfg=prefs.read_config()
+    cfg['setup'].update(models_verified=True,models=['acestep-v15-turbo',flash.ID],
+                        hardware={'ace':True,'sa3':False,'gpus':[{'vram_gb':8}]})
+    prefs.write_config(cfg)
+    monkeypatch.setattr(p,'model_status',lambda:[{'id':flash.ID,'installed':True,'eligible':True}])
+    monkeypatch.setattr(p,'flash_supported',lambda hw:True)
+    monkeypatch.setattr(p.shutil,'disk_usage',lambda _:type('Disk',(),{'free':100_000_000_000})())
+    weights={s:100 if s=='lofi' else 0 for s in STYLE_MAP}
+    p.begin_first(str(root/'first-library'),weights,list(STYLE_MAP))
+    assert all(s['model_variant']==flash.ID for s in prefs.read_config()['styles'])
+    assert json.loads(db.rows('SELECT params FROM jobs')[0]['params'])['model_variant']==flash.ID

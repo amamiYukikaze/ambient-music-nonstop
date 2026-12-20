@@ -25,11 +25,15 @@ try:
     meta['style_screen']=style_report
     (out/'style-report.json').write_text(json.dumps(style_report,indent=2),encoding='utf8')
     require_style(style_report)
-    if request.get('tonal_policy')=='major-v6':
+    if request.get('tonal_policy')=='major-v6' or request['style']=='guzheng':
         report=inspect_tonality(out/archive_file,request['key'])
         meta['tonality']=report
         (out/'tonality-report.json').write_text(json.dumps(report,indent=2),encoding='utf8')
         require_tonality(report)
+    if request['style']=='lofi' and request.get('bpm'):
+        from server.rhythm import inspect_groove, require_groove
+        meta['groove']=inspect_groove(out/archive_file,request['bpm'])
+        require_groove(meta['groove'])
     vector.tofile(out/'embedding.bin')
     signature.tofile(out/'fingerprint.bin')
     result=dict(success=True,qc=metrics,analysis=meta,archive_file=archive_file)

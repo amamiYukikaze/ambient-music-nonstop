@@ -245,7 +245,7 @@ def save_configuration(request:ConfigurationSave):
         for s in styles or []:
             old=STYLE_MAP.get(s['id'])
             if (not old or old['model_variant']!=s['model_variant']) and s['model_variant'] not in available:raise ValueError('请先安装并启用所选模型')
-            if s['id']=='guzheng' and s['model_variant']!='stable-audio-3-medium':raise ValueError('空谷听泉必须使用 SA3')
+            if s['id']=='guzheng' and s['model_variant'] not in ('stable-audio-3-medium','ace-music-v1-flash'):raise ValueError('空谷听泉需要 Flash 或 SA3')
             if s!=old:s['prompt_revision']='user-'+now()
         if 'style_weights' in values:
             w=values['style_weights']
@@ -274,7 +274,7 @@ def edit_styles(styles:list[dict]):
     for s in styles:
         old=STYLE_MAP.get(s.get('id'))
         if (not old or s.get('model_variant')!=old.get('model_variant')) and s.get('model_variant') not in eligible:raise HTTPException(400,'请先验证设备并下载所选模型')
-        if s.get('id')=='guzheng' and s.get('model_variant')!='stable-audio-3-medium':raise HTTPException(400,'空谷听泉必须使用 SA3')
+        if s.get('id')=='guzheng' and s.get('model_variant') not in ('stable-audio-3-medium','ace-music-v1-flash'):raise HTTPException(400,'空谷听泉需要 Flash 或 SA3')
     try:return replace_styles(styles)
     except (ValueError,TypeError) as e:raise HTTPException(400,str(e))
 

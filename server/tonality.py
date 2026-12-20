@@ -1,4 +1,4 @@
-"""Major conditioning and conservative tonal diagnostics, not note transcription."""
+"""Require evidence of major tonality in the recording as well as in the request."""
 import numpy as np
 from .qc import Rejection, decode
 
@@ -9,8 +9,8 @@ MINOR = np.array([6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17])
 
 def condition(prompt, key):
     if key not in MAJOR_KEYS:raise ValueError('Only configured major keys are allowed for new music')
-    return (f'Entirely in {key}, bright major-key harmony throughout, warm contentment and quiet optimism. '
-            'Stable major tonic, affirmative phrase endings; no minor-key sections or melancholy mood. '+prompt)
+    return (f'Bright {key} throughout. Sunny, buoyant instrumental. '
+            'Emphasize the major third, clear tonic and uplifting dominant to tonic cadences. '+prompt)
 
 
 def summarize(chroma, key):
@@ -27,13 +27,27 @@ def summarize(chroma, key):
     best=int(np.argmax(scores));margin=float(scores[minor]-scores[major])
     windows=[score(c.mean(axis=1)) for c in np.array_split(chroma,min(12,chroma.shape[1]),axis=1)]
     minor_share=float(np.mean([s[12:].max()-s[:12].max()>.08 for s in windows]))
-    reject_minor=bool(scores[minor]>.65 and margin>.12 and minor_share>=.65)
-    return dict(method_version=3,method='harmonic CQT / Krumhansl-Schmuckler profile correlation',
+    # Reject inconclusive takes too. Relative major/minor ties are common in
+    # sparse music, so this intentionally trades some yield for bright harmony.
+    reason=major_rejection(float(scores[best]),margin,minor_share)
+    return dict(method_version=4,method='harmonic CQT / Krumhansl-Schmuckler profile correlation',
         estimated_key=f'{NOTES[best%12]} {"Major" if best<12 else "Minor"}' if scores[best]>=.5 else 'Undetermined',
         requested_key=key,score=float(scores[best]),minor_over_major_margin=margin,
         minor_window_fraction=minor_share,
-        rejected=reject_minor,reason='strong_minor_evidence' if reject_minor else None,
+        rejected=bool(reason),reason=reason,
         note='Heuristic screening, not verified transcription or mood judgment. Relative modes, ornaments and overtones are ambiguous; listening review remains required.')
+
+def major_rejection(score, margin, minor_share):
+    if not np.isfinite([score,margin,minor_share]).all() or score<.5:
+        return 'undetermined_tonality'
+    if margin>.12 and minor_share>=.65:
+        return 'strong_minor_evidence'
+    if margin>-.025:
+        return 'major_not_established'
+    if minor_share>=.5:
+        return 'sustained_minor_sections'
+    return None
+
 
 def inspect_tonality(path, key):
     import librosa

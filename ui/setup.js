@@ -25,7 +25,7 @@ export async function ensureSetup(api){
   }catch(e){error(e);}await pause(1200);}})();
  }
  async function library(){
-  stage(2);const {config}=await api('GET','/configuration');const sa3=config.setup.models?.includes('stable-audio-3-medium');const styles=config.styles.filter(s=>sa3||s.id!=='guzheng');
+  stage(2);const {config}=await api('GET','/configuration');const sa3=config.setup.models?.includes('stable-audio-3-medium');const flash=config.setup.models?.includes('ace-music-v1-flash');const styles=config.styles.filter(s=>sa3||flash||s.id!=='guzheng');
   content.innerHTML='<h3>选择要留在房间里的声音</h3><p class="fine">拖动一项时，其他未固定的项目按原比例共同让出或补回。未选曲风不会自动生成。</p><div id="setup-style-checks" class="choice-grid"></div><div id="setup-mix"></div><label class="field-label">音乐保存位置</label><output id="setup-library-path" class="path-display"></output><div id="setup-library-actions" class="inline-actions"></div>';
   let path=config.settings.library_path;content.querySelector('#setup-library-path').textContent=path;
   let selected=new Set(styles.filter(s=>config.settings.enabled_styles.includes(s.id)).map(s=>s.id));if(!selected.size)selected=new Set(styles.map(s=>s.id));
@@ -35,7 +35,15 @@ export async function ensureSetup(api){
  }
  async function models(){
   stage(1);const {config}=await api('GET','/configuration');let hw=config.setup.hardware;if(!hw?.ace){device();return;}
-  content.innerHTML=`<h3>让旋律在本机生长</h3><p class="fine">ACE Turbo 是基础模型。SA3 需要在 Hugging Face 接受条款并获得访问权限；账户登录与模型授权是两件事。Token 仅用于本次下载，不写入应用配置。</p><label class="choice"><input id="setup-sa3" type="checkbox" ${hw.sa3?'checked':'disabled'}>使用 Stable Audio 3 Medium${hw.sa3?'':' · 设备未达支持门槛'}</label><label class="choice"><input id="setup-sft" type="checkbox">同时下载 ACE-Step SFT（可选）</label><p class="fine">只使用 ACE 时，空谷听泉禁用，其余曲风使用 Turbo。已有完整模型可选择同一总目录进行校验。</p><div class="inline-actions" id="hf-actions"></div><label class="field-label">Hugging Face 只读 Token（可留空，使用本机 HF 登录）<input id="setup-token" type="password" autocomplete="off" spellcheck="false"></label><label class="field-label">模型总目录<output id="setup-model-dir" class="path-display"></output></label><label class="choice"><input id="setup-local" type="checkbox">仅校验已有文件</label><div class="inline-actions" id="model-actions"></div><progress id="setup-download" max="100" value="0"></progress><p id="setup-download-detail" class="fine"></p>`;
+  content.innerHTML=`<h3>让旋律在本机生长</h3><p class="fine">ACE Turbo 是基础模型。SA3 需要在 Hugging Face 接受条款并获得访问权限；账户登录与模型授权是两件事。Token 仅用于本次下载，不写入应用配置。</p><label class="choice"><input id="setup-sa3" type="checkbox" ${hw.sa3?'checked':'disabled'}>使用 Stable Audio 3 Medium${hw.sa3?'':' · 设备未达支持门槛'}</label><label class="choice"><input id="setup-sft" type="checkbox">同时下载 ACE-Step SFT（可选）</label><p class="fine">只使用 ACE-Step 时，空谷听泉禁用，其余曲风使用 Turbo。已有完整模型可选择同一总目录进行校验。</p><div class="inline-actions" id="hf-actions"></div><label class="field-label">Hugging Face 只读 Token（可留空，使用本机 HF 登录）<input id="setup-token" type="password" autocomplete="off" spellcheck="false"></label><label class="field-label">模型总目录<output id="setup-model-dir" class="path-display"></output></label><label class="choice"><input id="setup-local" type="checkbox">仅校验已有文件</label><div class="inline-actions" id="model-actions"></div><progress id="setup-download" max="100" value="0"></progress><p id="setup-download-detail" class="fine"></p>`;
+  const flash=(await api('GET','/setup')).models?.find(m=>m.id==='ace-music-v1-flash');
+  const flashChoice=document.createElement('input');
+  if(flash?.eligible){
+   const row=document.createElement('label');row.className='choice';
+   flashChoice.type='checkbox';flashChoice.id='setup-flash';flashChoice.checked=flash.installed;
+   row.append(flashChoice,'使用 ACE Music v1 Flash · 八种曲风（已检测到本机引擎）');
+   content.querySelector('#setup-sa3').closest('label').before(row);
+  }
   let path=config.paths.models;content.querySelector('#setup-model-dir').textContent=path;content.querySelector('#hf-actions').append(button('打开 SA3 授权页面 ↗',()=>window.ambient.hfHelp()));
   const consent=document.createElement('label');consent.className='choice';consent.innerHTML='<input id="setup-sa3-authorized" type="checkbox">已在 HF 模型页确认获得 SA3 访问权限（仅登录不够）';content.querySelector('#hf-actions').after(consent);
   const sa3Choice=content.querySelector('#setup-sa3');consent.hidden=!sa3Choice.checked;sa3Choice.addEventListener('change',()=>{consent.hidden=!sa3Choice.checked;});
@@ -54,7 +62,7 @@ export async function ensureSetup(api){
     if(!d.active){if(d.phase==='done'){actions.append(button('模型已就绪，继续 →',library));return;}if(d.error)throw Error(d.error);return;}await pause(700);
    }}finally{controls.forEach((n,i)=>{if(n.isConnected)n.disabled=previous[i];});}
   }
-  actions.append(button('下载 / 验证模型',async()=>{if(sa3Choice.checked&&!content.querySelector('#setup-sa3-authorized').checked)throw Error('请先打开 SA3 模型页，登录并确认已获得访问权限；也可取消 SA3，仅使用 ACE。');const models=['acestep-v15-turbo'];if(sa3Choice.checked)models.push('stable-audio-3-medium');if(content.querySelector('#setup-sft').checked)models.push('acestep-v15-sft');const input=content.querySelector('#setup-token'),token=input.value;input.value='';await api('POST','/setup/models',{models,directory:path,token:token||null,local_only:content.querySelector('#setup-local').checked});await monitor();}));
+  actions.append(button('下载 / 验证模型',async()=>{if(sa3Choice.checked&&!content.querySelector('#setup-sa3-authorized').checked)throw Error('请先打开 SA3 模型页，登录并确认已获得访问权限；也可取消 SA3，仅使用 ACE。');const models=['acestep-v15-turbo'];if(flashChoice.checked)models.push('ace-music-v1-flash');if(sa3Choice.checked)models.push('stable-audio-3-medium');if(content.querySelector('#setup-sft').checked)models.push('acestep-v15-sft');const input=content.querySelector('#setup-token'),token=input.value;input.value='';await api('POST','/setup/models',{models,directory:path,token:token||null,local_only:content.querySelector('#setup-local').checked});await monitor();}));
   const s=await api('GET','/setup');if(s.download.active)monitor().catch(error);else if(config.setup.models_verified)actions.append(button('使用已验证模型，继续 →',library));
  }
  function device(){stage(0);content.innerHTML='<h3>先了解这个房间的设备</h3><p class="management-intro">允许读取 CPU、内存容量、NVIDIA 显卡/驱动和磁盘可用空间吗？只在本机检查并保存结果，不上传设备信息。模型下载将连接 Hugging Face。</p><div class="requirement-grid"><article><h4>ACE-Step 1.5 Turbo</h4><p>Windows 10/11 x64<br>NVIDIA CUDA 显存 ≥4 GB<br>系统内存 ≥16 GB</p></article><article><h4>Stable Audio 3 Medium</h4><p>本应用保守支持门槛<br>NVIDIA 显存 ≥6 GB · 内存 ≥24 GB<br>运行时约需 16 GB 可用内存</p></article></div><p class="fine">暂不支持 AMD / Intel GPU、macOS、Linux 或纯 CPU 新安装。模型与运行环境另占空间，下载前会检查实际清单。</p><div id="scan-actions" class="inline-actions"></div><p id="hardware-result"></p>';

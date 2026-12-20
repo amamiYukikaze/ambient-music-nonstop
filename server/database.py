@@ -75,6 +75,7 @@ def initialize(recover=True):
     # Resolve custom identities only after validated user styles have been loaded.
     with connection() as db:
         placeholders=','.join('?' for _ in STYLE_MAP)
+        db.execute("UPDATE tracks SET status='review' WHERE style='artcore' AND status='ready'")
         db.execute(f"UPDATE jobs SET status='cancelled',error_code='style_retired',error='Category removed; submit a current recipe',updated=? WHERE style NOT IN ({placeholders}) AND status='queued'",(now(),*STYLE_MAP))
     # Only shipped filenames are repaired; replaced bytes and user imports survive.
     from .config import PROJECT

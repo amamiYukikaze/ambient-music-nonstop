@@ -9,7 +9,7 @@ export function coverLayout(w,h,iw=1672,ih=941,focus=[.74,.43]){
 }
 export function initializeFraming(scenes){
  function update(){document.querySelectorAll('.wallpaper').forEach(img=>{
-  const scene=scenes[img.dataset.scene],r=coverLayout(innerWidth,innerHeight,img.naturalWidth||1672,img.naturalHeight||941,scene?.focus);
+  const scene=scenes[img.dataset.scene],r=coverLayout(innerWidth,innerHeight,img.naturalWidth||img.width||1672,img.naturalHeight||img.height||941,scene?.focus);
   img.style.objectPosition=`${r.x}% ${r.y}%`;
  });}
  const stack=document.getElementById('wallpaper-stack');new MutationObserver(update).observe(stack,{childList:true});stack.addEventListener('load',update,true);window.addEventListener('resize',update);update();

@@ -64,7 +64,7 @@ def test_style_screen_rejects_lofi_and_accepts_reference_direction():
     from server.qc import Rejection as StyleRejection
     bank=np.load(Path(__file__).resolve().parents[1]/'server/style_reference_v5.npz')
     lofi=bank['text_vectors'][list(bank['text_labels']).index('lofi')]
-    for style in ['guitar','artcore','daily_piano','anime_daily']:
+    for style in ['guitar','guzheng','daily_piano','anime_daily']:
         with pytest.raises(StyleRejection,match='style_mismatch'):require_style(inspect_style(lofi,style))
         # Public source has text vectors only; private audio prototypes are
         # optional diagnostics and are never needed by this gate regression.

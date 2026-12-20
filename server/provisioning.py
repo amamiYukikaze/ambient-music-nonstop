@@ -11,8 +11,10 @@ from pathlib import Path
 from .config import DATA,model_root,STYLE_MAP
 from .preferences import read_config,update_config,save_settings
 from .operation_lock import exclusive
+from . import flash
 
 CATALOG={
+ flash.ID:('audio-cpp/ACE-Music-V1-Flash-GGUF',flash.REVISION,flash.ID,[flash.WEIGHT,'LICENSE*','NOTICE','README.md']),
  'acestep-v15-turbo':('ACE-Step/Ace-Step1.5','19671f406d603126926c1b7e2adc169acbcade22','ace-step/checkpoints',['acestep-v15-turbo/*','Qwen3-Embedding-0.6B/*','vae/*']),
  'acestep-v15-sft':('ACE-Step/acestep-v15-sft','c410d249e71ea9385a7b586865e65b1473e1098d','ace-step/checkpoints/acestep-v15-sft',['*']),
  'stable-audio-3-medium':('stabilityai/stable-audio-3-medium','27b5a21b791b1b033d193a9e1e3ce78493f102f9','stable-audio-3-medium',['model_config.json','model.safetensors','t5gemma-b-b-ul2/*','LICENSE*','README.md']),
@@ -46,14 +48,21 @@ def scan_device(consent):
     return result
 
 def required_paths(variant):
+    if variant==flash.ID:return flash.required(model_root(flash.ID))
     if variant=='stable-audio-3-medium':return [model_root('stable-audio-3-medium')/p for p in ('model.safetensors','model_config.json','t5gemma-b-b-ul2/model.safetensors','t5gemma-b-b-ul2/tokenizer.json')]
     return [model_root('ace-step')/'checkpoints'/p for p in (variant+'/model.safetensors','Qwen3-Embedding-0.6B/model.safetensors','vae/diffusion_pytorch_model.safetensors')]
+
+def flash_supported(hw):
+    gpus=(hw or {}).get('gpus') or []
+    gpu=gpus[0] if isinstance(gpus,list) and gpus and isinstance(gpus[0],dict) else {}
+    vram=gpu.get('vram_gb')
+    return bool(hw and hw.get('ace') and isinstance(vram,(int,float)) and vram>=7.8 and flash.CLI.is_file())
 
 def model_status():
     from .models import MODELS
     cfg=read_config();hw=cfg.get('setup',{}).get('hardware');legacy=cfg.get('setup',{}).get('legacy_adopted',False)
     return [{**v,'id':k,'installed':all(p.is_file() and p.stat().st_size>0 for p in required_paths(k)),
-             'eligible':bool(legacy or (hw and hw['sa3' if k.startswith('stable') else 'ace']))} for k,v in MODELS.items()]
+             'eligible':flash_supported(hw) if k==flash.ID else bool(legacy or (hw and hw['sa3' if k.startswith('stable') else 'ace']))} for k,v in MODELS.items()]
 
 def snapshot():
     with _lock:return dict(_status)
@@ -137,6 +146,7 @@ def start_download(variants,directory,token=None,local_only=False):
     if not variants or any(v not in CATALOG or v=='clap' for v in variants):raise ValueError('请选择受支持的音乐模型')
     cfg=read_config();hw=cfg.get('setup',{}).get('hardware')
     if not hw or not hw['ace']:raise ValueError('请先完成并通过设备检查')
+    if flash.ID in variants and not flash_supported(hw):raise ValueError('Flash 需要本地 audio.cpp CUDA 运行库和 8 GB 显存')
     if 'stable-audio-3-medium' in variants and not hw['sa3']:raise ValueError('当前设备未达到 SA3 支持门槛')
     if rows("SELECT id FROM jobs WHERE status IN ('queued','running','processing')"):raise ValueError('请等待生成队列完成后调整模型')
     target=Path(directory).expanduser()
@@ -192,7 +202,8 @@ def begin_first(library_path,weights,enabled,pins=None):
     if rows("SELECT id FROM jobs WHERE status IN ('queued','running','processing')"):raise ValueError('首曲仍在处理中')
     installed={m['id'] for m in model_status() if m['installed']}
     sa3='stable-audio-3-medium' in s.get('models',[]) and 'stable-audio-3-medium' in installed
-    if not enabled or any(x not in STYLE_MAP for x in enabled) or (not sa3 and 'guzheng' in enabled):raise ValueError('请选择可用曲风；空谷听泉需要 SA3')
+    has_flash=flash.ID in s.get('models',[]) and flash.ID in installed and flash_supported(s['hardware'])
+    if not enabled or any(x not in STYLE_MAP for x in enabled) or (not (sa3 or has_flash) and 'guzheng' in enabled):raise ValueError('请选择可用曲风；空谷听泉需要 Flash 或 SA3')
     if any(x not in enabled for x in (pins or [])):raise ValueError('只能固定已选曲风')
     if set(weights)!=set(STYLE_MAP) or any(type(v)!=int or v<0 or v>100 for v in weights.values()) or sum(weights.values())!=100:raise ValueError('曲风比例应为总计 100 的整数百分比')
     if not any(weights[x]>0 for x in enabled):raise ValueError('已选曲风至少一项占比大于 0')
@@ -221,7 +232,12 @@ def begin_first(library_path,weights,enabled,pins=None):
         raise ValueError('设备检查不完整，请重新读取显卡信息')
     styles=json.loads(json.dumps(list(STYLE_MAP.values())))
     for style in styles:
-        if style['model_variant'] not in s['models'] and style['id']!='guzheng':style['model_variant']='acestep-v15-turbo'
+        if has_flash:
+            style['model_variant']=flash.ID
+        elif style['id']=='guzheng' or (sa3 and style['id'] in {'ambient','daily_piano','anime_daily','orchestral'}):
+            style['model_variant']='stable-audio-3-medium'
+        elif style['model_variant'] not in s['models'] or style['model_variant']==flash.ID:
+            style['model_variant']='acestep-v15-turbo'
     replace_styles(styles)
     save_settings({'library_path':str(dest),'style_weights':weights,'style_pins':list(dict.fromkeys(pins or [])),'enabled_styles':enabled,'auto_generate':False,'vram_gb':min(6.5,s['hardware']['gpus'][0]['vram_gb']*.82)})
     chosen=max(enabled,key=lambda x:weights[x])

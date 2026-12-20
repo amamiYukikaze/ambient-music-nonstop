@@ -60,6 +60,7 @@ trustedIpc.handle('choose-import',async(_e,kind)=>{
   const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:kind==='images'?'图片':'环境声音',extensions:kind==='images'?['png','jpg','jpeg','webp','bmp']:['wav','mp3','opus','ogg','flac','m4a']} ]});return r.canceled?null:r.filePaths[0];
 });
 trustedIpc.handle('hf-help',()=>shell.openExternal('https://huggingface.co/stabilityai/stable-audio-3-medium'));
+trustedIpc.handle('ace-music',()=>shell.openExternal('https://acemusic.ai'));
 trustedIpc.handle('brightness',(_e,request)=>brightness(request));
 trustedIpc.handle('setup-intro',()=>claimSetupIntro(app.getPath('userData')));
 trustedIpc.on('unsaved-settings',(_e,value)=>{unsavedSettings=value===true;});

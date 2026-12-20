@@ -1,7 +1,7 @@
 {
   "name": "ambient-music-nonstop",
   "productName": "Ambient Music Nonstop",
-  "version": "1.0.2",
+  "version": "1.4.0",
   "description": "A quiet, evolving sound environment for home",
   "private": true,
   "main": "desktop/main.cjs",
@@ -15,9 +15,9 @@
     "verify:source": "node scripts/verify-source.cjs"
   },
   "devDependencies": {
-    "electron": "44.4.5",
     "@electron/packager": "20.3.0",
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "electron": "44.13.3"
   },
   "license": "AGPL-3.0-only"
 }

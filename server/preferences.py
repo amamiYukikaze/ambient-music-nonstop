@@ -16,6 +16,10 @@ _disk_bytes=None
 _bundled_styles=copy.deepcopy(STYLES)
 
 def _validate_loaded_styles(styles):
+    # A valid pre-1.1 configuration lacks this style. Keep existing recipes and
+    # enabled paths intact. A newly added ID receives zero user weight by default.
+    if isinstance(styles,list) and all(isinstance(s,dict) and s.get('id')!='winterlake' for s in styles):
+        styles=[*styles,*(copy.deepcopy(s) for s in _bundled_styles if s['id']=='winterlake')]
     return validate_styles(styles,required_ids={s['id'] for s in _bundled_styles})
 
 def read_config():
@@ -138,6 +142,7 @@ def validate_styles(styles,required_ids=None):
     for s in styles:
         if not isinstance(s,dict):raise ValueError('每个曲风都需要一个配置对象')
         ident=s.get('id','')
+        if ident=='artcore':raise ValueError('该风格已移除')
         if not isinstance(ident,str) or not re.fullmatch('[a-z][a-z0-9_]{0,39}',ident) or ident in seen:raise ValueError('风格 ID 必须唯一，只含小写字母、数字和下划线')
         seen.add(ident)
         for key in ('name','subtitle'):

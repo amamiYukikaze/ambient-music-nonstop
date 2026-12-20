@@ -2,6 +2,7 @@ import {installGlassMotion} from './glass-motion.js';
 import {sharedTransport} from './shared-transport.js';
 import {roomClock} from './clock.js';
 installGlassMotion();
+document.getElementById('ace-credit').onclick=()=>window.ambient.aceMusic();
 import {attachHomeBrightness} from './home-brightness.js';
 import {ensureSetup} from './setup.js';
 import {registerCustomScenes} from './custom-scenes.js';
@@ -13,28 +14,32 @@ import {OutputDevices} from './output-devices.js';
 import {visuals} from './visuals.js';
 import {morphText,reconcile,select,popover,pages} from './motion.js';
 import {styleBubbles} from './style-bubbles.js';
-import {SCENES,SCENE_OPTIONS,chooseScene} from './scenes.js';
+import {SCENES,SCENE_OPTIONS,chooseScene,LOCATIONS,PERIODS,locationSelector,resolveWeather,migrateScene,DEFAULT_SCENE} from './scenes.js';
+import {paintScene,setClock} from './painting.js';
 import {transportIcons} from './icons.js';
 import {renderDistribution} from './pool-chart.js';
 transportIcons();
 const $=id=>document.getElementById(id),api=(method,path,body)=>window.ambient.request(method,path,body);
 let preferences={};try{preferences=JSON.parse(localStorage.getItem('room-preferences')||'{}');}catch{}
 let management;
+const migrated=migrateScene(preferences);
+const followPlace=locationSelector();
+let requested,sceneTimer,layersReady=false;
 initializeFraming(SCENES);
 let state,toastTimer,weatherMode=preferences.weather||'auto',sceneMode=preferences.scene||'auto',sceneToken=0,currentScene;
 const save=()=>localStorage.setItem('room-preferences',JSON.stringify(preferences));
-if(sceneMode!=='auto'&&!SCENES[sceneMode]&&!/^custom_[a-f0-9]{32}$/.test(sceneMode)){sceneMode='auto';preferences.scene='auto';save();}
+if(migrated)save();
 // One-time requested volume migration; later deliberate volume choices are preserved.
 if(preferences.volumeRevision!==3){preferences.volume=50;preferences.volumeRevision=3;save();}
 const layers=new Map(),quick=new Map(),selectors={},navigation=pages();
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
 const text=(id,value)=>morphText($(id),value);
 function toast(message){text('toast',message);$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),5000);}
-function weather(){if(weatherMode!=='auto')return weatherMode;if(layers.get('snow')>0)return 'snow';if(layers.get('fireflies')>0)return 'fireflies';return layers.get('rain')>0||layers.get('thunder')>0?'rain':'none';}
+function weather(){return resolveWeather(layers,weatherMode);}
 const audio=new RoomAudio(api,toast,()=>{if(!audio.blocked){preferences.playing=audio.playing;save();}renderPlayback();refresh().catch(e=>toast(e.message));});
 audio.setVolume(Math.max(0,Math.min(100,Number(preferences.volume)||0))/100);
 if(preferences.style)audio.style=({bright_piano:'daily_piano',hybrid:'orchestral'})[preferences.style]||preferences.style;
-const canvas=visuals(audio,weather,()=>currentScene||'rain',()=>preferences.effects!==false),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
+const canvas=visuals(audio,()=>({layers,weather:weatherMode,enabled:preferences.effects!==false})),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 export {audio,navigation,canvas as visualEngine};
 const sceneNames={beach:['沙滩','≈'],ocean:['海洋','≋'],birds:['鸟鸣','♧'],campfire:['篝火','♨'],fireplace:['壁炉','♨'],forest:['森林','♧'],rain:['屋檐大雨','☂'],stream:['溪流','⌁'],fireflies:['萤火虫','✧'],snow:['大雪','❄'],train:['火车','▣'],wind:['风声','〰'],thunder:['雷声','ϟ']};
 function renderPlayback(){
@@ -48,19 +53,55 @@ function renderPlayback(){
 function setLayer(id,value){
  layers.set(id,value);preferences.layers=Object.fromEntries(layers);save();audio.layer(id,value).catch(e=>{if(layers.get(id)!==value)return;layers.set(id,0);preferences.layers=Object.fromEntries(layers);save();toast(e.message);drawLayers();updateScene();});drawLayers();updateScene();
 }
-async function updateScene(){
- const hour=new Date().getHours(),dominant=[...layers].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1])[0]?.[0];
- const mode=sceneMode==='auto'?chooseScene({hour,dominant,weather:weather(),style:audio.style}):(SCENES[sceneMode]?sceneMode:'morning');
- const token=++sceneToken;if(mode===currentScene)return;let image=document.querySelector(`[data-scene="${mode}"]`);
- if(!image){image=document.createElement('img');image.className='wallpaper';image.dataset.scene=mode;image.alt='';image.src=SCENES[mode].custom?URL.createObjectURL(new Blob([await window.ambient.image(mode)],{type:'image/webp'})):`assets/${SCENES[mode].asset}.png`;document.querySelector('#wallpaper-stack').insertBefore(image,$('scene-fx'));}
- try{await image.decode();}catch{toast('这张风景暂时未能加载。');return;}if(token!==sceneToken)return;
- currentScene=mode;document.querySelectorAll('.wallpaper').forEach(el=>el.classList.toggle('selected',el===image));
- // Retain both sides of the crossfade, then release old full-size decodes.
- setTimeout(()=>{if(token===sceneToken)document.querySelectorAll('.wallpaper:not(.selected)').forEach(el=>{if(el.src.startsWith('blob:'))URL.revokeObjectURL(el.src);el.remove();});},2800);
- document.body.dataset.scene=mode;text('scene-title',SCENES[mode].name);updateQuote();
+async function updateScene(force=false){
+ if(!layersReady)return;
+ const now=Date.now(),hour=new Date(now).getHours();
+ const {viewLocation:environment='auto',viewPeriod:period='auto',viewStyle='auto'}=preferences;
+ const style=viewStyle==='auto'?audio.style:viewStyle;
+ const manual=[environment,period,viewStyle].some(v=>v!=='auto');
+ const selected=followPlace(layers,now,force);
+ clearTimeout(sceneTimer);
+ if(selected.nextAt)sceneTimer=setTimeout(updateScene,Math.max(1,selected.nextAt-now));
+ const mode=sceneMode==='auto'?chooseScene({hour,dominant:selected.active,weather:weather(),style,environment,period,manual}):sceneMode;
+ if(mode===requested)return;
+ requested=mode;
+ const token=++sceneToken;
+ const stack=$('wallpaper-stack');
+ if(mode===currentScene){
+  requested=null;
+  setClock(stack.querySelector('.selected'));
+  return;
+ }
+ let image;
+ try{image=await paintScene(SCENES[mode],id=>window.ambient.image(id));}
+ catch{
+  if(token!==sceneToken)return;
+  requested=null;
+  toast('窗景加载失败，暂时保留当前画面。');
+  if(currentScene)return;
+  const fallback=chooseScene({hour:12,style,manual:true});
+  if(fallback===mode)return;
+  try{image=await paintScene(SCENES[fallback]);image.dataset.scene=fallback;}catch{return;}
+ }
+ if(token!==sceneToken)return;
+ requested=null;
+ const actual=image.dataset.scene||mode;
+ image.className='wallpaper';image.dataset.scene=actual;image.alt='';
+ stack.querySelectorAll('.wallpaper:not(.selected)').forEach(el=>el.remove());
+ const last=stack.querySelector('.wallpaper.selected');
+ stack.insertBefore(image,$('scene-fx'));
+ image.getBoundingClientRect();
+ currentScene=actual;
+ canvas.painting(SCENES[actual],image);
+ image.classList.add('selected');
+ if(last){
+  last.classList.remove('selected');last.classList.add('base');
+  setTimeout(()=>last.remove(),2600);
+ }
+ document.body.dataset.scene=actual;text('scene-title',SCENES[actual].name);updateQuote();
 }
 let quoteIndex=0;
-function updateQuote(){const scene=SCENES[currentScene||'rain'];text('room-quote',scene.quotes[quoteIndex%scene.quotes.length]);}
+function updateQuote(){const scene=SCENES[currentScene||DEFAULT_SCENE];text('room-quote',scene.quotes[quoteIndex%scene.quotes.length]);}
 setInterval(()=>{quoteIndex++;updateQuote();},90000);
 function renderActivity(running,pending){
  const phase=running?.status||'idle',message=running?(phase==='processing'?'正在质检与整理':'正在酝酿新旋律'):`${pending} 项等待中`;
@@ -101,7 +142,10 @@ let refreshing=false;
 let styleSignature='',imageSignature='',ambienceSignature='';
 async function refresh(){if(refreshing||management?.busy)return;refreshing=true;try{state=await api('GET','/state');audio.crossfade=state.settings.crossfade;if(!preferences.style&&!styleSignature)audio.style=state.pool.find(p=>p.count>0)?.style||state.settings.enabled_styles[0]||state.styles[0].id;
  const selectable=state.styles.map(s=>({...s,disabled:!state.models?.some(m=>m.id===s.model_variant&&m.installed&&m.eligible)&&!state.pool.some(p=>p.style===s.id&&p.count>0)}));
- const signature=JSON.stringify(selectable.map(s=>[s.id,s.name,s.subtitle,s.disabled]));if(signature!==styleSignature){styleSignature=signature;if(!state.styles.some(s=>s.id===audio.style)){audio.style='lofi';preferences.style='lofi';save();}selectors.style?.destroy?.();selectors.style=styleBubbles($('style-select'),selectable,value=>{audio.style=value;preferences.style=value;save();renderPlayback();updateScene();if(audio.playing)audio.next(true);});selectors.style.setValue(audio.style);}
+ const signature=JSON.stringify(selectable.map(s=>[s.id,s.name,s.subtitle,s.disabled]));if(signature!==styleSignature){styleSignature=signature;if(!state.styles.some(s=>s.id===audio.style)){audio.style='lofi';preferences.style='lofi';save();}selectors.style?.destroy?.();selectors.style=styleBubbles($('style-select'),selectable,value=>{audio.style=value;preferences.style=value;save();renderPlayback();updateScene(true);if(audio.playing)audio.next(true);});selectors.style.setValue(audio.style);
+ selectors.viewStyle.setOptions([{value:'auto',label:'跟随播放曲风'},...state.styles.map(s=>({value:s.id,label:s.name}))]);
+ if(!state.styles.some(s=>s.id===preferences.viewStyle))preferences.viewStyle='auto';
+ selectors.viewStyle.setValue(preferences.viewStyle);}
  const ai=JSON.stringify(state.ambience.map(i=>[i.id,i.name,i.icon]));if(ai!==ambienceSignature){ambienceSignature=ai;buildAmbience(state.ambience);}
  const im=JSON.stringify(state.images||[]);if(im!==imageSignature){imageSignature=im;registerCustomScenes(state.images||[]);if(sceneMode!=='auto'&&!SCENES[sceneMode]){sceneMode='auto';preferences.scene='auto';save();}selectors.scene.setOptions(SCENE_OPTIONS);selectors.scene.setValue(sceneMode);updateScene();}
  renderLibrary();renderPlayback();}finally{refreshing=false;}}
@@ -113,8 +157,19 @@ $('delete').onclick=()=>confirm(true);$('cancel-delete').onclick=()=>confirm(fal
 $('delete-panel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();confirm(false);}if(e.key==='Tab'){e.preventDefault();$(document.activeElement.id==='cancel-delete'?'confirm-delete':'cancel-delete').focus();}});
 $('motion').onclick=()=>{canvas.reduce(!canvas.reduced);preferences.reduced=canvas.reduced;save();$('motion').setAttribute('aria-pressed',String(canvas.reduced));};$('fullscreen').onclick=()=>window.ambient.window('fullscreen');
 $('room-effects').checked=preferences.effects!==false;$('room-effects').onchange=e=>{preferences.effects=e.target.checked;save();};
-selectors.weather=select($('weather-mode'),[['auto','跟随环境声'],['rain','细雨'],['snow','落雪'],['fireflies','萤火'],['none','静谧']].map(([value,label])=>({value,label})),value=>{weatherMode=value;preferences.weather=value;save();updateScene();});selectors.weather.setValue(weatherMode);
-selectors.scene=select($('scene-mode'),SCENE_OPTIONS,value=>{sceneMode=value;preferences.scene=value;save();updateScene();});selectors.scene.setValue(sceneMode);
+function viewSelector(id,key,labels){
+ selectors[key]=select($(id),Object.entries(labels).map(([value,label])=>({value,label})),value=>{
+  preferences[key]=value;
+  sceneMode=preferences.scene='auto';selectors.scene.setValue(sceneMode);
+  save();updateScene(true);
+ });
+ selectors[key].setValue(preferences[key]||'auto');
+}
+viewSelector('view-location','viewLocation',{auto:'跟随环境声',...LOCATIONS});
+viewSelector('view-period','viewPeriod',{auto:'跟随时间',...PERIODS});
+viewSelector('view-style','viewStyle',{auto:'跟随播放曲风'});
+selectors.weather=select($('weather-mode'),[['auto','跟随环境声'],['rain','细雨'],['snow','落雪'],['fireflies','萤火'],['none','晴天']].map(([value,label])=>({value,label})),value=>{weatherMode=value;preferences.weather=value;save();updateScene(true);});selectors.weather.setValue(weatherMode);
+selectors.scene=select($('scene-mode'),SCENE_OPTIONS,value=>{sceneMode=value;preferences.scene=value;save();updateScene(true);});selectors.scene.setValue(sceneMode);
 selectors.duration=select($('generation-duration'),[{value:180,label:'3 分钟'},{value:150,label:'2 分 30 秒'},{value:90,label:'1 分 30 秒'}],async value=>{try{await api('PATCH','/settings',{duration:Number(value)});await refresh();}catch(e){toast(e.message);selectors.duration.setValue(state.settings.duration);}});
 let outputOptions='';
 selectors.output=select($('audio-output'),[{value:'',label:'跟随系统默认设备'}],async value=>{
@@ -143,6 +198,6 @@ setInterval(()=>refresh().catch(e=>toast(`服务连接中断：${e.message}`)),7
 attachHomeBrightness({navigation,toast});
 management=librarySettings({api,audio,navigation,getState:()=>state,refresh,restoreLayers:()=>{for(const [id,v] of layers)audio.layer(id,v).catch(e=>toast(e.message));}});
 sharedTransport(navigation);
-Promise.all([management.recover().then(refresh),outputReady]).then(()=>{if(Number.isFinite(preferences.volume)){$('music-volume').value=String(preferences.volume);audio.setVolume(preferences.volume/100);}canvas.reduce(Boolean(preferences.reduced)||matchMedia('(prefers-reduced-motion: reduce)').matches);$('motion').setAttribute('aria-pressed',String(canvas.reduced));for(const [id,v] of Object.entries(preferences.layers||{}))if(state.ambience.some(x=>x.id===id))setLayer(id,Math.max(0,Math.min(1,Number(v)||0)));updateScene();if(preferences.playing&&!audio.playing)audio.toggle().catch(e=>toast(e.message));}).catch(e=>toast(e.message));setInterval(updateScene,60000);
+Promise.all([management.recover().then(refresh),outputReady]).then(()=>{if(Number.isFinite(preferences.volume)){$('music-volume').value=String(preferences.volume);audio.setVolume(preferences.volume/100);}canvas.reduce(Boolean(preferences.reduced)||matchMedia('(prefers-reduced-motion: reduce)').matches);$('motion').setAttribute('aria-pressed',String(canvas.reduced));for(const [id,v] of Object.entries(preferences.layers||{}))if(state.ambience.some(x=>x.id===id))setLayer(id,Math.max(0,Math.min(1,Number(v)||0)));layersReady=true;updateScene(true);if(migrated)toast('旧画作已切换为随曲风变化的窗景。');if(preferences.playing&&!audio.playing)audio.toggle().catch(e=>toast(e.message));}).catch(e=>toast(e.message));setInterval(updateScene,60000);
 
 document.addEventListener('dblclick',e=>{if(e.target.closest('button,input,textarea,label,select,a,dialog,[role=button],[role=combobox],[popover]'))return;getSelection()?.removeAllRanges();window.ambient.window('fullscreen');});
