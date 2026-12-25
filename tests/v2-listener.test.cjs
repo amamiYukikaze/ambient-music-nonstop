@@ -1,0 +1,88 @@
+const test=require('node:test'),assert=require('node:assert/strict')
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomUUID}=require('node:crypto')
+const {listener}=require('../desktop/listener.cjs')
+function lab(t){
+ const home=fs.mkdtempSync(path.join(os.tmpdir(),'amn-listener-test-'))
+ t.after(()=>fs.rmSync(home,{recursive:true,force:true}))
+ let persisted,access,refresh
+ const calls=[],responses=[]
+ const vault={isEncryptionAvailable:()=>true,getSelectedStorageBackend:()=>'gnome_libsecret',
+  encryptString:s=>{persisted=s;return Buffer.from(s)},decryptString:b=>b.toString()}
+ const post=async(url,o)=>{
+  assert(url.startsWith('https://amn-api.amamiykkz.work/v2/session/'))
+  assert.equal(o.redirect,'error');assert.equal(o.credentials,'omit')
+  assert.deepEqual(o.headers,{'Content-Type':'application/json'})
+  const action=url.split('/').pop(),body=JSON.parse(o.body)
+  calls.push(action)
+  if(action==='login')assert.deepEqual(Object.keys(body).sort(),['name','password'])
+  else assert(body.refresh_token===refresh&&Object.keys(body).length===1)
+  if(responses.length)return responses.shift()()
+  if(action==='logout')return new Response(null,{status:204})
+  access=randomUUID();refresh=randomUUID()
+  const now=Math.floor(Date.now()/1000)
+  return Response.json({token:access,refresh_token:refresh,expires_at:now+900,refresh_expires_at:now+2592000})
+ }
+ const net={fetch:async(url,o)=>{
+  assert.equal(new URL(url).origin,'https://amn-api.amamiykkz.work')
+  assert(url.startsWith('https://amn-api.amamiykkz.work/v2/'))
+  assert.equal(o.redirect,'error')
+  assert(o.headers.Authorization==='Bearer '+access)
+  return new Response(null,{status:200})
+ }}
+ return {open:()=>listener(home,vault,net,post),net,vault,calls,responses,saved:()=>persisted===refresh,files:()=>fs.readdirSync(home)}
+}
+test('restore uses one refresh across concurrent calls and only stores the rotated refresh secret',async t=>{
+ const f=lab(t),a=f.open()
+ assert.equal((await a.signIn('user',randomUUID())).status,200);assert(f.saved())
+ const b=f.open(),id=b.restore()
+ assert(id)
+ await Promise.all([b.request(id,'next','POST'),b.request(id,'audio/'+'a'.repeat(32),'HEAD')])
+ assert(f.saved());await b.logout()
+ assert.deepEqual(f.calls,['login','refresh','logout']);assert.equal(f.files().length,0)
+})
+test('lost rotation response never reuses a previously submitted secret',async t=>{
+ const f=lab(t);await f.open().signIn('user',randomUUID())
+ const b=f.open(),id=b.restore()
+ f.responses.push(()=>{throw Error('connection lost')})
+ assert.equal((await b.request(id,'next','POST')).status,401)
+ assert.equal(f.open().restore(),'');assert.deepEqual(f.calls,['login','refresh'])
+})
+test('offline and explicit rate limit preserve grant, revoked HEAD retries only once',async t=>{
+ const f=lab(t);await f.open().signIn('user',randomUUID())
+ const b=f.open(),id=b.restore(),route='audio/'+'b'.repeat(32)
+ f.net.isOnline=()=>false
+ assert.equal((await b.request(id,route,'HEAD')).status,503)
+ f.net.isOnline=()=>true
+ f.responses.push(()=>new Response(null,{status:429,headers:{'Retry-After':'120'}}))
+ for(let i=0;i<2;i++)assert.equal((await b.request(id,route,'HEAD')).status,429)
+ assert.deepEqual(f.calls,['login','refresh'])
+ const c=f.open(),h=c.restore()
+ assert.equal((await c.request(h,route,'HEAD')).status,200)
+ f.net.fetch=async()=>new Response(null,{status:401})
+ f.responses.push(()=>new Response(null,{status:401}))
+ assert.equal((await c.request(h,route,'HEAD')).status,401)
+ assert(!f.open().restore());assert.deepEqual(f.calls,['login','refresh','refresh','refresh'])
+})
+test('no safe vault means memory only; no anonymous or legacy fallback',async t=>{
+ const f=lab(t);f.vault.isEncryptionAvailable=()=>false
+ const d=f.open(),g=await d.signIn('user',randomUUID())
+ assert(g.id);assert.equal(f.files().length,0);assert(!f.open().restore())
+ assert.equal((await d.request('', 'next','POST')).status,401)
+ await assert.rejects(d.request(g.id,'device/claim','POST'))
+})
+
+test('only fixed HTTPS routes are allowed, with certificate verification enabled',async t=>{
+ const f=lab(t),d=f.open()
+ const {id}=await d.signIn('user',randomUUID())
+ for(const route of ['https://example.org/v2/next','//example.org','next?redirect=1','../next','session/login']){
+  await assert.rejects(d.request(id,route,'POST'))
+ }
+ const before=process.env.NODE_TLS_REJECT_UNAUTHORIZED
+ try{
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED='0'
+  await assert.rejects(d.request(id,'next','POST'),/TLS verification required/)
+ }finally{
+  if(before===undefined)delete process.env.NODE_TLS_REJECT_UNAUTHORIZED
+  else process.env.NODE_TLS_REJECT_UNAUTHORIZED=before
+ }
+})

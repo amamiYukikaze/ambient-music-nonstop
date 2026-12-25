@@ -1,44 +1,115 @@
 import {bubblePress} from './glass-motion.js';
-import {mixEditor} from './mix-editor.js';
 import {attachAdvanced} from './advanced-settings.js';
-import {mark,paneTransition,reduced} from './settings-material.js';
+import {mark,paneTransition,reduced,switches} from './settings-material.js';
 
 /** Third snapped page. One draft and one save boundary across every tab. */
 export function librarySettings({api,audio,getState,refresh,restoreLayers,navigation}){
  const page=document.createElement('section');page.id='advanced';page.className='page management-page';page.inert=true;page.setAttribute('aria-label','高级设置');
- page.innerHTML=`<header class="advanced-header"><div><p class="eyebrow">A ROOM, ENTIRELY YOURS <span>03 / 03</span></p><h2 id="advanced-title" tabindex="-1">慢慢调，都是喜欢的声音。</h2><p class="advanced-subtitle">配比、配方与风景 · 在这里，细细安排。</p></div><div class="settings-now advanced-now"><div class="transport-anchor" data-transport-slot="advanced" aria-hidden="true"></div><button class="glass advanced-back" id="management-close">${mark('up')}<span>返回设置</span></button></div></header><nav class="advanced-tabs" role="tablist" aria-label="高级设置分类"><button class="glass advanced-tab" data-section="mix">${mark('mix')}<span>声音分布</span></button><button class="glass advanced-tab" data-section="storage">${mark('storage')}<span>曲库位置</span></button></nav><div id="advanced-content"><section id="advanced-mix" class="advanced-section scroll-area" data-section="mix"><div class="section-heading"><div><span class="section-number">01 / THE BALANCE</span><h3>每一种心情，留多少位置？</h3></div><p>拖动，让其余比例自然让位。<br>图钉锁住的声音，保持原样。</p></div><div id="mix-editor"></div><div class="section-end"><p class="fine">总和始终为 100%。设为 0 后停止自动补充；已有音乐随播放自然轮转。配比按曲目首数计算。</p><button id="mix-defaults" class="glass quiet-action">恢复默认配比</button></div></section><section id="advanced-storage" class="advanced-section scroll-area" data-section="storage" hidden inert><div class="section-heading"><div><span class="section-number">02 / A NEW HOME</span><h3>为声音，换一个新家。</h3></div><p>迁移是独立操作。<br>开始后暂停播放，直到完成。</p></div><div class="settings-card storage-card"><div class="card-heading"><span class="card-symbol">${mark('storage')}</span><div><h4>现在的声音库</h4><p>音乐和 JSON 元数据一起移动，模型与日志保留原位。</p></div></div><output id="library-location" class="path-display"></output><button id="pick-library-folder" class="glass">选择新的空目录…</button><label class="field-label">新的地址</label><output id="library-destination" class="path-display">尚未选择</output><p class="fine">先保存设置草稿，再开始迁移。复制并校验成功后切换地址、删除旧库，期间请保持窗口开启。</p><div class="inline-actions"><button id="retry-library-move" class="glass" hidden>重试上次迁移</button><button id="begin-library-move" class="glass" disabled>开始迁移</button></div><p id="storage-message" class="fine" role="status"></p></div></section></div><footer class="advanced-footer"><div class="draft-status"><span class="draft-dot"></span><div><strong id="draft-status">设置已保存</strong><small id="draft-message" role="status">更改后手动保存，无需重启。</small></div></div><div class="draft-actions"><button id="advanced-discard" class="glass quiet-action" disabled>放弃修改</button><button id="advanced-save" class="glass primary-action" disabled>${mark('save')}<span>保存设置</span></button></div></footer><button id="advanced-return-hint" class="page-hint">上滑，回到房间设置 <span>↑</span></button>`;
+ page.innerHTML=`<header class="advanced-header"><div><p class="eyebrow">A ROOM, ENTIRELY YOURS <span>03 / 03</span></p><h2 id="advanced-title" tabindex="-1">慢慢调，都是喜欢的声音。</h2><p class="advanced-subtitle"></p></div><div class="settings-now advanced-now"><div class="transport-anchor" data-transport-slot="advanced" aria-hidden="true"></div><button class="glass advanced-back" id="management-close">${mark('up')}<span>返回设置</span></button></div></header><nav class="advanced-tabs" role="tablist" aria-label="高级设置分类"><button class="glass advanced-tab" data-section="storage">${mark('storage')}<span>曲库位置</span></button></nav><div id="advanced-content"><section id="advanced-storage" class="advanced-section scroll-area" data-section="storage"><div class="section-heading"><div><span class="section-number">02 / A NEW HOME</span><h3>为声音，换一个新家。</h3></div></div><div id="local-folders"></div><p id="storage-message" class="fine" role="status"></p></section></div><footer class="advanced-footer"><div class="draft-status"><span class="draft-dot"></span><div><strong id="draft-status">设置已保存</strong><small id="draft-message" role="status">更改后手动保存，无需重启。</small></div></div><div class="draft-actions"><button id="advanced-discard" class="glass quiet-action" disabled>放弃修改</button><button id="advanced-save" class="glass primary-action" disabled>${mark('save')}<span>保存设置</span></button></div></footer><button id="advanced-return-hint" class="page-hint">上滑，回到房间设置 <span>↑</span></button>`;
  const guard=document.createElement('dialog');guard.id='unsaved-settings';guard.className='draft-dialog';guard.setAttribute('aria-labelledby','draft-dialog-title');
  guard.innerHTML=`<div class="draft-dialog-mark" aria-hidden="true"><img class="brand-emblem" src="assets/brand.svg" alt=""></div><p class="eyebrow">A LITTLE SOMETHING TO KEEP</p><h2 id="draft-dialog-title">这些调整，要留下吗？</h2><p>还有未保存的设置。保存后生效，<br>也可以放弃这次修改，再返回。</p><p id="draft-dialog-error" class="fine" role="status"></p><div class="draft-dialog-actions"><button id="draft-save" class="glass primary-action">保存并返回</button><button id="draft-discard" class="glass">放弃修改</button><button id="draft-stay" class="text-button">继续编辑</button></div>`;
- const transfer=document.createElement('dialog');transfer.id='library-transfer';transfer.className='transfer-page';transfer.setAttribute('aria-labelledby','transfer-title');
- transfer.innerHTML=`<div class="transfer-orbit" aria-hidden="true"><img class="brand-emblem" src="assets/brand.svg" alt=""></div><p class="eyebrow">A NEW HOME FOR YOUR MUSIC</p><h2 id="transfer-title">正在准备搬家…</h2><p id="transfer-detail"></p><progress id="transfer-progress" max="100" value="0" aria-label="迁移进度"></progress><div class="transfer-numbers"><span id="transfer-percent">0%</span><span id="transfer-eta">正在计算剩余时间…</span></div><p id="transfer-file" class="fine"></p><button id="transfer-finish" class="glass" hidden>返回声音库</button>`;
- document.getElementById('pages').append(page);document.body.append(guard,transfer);
- const $=id=>document.getElementById(id);let editor,styleIds='',active='mix',destination=null,busy=false,saving=null,discarding=null,locked=false,wasPlaying=false,retryTarget=null,releaseRecovery,decision=null,resolveDecision;
+ document.getElementById('pages').append(page);document.body.append(guard);
+ const $=id=>document.getElementById(id);let editor,styleIds='',active='storage',destination=null,busy=false,saving=null,discarding=null,locked=false,wasPlaying=false,retryTarget=null,releaseRecovery,decision=null,resolveDecision;
  const advanced=attachAdvanced(page,{api,refresh,changed:dirtyChanged});
- function drawMix(){const s=advanced.session.value;editor=mixEditor($('mix-editor'),s.styles,s.settings.style_weights,{pins:s.settings.style_pins,changed:(values,pins)=>{s.settings.style_weights=values;s.settings.style_pins=pins;dirtyChanged();}});styleIds=s.styles.map(s=>s.id).join(',');}
- function dirtyChanged(){const dirty=advanced.isDirty();page.dataset.dirty=String(dirty);$('advanced-save').disabled=$('advanced-discard').disabled=!dirty||locked;$('draft-status').textContent=saving?'正在保存…':dirty?'有未保存的调整':'设置已保存';window.ambient.setUnsaved(dirty);if(advanced.session&&styleIds!==advanced.session.value.styles.map(s=>s.id).join(','))drawMix();}
- function section(id){if(!advanced.session)return;const previous=page.querySelector(`section[data-section="${active}"]`),next=page.querySelector(`section[data-section="${id}"]`);const tabs=[...page.querySelectorAll('nav button')];if(id==='mix')drawMix();if(id!==active)paneTransition(previous,next,tabs.findIndex(t=>t.dataset.section===id)>tabs.findIndex(t=>t.dataset.section===active)?1:-1);active=id;tabs.forEach(t=>{t.setAttribute('aria-selected',String(t.dataset.section===id));t.tabIndex=t.dataset.section===id?0:-1;});advanced.enterSection(id);}
+ function dirtyChanged(){const dirty=advanced.isDirty();page.dataset.dirty=String(dirty);$('advanced-save').disabled=$('advanced-discard').disabled=!dirty||locked;$('draft-status').textContent=saving?'正在保存…':dirty?'有未保存的调整':'设置已保存';window.ambient.setUnsaved(dirty);}
+ function section(id){if(!advanced.session)return;const previous=page.querySelector(`section[data-section="${active}"]`),next=page.querySelector(`section[data-section="${id}"]`);const tabs=[...page.querySelectorAll('nav button')];if(id!==active)paneTransition(previous,next,tabs.findIndex(t=>t.dataset.section===id)>tabs.findIndex(t=>t.dataset.section===active)?1:-1);active=id;tabs.forEach(t=>{t.setAttribute('aria-selected',String(t.dataset.section===id));t.tabIndex=t.dataset.section===id?0:-1;});advanced.enterSection(id);}
  const tabs=[...page.querySelectorAll('nav button')];tabs.forEach((b,i)=>{b.id='tab-'+b.dataset.section;b.setAttribute('role','tab');b.setAttribute('aria-controls','advanced-'+b.dataset.section);const pane=$('advanced-'+b.dataset.section);pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',b.id);b.onclick=()=>{bubblePress(b);section(b.dataset.section);};b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].focus();bubblePress(tabs[n]);section(tabs[n].dataset.section);};});
 
- async function load(){await refresh();await advanced.load();drawMix();$('library-location').textContent=getState().settings.library_path;const s=await api('GET','/library-move');retryTarget=['failed','interrupted'].includes(s.phase)?s.destination:null;$('retry-library-move').hidden=!retryTarget;$('storage-message').textContent=retryTarget?s.error||'可重试未完成的迁移':'';section(active);$('draft-message').textContent='更改后手动保存，无需重启。';}
+ let syncAccess;
+ window.addEventListener("room-logout",()=>syncAccess?.());
+ async function load(){
+  await refresh();await advanced.load();
+  $('local-folders').replaceChildren();
+  const locations=await window.ambient.folders();
+  for(const [kind,label] of Object.entries({files:'文件保存位置',cache:'缓存曲库',sounds:'白噪声',images:'壁纸文件'})){
+   const card=document.createElement('div');card.className='settings-card storage-card';
+   card.innerHTML=`<div class="card-heading"><span class="card-symbol">${mark('storage')}</span><div><h4>${label}</h4></div></div><output class="path-display"></output><button class="glass">选择新的空目录…</button>`;
+   const output=card.querySelector('output'),button=card.querySelector('button');
+   output.textContent=locations[kind]||'跟随系统默认设置';
+   button.disabled=!window.roomHost;
+   button.onclick=async()=>{button.disabled=true;try{const selected=await window.ambient.pick(kind);if(selected){output.textContent=selected;await refresh()}}catch(e){$('storage-message').textContent=e.message}finally{button.disabled=false}};
+   if(kind==='cache'&&window.roomHost){
+    const tile=document.createElement('label');tile.className='number-tile';
+    tile.innerHTML='<span>缓存上限</span><div><input id="cfg-cacheLimit" type="number" min="1" max="256" step="1" required aria-label="缓存上限"><small>首</small></div>';
+    const input=tile.querySelector('input');
+    input.value=advanced.session.value.settings.cacheLimit;
+    input.oninput=()=>{advanced.session.value.settings.cacheLimit=input.valueAsNumber;advanced.notify()};
+    const grid=document.createElement('div');grid.className='generation-grid';grid.append(tile);
+    const group=document.createElement('div');group.className='switch-choices';
+    for(const style of getState().styles){
+     const label=document.createElement('label');label.className='switch-label';
+     const check=document.createElement('input');check.type='checkbox';check.value=style.id;check.name='cache-priority';
+     check.checked=advanced.session.value.settings.priority.includes(style.id);
+     check.onchange=()=>{
+      advanced.session.value.settings.priority=[...group.querySelectorAll('input:checked')].map(c=>c.value);
+      advanced.notify();
+     };
+     label.append(check,style.name);group.append(label);
+    }
+    switches(group);
+    const title=document.createElement('h4');title.textContent='优先缓存风格';
+    card.append(grid,title,group);
+   }
+   $('local-folders').append(card);
+  }
+  const access=document.createElement('div');access.className='settings-card storage-card';
+  const accounts=!!window.roomHost;
+  access.innerHTML=accounts
+   ?'<label class="field-label">账号<input type="text" autocomplete="username"></label><label class="field-label">密码<input type="password" autocomplete="current-password"></label><button class="glass"></button>'
+   :'<label class="field-label">听众通行证<input type="password" autocomplete="off"></label><button class="glass"></button>';
+  const connect=access.querySelector('button'),secret=access.querySelector('input[type=password]'),user=access.querySelector('input[type=text]');
+  if(accounts){
+   const {current,official}=await window.roomHost.service();
+   const server=document.createElement('div');server.className='settings-card storage-card';
+   server.innerHTML='<label class="field-label">服务地址<input type="url" autocomplete="off" spellcheck="false" maxlength="280"></label><button class="glass">切换服务</button><button class="glass">使用官方服务</button>';
+   const input=server.querySelector('input'),[apply,reset]=server.querySelectorAll('button');
+   input.value=current;
+   const update=()=>{
+    const changed=input.value.trim()!==current;
+    apply.disabled=!changed;reset.disabled=input.value.trim()===official;
+    if(changed){user.value='';secret.value=''}
+    user.disabled=secret.disabled=connect.disabled=changed;
+   };
+   input.oninput=update;
+   apply.onclick=async()=>{
+    const result=await window.roomHost.chooseService(input.value.trim());
+    $('storage-message').textContent=result.error||'';
+   };
+   reset.onclick=()=>{input.value=official;update();if(!apply.disabled)apply.click()};
+   update();$('local-folders').append(server);
+  }
+  function sync(){
+   const active=window.ambient.loggedIn();
+   for(const el of access.querySelectorAll('label'))el.hidden=active;
+   connect.textContent=active?'退出':accounts?'登录':'使用通行证';
+  }
+  syncAccess=sync;
+  connect.onclick=async()=>{
+   const value=secret.value;secret.value='';connect.disabled=true;$('storage-message').textContent='';
+   try{
+    if(window.ambient.loggedIn())await window.ambient.login('');
+    else if(accounts)await window.ambient.login(user.value,value);
+    else await window.ambient.login(value);
+   }catch(e){$('storage-message').textContent=e.message}
+   finally{connect.disabled=false;sync()}
+  };
+  if(user)user.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();secret.focus()}};
+  secret.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();connect.click()}};
+  sync();
+  $('local-folders').append(access);
+  section(active);
+ }
  function lock(value){locked=value;$('advanced-content').inert=value;page.querySelector('nav').inert=value;guard.querySelectorAll('button').forEach(b=>b.disabled=value);dirtyChanged();}
- async function save(){if(discarding)return false;if(saving)return saving;saving=(async()=>{lock(true);$('draft-message').textContent='正在保存设置…';try{await advanced.save(message=>$('draft-message').textContent=message);drawMix();$('draft-message').textContent='已保存 · 新配方从下一项生成任务开始使用。';return true;}catch(e){$('draft-message').textContent=$('draft-dialog-error').textContent=e.message;return false;}finally{saving=null;lock(false);}})();dirtyChanged();return saving;}
- async function discard(){if(discarding)return discarding;if(saving)return false;discarding=(async()=>{lock(true);try{await advanced.discard();drawMix();$('draft-message').textContent='已恢复到上次保存的设置。';return true;}catch(e){$('draft-message').textContent=$('draft-dialog-error').textContent=e.message;return false;}finally{discarding=null;lock(false);}})();return discarding;}
+ async function save(){if(discarding)return false;if(saving)return saving;saving=(async()=>{lock(true);$('draft-message').textContent='正在保存设置…';try{await advanced.save(message=>$('draft-message').textContent=message);$('draft-message').textContent='已保存。';return true;}catch(e){$('draft-message').textContent=$('draft-dialog-error').textContent=e.message;return false;}finally{saving=null;lock(false);}})();dirtyChanged();return saving;}
+ async function discard(){if(discarding)return discarding;if(saving)return false;discarding=(async()=>{lock(true);try{await advanced.discard();$('draft-message').textContent='已恢复到上次保存的设置。';return true;}catch(e){$('draft-message').textContent=$('draft-dialog-error').textContent=e.message;return false;}finally{discarding=null;lock(false);}})();return discarding;}
  function finishDecision(value){guard.close();resolveDecision?.(value);decision=null;resolveDecision=null;}
  async function canLeave(){if(discarding&&!await discarding)return false;if(saving&&!await saving)return false;if(!advanced.isDirty())return true;if(decision)return decision;navigation.rebound();decision=new Promise(resolve=>resolveDecision=resolve);$('draft-dialog-error').textContent='';setTimeout(()=>{guard.showModal();$('draft-stay').focus();},reduced()?0:250);return decision;}
  $('draft-stay').onclick=()=>finishDecision(false);guard.addEventListener('cancel',e=>{e.preventDefault();finishDecision(false);});
  $('draft-save').onclick=async()=>{if(await save())finishDecision(true);};$('draft-discard').onclick=async()=>{if(await discard())finishDecision(true);};
  $('advanced-save').onclick=save;$('advanced-discard').onclick=discard;
- $('mix-defaults').onclick=()=>editor.reset(Object.fromEntries(advanced.session.value.styles.map(s=>[s.id,s.weight])));
- const go=id=>navigation.go(id).catch(e=>$('refill-note').textContent=e.message);
+ const go=id=>navigation.go(id).catch(e=>$('draft-message').textContent=e.message);
  $('manage-library').onclick=$('advanced-hint').onclick=()=>go('advanced');$('management-close').onclick=$('advanced-return-hint').onclick=()=>go('settings');
- navigation.register('advanced',{enter:async()=>{if(!advanced.isDirty())await load();},leave:async()=>{const yes=await canLeave();if(yes)advanced.clearToken();return yes;}});
+ navigation.register('advanced',{enter:async()=>{if(!advanced.isDirty())await load();},leave:async()=>{const yes=await canLeave();return yes;}});
  window.ambient.onCloseRequest(async()=>{if(await canLeave())window.ambient.window('close-saved');});
- $('pick-library-folder').onclick=async()=>{const selected=await window.ambient.chooseLibraryFolder();if(selected){destination=selected;$('library-destination').textContent=selected;$('begin-library-move').disabled=false;}};
- const phases={waiting:'等待当前生成任务完成',scanning:'正在清点音乐文件',copying:'正在复制到新曲库',verifying:'正在校验每一个文件',switching:'正在切换曲库地址',cleaning:'正在清理已验证的旧库',done:'声音，搬好家了。',failed:'迁移暂时停止',interrupted:'上次迁移被中断'};
- function show(s){$('transfer-title').textContent=phases[s.phase]||'正在准备搬家…';$('transfer-progress').value=s.progress||0;$('transfer-percent').textContent=`${(s.progress||0).toFixed(1)}%`;$('transfer-eta').textContent=s.eta_seconds==null?(s.active?'正在估算剩余时间…':''):s.eta_seconds<60?`预计剩余 ${s.eta_seconds} 秒`:`预计剩余 ${Math.ceil(s.eta_seconds/60)} 分钟`;$('transfer-file').textContent=s.current_file||'';$('transfer-detail').textContent=s.error||(s.phase==='done'?`新曲库：${s.library_path}`:'播放与操作已暂停；文件校验成功后才会清理旧库。');$('transfer-finish').hidden=s.active;}
- async function monitor(){while(busy){try{const s=await api('GET','/library-move');show(s);if(!s.active)return;}catch{$('transfer-detail').textContent='正在重新连接迁移服务，请稍候…';}await new Promise(r=>setTimeout(r,500));}}
- async function begin(target){if(!await canLeave())return;busy=true;wasPlaying=audio.playing;transfer.showModal();$('transfer-finish').hidden=true;try{await audio.suspendForMigration();show(await api('POST','/library-move',{destination:target}));await monitor();}catch(e){show({phase:'failed',error:e.message,active:false,progress:0});}}
- $('begin-library-move').onclick=()=>begin(destination);$('retry-library-move').onclick=()=>begin(retryTarget);transfer.addEventListener('cancel',e=>e.preventDefault());
- $('transfer-finish').onclick=async()=>{transfer.close();busy=false;audio.blocked=false;await refresh();if(navigation.view==='advanced')await load();restoreLayers();if(wasPlaying)await audio.next();releaseRecovery?.();releaseRecovery=null;};
- return {get busy(){return busy;},async recover(){const s=await api('GET','/library-move');if(!s.active)return;busy=true;await audio.suspendForMigration();transfer.showModal();show(s);const wait=new Promise(resolve=>releaseRecovery=resolve);monitor();return wait;}};
+ return {get busy(){return busy;},async recover(){}};
 }

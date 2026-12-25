@@ -2,298 +2,41 @@
   {
     "id": "lofi",
     "name": "窗边咖啡",
-    "subtitle": "Lo-fi · steady cafe beats",
-    "weight": 28,
-    "bpm": [
-      70,
-      82
-    ],
-    "prompt_revision": "1.3.0-lofi-flash-r1",
-    "instruments": [
-      "warm Rhodes",
-      "muted guitar",
-      "upright bass",
-      "soft hip hop drums"
-    ],
-    "moods": [
-      "sunny",
-      "laid-back",
-      "easygoing"
-    ],
-    "prompts": [
-      "Instrumental lo-fi jazzhop at {bpm} BPM in {key}. A mellow Rhodes chord lands just behind the beat. Upright bass answers in short phrases against a barely brushed shuffle. Short, playful guitar replies. Keep the kick and backbeat gently swinging at the same tempo throughout. Open tonic major triads, rising major thirds, sunny sixth chords and little changes of voicing, a warm return to the tonic. Quiet cafe warmth, relaxed swing, soft stereo room around the keys.",
-      "Sunny instrumental lo-fi jazz lounge, {bpm} BPM in {key}. An electric jazz guitar sings in short offbeat lines over velvety piano chords. Fingered bass walks up to the next chord and soft rim clicks lock with a lazy kick. A quiet two-bar Rhodes reply and a different guitar turnaround every eight bars over an unbroken, lightly swung pocket. Warm intimate room, bright major harmony.",
-      "Cheerful lo-fi cafe beats in {key}, {bpm} BPM. Fingerpicked nylon guitar anticipates the downbeat over muted hip hop drums. A warm bass note on one, soft snare on two and four. Syncopated piano sixths, then a softly whistling electric piano melody over the same steady beat. Sunny bossa inflections, intimate tape warmth. Instrumental."
-    ],
-    "lm_enabled": false,
-    "timesignature": "4",
-    "model_variant": "ace-music-v1-flash",
-    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
-    "encoding": {
-      "codec": "opus",
-      "bitrate_kbps": 192,
-      "preserve_dynamics": true,
-      "preserve_edges": true
-    },
-    "tonal_policy": "major-v6"
+    "subtitle": "Lo-fi · steady cafe beats"
   },
   {
     "id": "ambient",
     "name": "云间慢拍",
-    "subtitle": "Ambient · spacious beatless lounge",
-    "weight": 14,
-    "bpm": [
-      48,
-      66
-    ],
-    "instruments": [
-      "soft synth pads",
-      "sparse piano",
-      "mellow sustained bass",
-      "bell texture"
-    ],
-    "moods": [
-      "airy",
-      "contented",
-      "unhurried"
-    ],
-    "prompts": [
-      "Luminous beatless ambient instrumental in {key}. Pure drifting analog synthesizer pads, a soft glassy high note and slow, warm waves of translucent harmonics. Open major triads and a gentle tonic drone, rising like morning light. Slow motion around {bpm} BPM, overlapping chord changes with long airy tails, spacious stereo, smooth continuous texture, drumless and peaceful.",
-      "Pure drone ambient instrumental in radiant {key}. A smooth analog synthesizer orchestra holds a glowing major chord for several breaths, then a new chord blooms through it without an audible attack. Long sustained organ-like pads throughout, a warm low tonic, slowly shimmering upper harmonics drifting from left to right like morning mist. Continuous gentle swells around {bpm} BPM, weightless and tranquil, beatless, no percussion.",
-      "Spacious ambient instrumental in {key}, gentle motion around {bpm} BPM. Overlapping warm synth pad swells. Long luminous major chords rising and receding over a quiet sustained bass. Very sparse electric piano harmonics emerge and dissolve into wide reverberant air. Weightless, serene, entirely beatless."
-    ],
-    "lm_enabled": false,
-    "timesignature": "4",
-    "model_variant": "ace-music-v1-flash",
-    "prompt_revision": "1.3.0-ambient-flash-r1",
-    "encoding": {
-      "codec": "opus",
-      "bitrate_kbps": 192,
-      "preserve_edges": true,
-      "preserve_dynamics": true
-    },
-    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
-    "tonal_policy": "major-v6"
+    "subtitle": "Ambient · spacious beatless lounge"
   },
   {
     "id": "daily_piano",
     "name": "城市晨光",
-    "subtitle": "Atmospheric piano · flowing cityscapes",
-    "weight": 10,
-    "bpm": [
-      70,
-      92
-    ],
-    "instruments": [
-      "acoustic grand piano"
-    ],
-    "moods": [
-      "bright",
-      "flowing",
-      "panoramic"
-    ],
-    "prompts": [
-      "Solo acoustic grand piano improvisation, luminous {key}. A quiet, expansive view over a sunlit city. Warm rounded hammers, rolling left hand chords that change shape, a simple singing treble answer. Let each phrase take a different length. Gentle rubato around {bpm} BPM, slight accelerando, pause and let the harmonics ring. Open major thirds and soft sixths settling on the tonic. Natural stereo hall, piano alone.",
-      "Atmospheric solo piano in {key}, freely around {bpm} BPM. Soft, open, optimistic neoclassical instrumental. Spacious stereo recording of a warm acoustic grand in a resonant wood hall. The lower register sings. A single low note rings under three slow, rising broken major chords, a suspended middle-register phrase takes a long breath before resolving. Elastic pacing and generous silence. Long clear decay, piano alone.",
-      "Instrumental solo grand piano in bright {key}. Flowing, spacious rubato around {bpm} BPM. A middle voice moves in stepwise thirds over changing bass notes. A quiet question, a longer climbing run, an open major chord, a pause. Unfold into a high singing melody with soft pedal and a glowing cadence. Sunlit panorama. Only warm acoustic piano."
-    ],
-    "prompt_revision": "1.3.0-daily_piano-flash-r1",
-    "lm_enabled": false,
-    "encoding": {
-      "codec": "opus",
-      "bitrate_kbps": 192,
-      "preserve_edges": true,
-      "preserve_dynamics": true
-    },
-    "timesignature": "4",
-    "model_variant": "ace-music-v1-flash",
-    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
-    "tonal_policy": "major-v6"
+    "subtitle": "Atmospheric piano · flowing cityscapes"
   },
   {
     "id": "anime_daily",
     "name": "放学以后",
-    "subtitle": "School days · woodwinds & pizzicato",
-    "weight": 9,
-    "bpm": [
-      94,
-      120
-    ],
-    "instruments": [
-      "clarinet or flute",
-      "pizzicato strings",
-      "nylon guitar or marimba"
-    ],
-    "moods": [
-      "playful",
-      "sunny",
-      "affectionate"
-    ],
-    "prompts": [
-      "Japanese slice-of-life anime underscore, acoustic instrumental in sunny {key} at {bpm} BPM. A shy little flute phrase, two pizzicato cello plucks, a breath, then a smiling clarinet replies. Sparse piano chords on the offbeats, cello plucks keeping time beneath the free phrasing. A few wooden marimba notes interrupt like two friends chatting after class. Small chamber trio, playful rests, a light skipping pulse and a soft major cadence.",
-      "Playful Japanese school anime instrumental cue in {key}, {bpm} BPM. A little marimba plays three bouncing notes, pizzicato strings tiptoe underneath. Leave a beat of silence, then a single flute replies an octave higher. Short staccato piano chords, tiny wooden clicks. An airy, funny, happy conversation in a sunlit classroom. Light acoustic chamber music with pauses.",
-      "Japanese slice-of-life acoustic soundtrack, {key}, {bpm} BPM. A sweet recorder melody over a gentle nylon guitar, one warm double bass pluck per bar. Soft piano interjections, a smiling pause and a new answer from the woodwind. Understated, tender and cheerful. A light spring in the step, clear major ending. Small instrumental ensemble."
-    ],
-    "prompt_revision": "1.3.0-anime_daily-flash-r1",
-    "lm_enabled": false,
-    "encoding": {
-      "codec": "opus",
-      "bitrate_kbps": 192,
-      "preserve_dynamics": true,
-      "preserve_edges": true
-    },
-    "timesignature": "4",
-    "model_variant": "ace-music-v1-flash",
-    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
-    "tonal_policy": "major-v6"
+    "subtitle": "School days · woodwinds & pizzicato"
   },
   {
     "id": "orchestral",
     "name": "庭园来信",
-    "subtitle": "Symphonic · hopeful horizons",
-    "weight": 7,
-    "bpm": [
-      64,
-      94
-    ],
-    "instruments": [
-      "symphonic strings",
-      "flute and oboe",
-      "clarinet and bassoon",
-      "warm French horns",
-      "harp",
-      "acoustic piano"
-    ],
-    "moods": [
-      "hopeful",
-      "generous",
-      "majestic",
-      "tender"
-    ],
-    "prompts": [
-      "Pastoral classical chamber orchestra, instrumental in bright {key} at {bpm} BPM. Warm legato strings rising in long arcs, flute and oboe singing in harmony, pizzicato cellos and gentle horn responses. Broad, graceful phrasing, a sunny spring garden, a restrained swell and radiant major cadence. Live acoustic performance, airy small hall, clear orchestral depth.",
-      "Classical pastoral string orchestra, radiant {key}, {bpm} BPM. Lyrical first violins carry an ascending phrase, answered in counterpoint by violas and a lone oboe. Warm cellos move by step beneath. Graceful legato playing and a long joyful major-key resolution in a natural concert hall. Instrumental.",
-      "Delicate orchestral serenade in luminous {key}, {bpm} BPM. A clear woodwind chorale opens, then flowing violins sing above a warm cello countermelody. A gentle crescendo brings the strings together before a soft horn cadence. Sunny, calm, graceful instrumental with a spacious acoustic stage."
-    ],
-    "prompt_revision": "1.3.0-orchestral-flash-r1",
-    "lm_enabled": false,
-    "encoding": {
-      "codec": "opus",
-      "bitrate_kbps": 192,
-      "preserve_edges": true,
-      "preserve_dynamics": true
-    },
-    "timesignature": "4",
-    "model_variant": "ace-music-v1-flash",
-    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
-    "tonal_policy": "major-v6"
+    "subtitle": "Symphonic · hopeful horizons"
   },
   {
     "id": "guzheng",
     "name": "空谷听泉",
-    "subtitle": "Guzheng · 宫调独奏",
-    "weight": 11,
-    "bpm": null,
-    "instruments": [
-      "solo Chinese guzheng"
-    ],
-    "moods": [
-      "serene",
-      "luminous",
-      "spacious"
-    ],
-    "prompts": [
-      "Traditional Chinese instrumental, solo guzheng, bright {key} pentatonic gong mode, clear joyful spring morning. A real Chinese plucked zither plays an airy rising melody, a low open {tonic} string answers. Distinct finger plucks, left hand pitch bends after each attack, soft sliding ornaments and one short rippling sweep. Spacious free rhythm, natural resonant wooden soundboard, return to a luminous {key} ending. Only the acoustic guzheng, unaccompanied.",
-      "中国传统器乐，古筝独奏，明快清澈的{tonic}宫调式，散板，滑音、摇指、按弦，流水般的短琶音。 Solo Chinese guzheng zither, bright {key} pentatonic. Delicate sliding plucks, a ripple of fast notes and a long ringing bass answer. Gentle rubato. Joyful and serene with a clear return to the gong tonic. Just one traditional zither in a natural wooden room.",
-      "古筝独奏，明亮的{tonic}宫五声音阶，泛音、上滑音与清脆的点奏。 Pure acoustic guzheng in sunny {key} pentatonic. A delicate upper-string question followed by a resonant low pluck, then a flowing arpeggio with a short tremolo on the high note. Finger bends after the attack, little breaths between phrases. A soft, happy return to the tonic and a lingering natural decay. Solo Chinese zither throughout."
-    ],
-    "prompt_revision": "1.2.0-guzheng-r1",
-    "model_variant": "ace-music-v1-flash",
-    "lm_enabled": false,
-    "timesignature": "free",
-    "tonal_policy": "major-v6",
-    "encoding": {
-      "codec": "flac",
-      "preserve_dynamics": true,
-      "preserve_edges": true
-    },
-    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
-    "keys": [
-      "D Major",
-      "G Major"
-    ]
+    "subtitle": "Guzheng · 宫调独奏"
   },
   {
     "id": "guitar",
     "name": "木色午后",
-    "subtitle": "Fingerstyle · swing, waltz & folk",
-    "weight": 11,
-    "bpm": [
-      78,
-      104
-    ],
-    "instruments": [
-      "solo acoustic guitar"
-    ],
-    "moods": [
-      "grounded",
-      "sunny",
-      "intimate",
-      "easygoing"
-    ],
-    "prompts": [
-      "Bright sunny {key} fingerstyle folk instrumental at {bpm} BPM, one acoustic steel string guitar. Keep a steady 4/4 thumb pulse. Let the melody enter on the upbeat, sustain it across the bar, then pick a syncopated treble reply between bass notes. Move from alternating bass to rolling arpeggios to soft brushed chords over the same count. Lively warm wood, natural finger detail, intimate stereo room. Solo guitar alone, smiling {key} cadence.",
-      "An unaccompanied acoustic guitar instrumental in cheerful {key}. A lilting 6/8 folk jig at {bpm} BPM. Fingerpick two rolling groups of three, alternating an open bass drone with a high melody. In the next phrase accent the second and fifth notes, then let the high strings sustain over the rolling bass. Constant pulse, warm wooden resonance and ringing open chords. One guitarist alone, joyful {key} ending.",
-      "Sunny {key} acoustic solo guitar waltz, 3/4 at {bpm} BPM. One warm bass note then two light fingerpicked chords, the melody starting just before beat one. Alternate a lilting waltz accompaniment with a rising three-note cross-string figure. Sustain a high note over the next bass change. Bright open major chords and a ringing final tonic, one guitarist in a small wood room.",
-      "Acoustic guitar solo in bright {key}, syncopated 4/4 bossa nova at {bpm} BPM. Nylon strings, bass on one and three, quiet chord anticipations against a clear treble tune. Shift the high answer half a beat earlier the next time through. The thumb never loses the pulse. Light, smiling and intimate, one unaccompanied guitarist."
-    ],
-    "prompt_revision": "1.2.0-guitar-r1",
-    "lm_enabled": false,
-    "encoding": {
-      "codec": "opus",
-      "bitrate_kbps": 256,
-      "preserve_edges": true,
-      "preserve_dynamics": true
-    },
-    "timesignature": "4",
-    "model_variant": "ace-music-v1-flash",
-    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
-    "tonal_policy": "major-v6"
+    "subtitle": "Fingerstyle · swing, waltz & folk"
   },
   {
     "id": "winterlake",
     "name": "冬湖微光",
-    "subtitle": "Felt piano · neoclassical strings",
-    "instruments": [
-      "felt piano",
-      "muted cello",
-      "soft strings"
-    ],
-    "moods": [
-      "intimate",
-      "reflective",
-      "luminous"
-    ],
-    "lm_enabled": false,
-    "timesignature": "4",
-    "weight": 10,
-    "bpm": [
-      58,
-      78
-    ],
-    "prompt_revision": "1.1.0-winterlake-r3",
-    "style_review": "Local prompt trials. Per-track signal, loudness and duplicate checks. Listening review pending.",
-    "model_variant": "ace-music-v1-flash",
-    "prompts": [
-      "Contemporary classical instrumental at {bpm} BPM in {key}. A close felt piano repeats a small broken chord while a spare melody drifts across it. Leave a breath at each phrase ending. Very soft bowed strings emerge behind the piano halfway through, lift to a restrained swell, then fade to a solitary piano note. Intimate winter light, warm hammer texture, centered bass and long airy stereo room reflections. Piano and strings alone, no percussion.",
-      "Instrumental solo felt piano, {key}, a gentle {bpm} BPM. Two quiet low notes pulse beneath a falling three-note figure. The next answer begins a beat late. Soft hammers and pedal lifts up close, the resonance of a small wooden room around the piano. Let the middle voice sing for a moment, then return to the high motif with more space between notes. Tender, sparse, natural stereo recording.",
-      "Instrumental neoclassical piano in {key} at {bpm} BPM. A small right hand pattern quietly circles over a changing bass. One note drops out as a bowed cello enters far behind the centered piano, carrying a slow counterline. From a barely audible opening to a single warm swell, then a soft open fifth fading in a wide wooden hall. Still, bright and intimate, piano and cello alone."
-    ],
-    "encoding": {
-      "codec": "opus",
-      "bitrate_kbps": 192,
-      "preserve_dynamics": true,
-      "preserve_edges": true
-    }
+    "subtitle": "Felt piano · neoclassical strings"
   }
 ]

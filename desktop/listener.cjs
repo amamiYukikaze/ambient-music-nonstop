@@ -1,0 +1,138 @@
+'use strict'
+const fs=require('node:fs'),path=require('node:path'),{randomUUID}=require('node:crypto')
+const {OFFICIAL,validate}=require('./service.cjs')
+// The v2 segment is part of the API route. Never accept a renderer-selected origin.
+function endpoint(origin,route){
+ if(process.env.NODE_TLS_REJECT_UNAUTHORIZED==='0')throw Error('TLS verification required')
+ return origin+'/v2/'+route
+}
+const valid=x=>typeof x==='string'&&/^[A-Za-z0-9._~-]{16,512}$/.test(x)
+function waitUntil(r){
+ const value=r.headers.get('Retry-After')
+ const seconds=Number(value)
+ return Date.now()+Math.max(1000,seconds>0?seconds*1000:(Date.parse(value)-Date.now()||60000))
+}
+function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selected=OFFICIAL){
+ const origin=validate(selected)
+ const file=path.join(home,'amn-refresh-v2.bin')
+ let current,loggingIn=false,loginAfter=0,loaded=false
+ function available(){
+  return storage.isEncryptionAvailable()&&(process.platform!=='linux'||!['basic_text','unknown',undefined].includes(storage.getSelectedStorageBackend?.()))
+ }
+ function forget(){
+  try{fs.unlinkSync(file)}catch(e){if(e.code!=='ENOENT')throw Error('无法清除本机授权')}
+ }
+ function clear(s){
+  if(current!==s)return
+  current=null;forget()
+ }
+ function persist(s){
+  if(current!==s)return
+  const tmp=file+'.'+randomUUID()
+  try{
+   if(!available())return
+   fs.writeFileSync(tmp,storage.encryptString(s.refresh),{flag:'wx',mode:0o600,flush:true})
+   fs.renameSync(tmp,file)
+  }catch{try{fs.unlinkSync(tmp)}catch{}}
+ }
+ function restore(){
+  if(!loaded){
+   loaded=true
+   try{
+    const stat=fs.lstatSync(file)
+    if(stat.isFile()&&stat.nlink===1&&stat.size<=16384&&available()){
+     const refresh=storage.decryptString(fs.readFileSync(file))
+     if(valid(refresh))current={refresh,id:randomUUID(),expires:0}
+    }
+   }catch{}
+  }
+  return current?.id||''
+ }
+ const active=id=>!!current&&current.id===id
+ async function exchange(action,data){
+  const response=await post(endpoint(origin,'session/'+action),{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(data),redirect:'error',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)})
+  if(response.status===429)return {status:429,until:waitUntil(response)}
+  if(response.status!==200||action==='logout')return {status:response.status}
+  if(!response.headers.get('content-type')?.startsWith('application/json'))throw Error('invalid session response')
+  const v=await response.json()
+  if(!valid(v.token)||!valid(v.refresh_token)||v.token===v.refresh_token||
+    !Number.isSafeInteger(v.expires_at)||!Number.isSafeInteger(v.refresh_expires_at)||
+    v.expires_at*1000<=Date.now()||v.refresh_expires_at*1000<=Date.now())throw Error('invalid session response')
+  return {status:200,token:v.token,refresh:v.refresh_token,expires:v.expires_at*1000,hard:v.refresh_expires_at*1000}
+ }
+ async function signIn(name,password){
+  if(typeof name!=='string'||!name.trim()||name.length>128||typeof password!=='string'||!password||password.length>1024)return {status:400}
+  if(loggingIn||restore())return {status:409}
+  if(Date.now()<loginAfter)return {status:429}
+  loggingIn=true
+  try{
+   const g=await exchange('login',{name:name.trim(),password})
+   if(g.status===429)loginAfter=g.until
+   if(g.status!==200)return {status:g.status}
+   forget()
+   current={...g,id:randomUUID()};persist(current)
+   return {status:200,id:current.id}
+  }catch{return {status:503}}finally{loggingIn=false}
+ }
+ async function renew(s){
+  if(s.refreshing)return s.refreshing
+  if(s.hard&&s.hard<=Date.now()){clear(s);return 401}
+  if(net.isOnline?.()===false)return 503
+  s.refreshing=(async()=>{
+   // Remove the single-use grant before transmission. Never replay it after a crash or a lost response.
+   forget()
+   let g
+   try{g=await exchange('refresh',{refresh_token:s.refresh})}
+   catch{clear(s);return 401}
+   if(g.status===200&&g.refresh!==s.refresh){
+    Object.assign(s,g);persist(s)
+    return 200
+   }
+   if(g.status===429||g.status===404){
+    if(g.status===429)s.blockedUntil=g.until
+    persist(s);return g.status
+   }
+   clear(s);return 401
+  })()
+  try{return await s.refreshing}finally{s.refreshing=null}
+ }
+ async function logout(){
+  const s=current
+  if(!s)return ''
+  clear(s)
+  if(s.refreshing)await s.refreshing.catch(()=>{})
+  try{await exchange('logout',{refresh_token:s.refresh})}catch{}
+  return ''
+ }
+ async function request(id,route,method,body){
+  const audio=typeof route==='string'&&/^audio\/[a-f0-9]{32}$/.test(route)
+  if(typeof route!=='string'||!(audio&&['GET','HEAD'].includes(method)||method==='POST'&&
+   (route==='next'||route==='report'||/^tracks\/[a-f0-9]{32}\/discard$/.test(route))))throw Error('Invalid route')
+  if(body!==undefined&&(audio||typeof body!=='string'||Buffer.byteLength(body)>8192))throw Error('Invalid request')
+  const deny=status=>({status,ok:false})
+  if(!active(id))return deny(401)
+  const s=current
+  if(s.blockedUntil>Date.now())return deny(429)
+  const due=s.refreshing||!s.token||s.expires<=Date.now()+60000||s.hard<=Date.now()
+  if(due){
+   const status=await renew(s)
+   if(current!==s||status!==200)return deny(current===s?status:401)
+  }
+  const send=token=>net.fetch(endpoint(origin,route),{method,body,headers:{Authorization:'Bearer '+token,...(route==='next'?{'X-AMN-Report':'played60'}:{}),...(body===undefined?{}:{'Content-Type':'application/json'})},
+   redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(audio?60000:8000)})
+  const used=s.token
+  let r=await send(used)
+  if(current===s&&r.status===401&&!due){
+   const status=used===s.token?await renew(s):200
+   if(current!==s||status!==200)return deny(current===s?status:401)
+   r=await send(s.token)
+  }
+  if(current!==s)return deny(401)
+  if(r.status===429)s.blockedUntil=waitUntil(r)
+  if(r.status===401)clear(s)
+  return r
+ }
+ return {request,active,signIn,restore,logout}
+}
+module.exports={listener}

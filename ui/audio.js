@@ -24,7 +24,6 @@ export class RoomAudio {
     this.music.connect(this.analyser); this.analyser.connect(this.limiter); this.limiter.connect(this.context.destination);
     this.voices=new Set(); this.layers=new Map(); this.buffers=new Map(); this.current=null; this.playing=false; this.busy=false; this.style='lofi'; this.nextAttempt=0;
     setInterval(()=>this.tick(),400);
-    setInterval(()=>{ for(const voice of this.voices) this.ping(voice,{playing:this.playing}).catch(e=>this.notify(e.message)); },5000);
   }
   async decode(kind,id) {
     if(kind==='ambience'){
@@ -43,11 +42,19 @@ export class RoomAudio {
     const data=await window.ambient.audio(kind,id);
     return this.context.decodeAudioData(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));
   }
-  async ping(voice,body) {
-    if(voice.finished)return;
-    if(body.finish)voice.finished=true;
-    try { await this.api('POST',`/plays/${voice.session}`,body); }
-    catch(e) { if(body.finish)voice.finished=false; throw e; }
+  // Only decoded, scheduled voices own a clock. AudioContext time freezes on
+  // suspend and is independent of the UI playhead, seeks and the wall clock.
+  account(voice,closing=false) {
+    if(voice.accounted)return;
+    const end=Math.min(this.context.currentTime,voice.audioEnd);
+    const now=performance.now();
+    voice.heard+=Math.max(0,Math.min(end-voice.sampled,(now-voice.wall)/1000));
+    voice.wall=now;
+    voice.sampled=end;
+    const listened=Math.floor(voice.heard*1000),reached=listened>=voice.threshold;
+    if(!closing&&!reached)return;
+    voice.accounted=true;
+    this.api('POST','/plays/'+voice.session,{eligible:reached,listened_ms:listened}).catch(e=>this.notify(e.message));
   }
   elapsed(voice=this.current) { return voice ? Math.max(0,this.context.currentTime-voice.start) : 0; }
   async prepare() {
@@ -65,24 +72,24 @@ export class RoomAudio {
     const {track,buffer}=prepared;
     if(!this.playing)return;
     const session=(await this.api('POST','/plays',{track_id:track.id})).session_id;
-    if(!this.playing){await this.api('POST',`/plays/${session}`,{playing:false,finish:true,reason:'pause'});return;}
+    if(!this.playing){await this.api('POST',`/plays/${session}`,{eligible:false});return;}
     const source=this.context.createBufferSource(),gain=this.context.createGain(); source.buffer=buffer;
     const start=this.context.currentTime, previous=this.current;
     const crossfade=previous?Math.min(manual?1.2:(this.crossfade??6),Math.max(0,previous.buffer.duration-this.elapsed(previous))):.025;
     gain.gain.setValueAtTime(crossfade ? 0 : 1,start);
     if(crossfade)gain.gain.linearRampToValueAtTime(1,start+crossfade);
     source.connect(gain); gain.connect(this.music);
-    const voice={source,gain,track,session,start,buffer,edgeEdit:{head:prepared.head,tail:prepared.tail},finished:false};
+    const voice={source,gain,track,session,start,buffer,edgeEdit:{head:prepared.head,tail:prepared.tail},sampled:start,audioEnd:start+buffer.duration,heard:0,wall:performance.now(),threshold:Math.ceil(track.duration*600),accounted:false};
     if(previous && crossfade) {
       previous.gain.gain.cancelScheduledValues(start);
       previous.gain.gain.setValueAtTime(previous.gain.gain.value,start);
       previous.gain.gain.linearRampToValueAtTime(0,start+crossfade);
     }
-    if(manual)for(const old of this.voices){old.endReason='skip';this.ping(old,{playing:this.playing,finish:true,reason:'skip'}).catch(e=>this.notify(e.message));old.gain.gain.cancelScheduledValues(start);old.gain.gain.setValueAtTime(old.gain.gain.value,start);old.gain.gain.linearRampToValueAtTime(0,start+crossfade);old.source.stop(start+crossfade);}
+    if(manual)for(const old of this.voices){this.account(old,true);old.gain.gain.cancelScheduledValues(start);old.gain.gain.setValueAtTime(old.gain.gain.value,start);old.gain.gain.linearRampToValueAtTime(0,start+crossfade);old.source.stop(start+crossfade);}
     this.current=voice;this.voices.add(voice);
     source.onended=()=>{
       this.voices.delete(voice); source.disconnect(); gain.disconnect();
-      if(!voice.finished)this.ping(voice,{playing:this.playing,finish:true,reason:voice.endReason||'ended'}).then(()=>this.changed()).catch(e=>this.notify(e.message));
+      this.account(voice,true);
       if(this.current===voice){this.current=null;this.nextAttempt=0;this.changed();}
     };
     source.start(start); this.changed();
@@ -111,17 +118,16 @@ export class RoomAudio {
   async toggle() {
     if(this.blocked)return;
     if(this.playing) {
-      const updates=[...this.voices].map(v=>this.ping(v,{playing:true}));
       this.playing=false;await this.context.suspend();
-      Promise.all(updates).catch(e=>this.notify(e.message));
+      for(const v of this.voices)this.account(v);
     } else {
       this.playing=true;await this.context.resume();
-      Promise.all([...this.voices].map(v=>this.ping(v,{playing:false}))).catch(e=>this.notify(e.message));
       if(!this.current)await this.next();
     }
     this.changed();
   }
   tick() {
+    for(const v of this.voices)this.account(v);
     if(this.blocked||!this.playing || this.busy || Date.now()<this.nextAttempt)return;
     if(this.current && this.current.buffer.duration-this.elapsed()<18 && !this.prepared)this.prepare().catch(e=>{this.nextAttempt=Date.now()+5000;this.notify(e.message);});
     if(!this.current || this.current.buffer.duration-this.elapsed()<Math.max(.1,this.crossfade??6))this.next();
@@ -129,9 +135,10 @@ export class RoomAudio {
   async removeCurrent() {
     if(!this.current)return;
     const id=this.current.track.id;
+    await this.api('POST',`/tracks/${id}/discard`);
     this.prepared=null;
-    for(const v of [...this.voices]) {v.endReason='delete';await this.ping(v,{playing:this.playing,finish:true,reason:'delete'});v.source.stop();}
-    this.current=null;await this.api('DELETE',`/tracks/${id}`);await this.next(true);
+    for(const v of [...this.voices]) {v.accounted=true;await this.api('POST','/plays/'+v.session,{eligible:false});v.source.stop();}
+    this.current=null;await this.next(true);
   }
   setVolume(value) { this.music.gain.setTargetAtTime(value,this.context.currentTime,.12); }
   async layer(id,level) {
@@ -169,7 +176,7 @@ export class RoomAudio {
   async suspendForMigration(){
     this.blocked=true;this.playing=false;this.prepared=null;this.ambienceEpoch=(this.ambienceEpoch||0)+1;
     const voices=[...this.voices];
-    await Promise.allSettled(voices.map(v=>this.ping(v,{playing:false,finish:true,reason:'close'})));
+    for(const v of voices)this.account(v,true);
     for(const voice of voices){voice.source.onended=null;voice.source.stop();voice.source.disconnect();voice.gain.disconnect();}
     this.voices.clear();this.current=null;
     for(const layer of this.layers.values()){clearTimeout(layer.releaseTimer);layer.source.stop();layer.source.disconnect();layer.gain.disconnect();layer.source.buffer=null;}

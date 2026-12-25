@@ -1,23 +1,20 @@
 {
   "name": "ambient-music-nonstop",
   "productName": "Ambient Music Nonstop",
-  "version": "1.5.0",
-  "description": "A quiet, evolving sound environment for home",
+  "version": "2.0.0",
+  "description": "栖声 · Ambient Music Nonstop streaming player",
   "private": true,
-  "main": "desktop/main.cjs",
+  "main": "desktop/player.cjs",
   "scripts": {
-    "start": "electron .",
-    "package": "node scripts/package.cjs",
-    "icons": "electron scripts/render-brand.cjs",
-    "test:mix": "node scripts/test-mix.mjs",
-    "test:release": "node --test tests/*.test.cjs",
-    "export:github": "node scripts/export-github.cjs",
-    "verify:source": "node scripts/verify-source.cjs"
+    "start": "electron dist/client",
+    "build": "node scripts/build-v2.cjs",
+    "package": "node scripts/package-v2.cjs",
+    "test": "node --test tests/v2-cache.test.cjs tests/v2-listener.test.cjs tests/v2-progress.test.cjs tests/v2-service.test.cjs"
   },
   "devDependencies": {
     "@electron/packager": "20.3.0",
     "@playwright/test": "1.63.0",
     "electron": "44.13.3"
   },
-  "license": "AGPL-3.0-only"
+  "license": "LicenseRef-ApacheNC-1.0"
 }
