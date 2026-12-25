@@ -25,7 +25,7 @@ export async function firstVisit(){
  function mount(){
   if(dialog?.open)return;
   dialog=document.createElement('dialog');dialog.className='management-page setup-page';dialog.id='first-setup';dialog.setAttribute('aria-label','首次设置');
- dialog.innerHTML=`<header><div><p class="eyebrow">WELCOME TO YOUR SOUNDING HOME</p><h2>先为声音，安一个家。</h2></div><span class="setup-orbit" aria-hidden="true"><img class="brand-emblem" src="assets/brand.svg" alt=""></span></header><ol class="setup-steps"><li>本地文件</li><li>登录曲库</li></ol><section id="setup-content" class="scroll-area"></section><p id="setup-message" role="status"></p>`;document.body.append(dialog);dialog.addEventListener('cancel',e=>e.preventDefault());dialog.showModal();
+ dialog.innerHTML=`<header><div><p class="eyebrow">WELCOME TO YOUR SOUNDING HOME</p><h2>先为声音，安一个家。</h2></div><span class="setup-orbit" aria-hidden="true"><img class="brand-emblem" src="assets/brand.svg" alt=""></span></header><ol class="setup-steps"><li>本地存储</li><li>登录曲库</li></ol><section id="setup-content" class="scroll-area"></section><p id="setup-message" role="status"></p>`;document.body.append(dialog);dialog.addEventListener('cancel',e=>e.preventDefault());dialog.showModal();
  content=dialog.querySelector('#setup-content'),message=dialog.querySelector('#setup-message');
  }
  async function openLogin(recovery=false){
@@ -70,7 +70,7 @@ export async function firstVisit(){
  else{
   mount();playSetupIntro(dialog);
   dialog.querySelector('li').classList.add('active');
-  content.innerHTML='<h3>文件保存位置</h3><p class="fine">房间偏好保存在本机。可以沿用默认位置，也可以选择新的空目录。缓存曲库位置可在高级设置中单独调整。</p><output id="setup-library-path" class="path-display"></output><div class="inline-actions"><button class="glass">选择新的空目录…</button><button class="glass">下一步</button></div>';
+  content.innerHTML='<h3>文件保存位置</h3><p class="fine">栖声会在本机存放缓存、环境声和壁纸，不需要导入你的歌曲。这里选择房间设置的保存位置，可沿用默认值。缓存、环境声和壁纸的目录可在高级设置中分别调整。</p><output id="setup-library-path" class="path-display"></output><div class="inline-actions"><button class="glass">选择新的空目录…</button><button class="glass">下一步</button></div>';
   const out=content.querySelector('output'),[choose,next]=content.querySelectorAll('button');
   out.textContent=(await room.folders()).files;
   choose.onclick=async()=>{

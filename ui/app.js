@@ -48,8 +48,12 @@ const canvas=visuals(audio,()=>({layers,weather:weatherMode,enabled:preferences.
 export {audio,navigation,canvas as visualEngine};
 const sceneNames={beach:['沙滩','≈'],ocean:['海洋','≋'],birds:['鸟鸣','♧'],campfire:['篝火','♨'],fireplace:['壁炉','♨'],forest:['森林','♧'],rain:['屋檐大雨','☂'],stream:['溪流','⌁'],fireflies:['萤火虫','✧'],snow:['大雪','❄'],train:['火车','▣'],wind:['风声','〰'],thunder:['雷声','ϟ']};
 function renderPlayback(){
- const track=audio.current?.track;for(const id of ['play']){$(id).classList.toggle('is-playing',audio.playing);$(id).setAttribute('aria-label',audio.playing?'暂停播放':'开始播放');}
- text('play-status',track?(audio.playing?'NOW PLAYING':'PAUSED · 稍作停留'):'等待一段新的声音');
+ const track=audio.current?.track;
+ const live=Boolean(track&&audio.playing),waiting=audio.playing&&!track;
+ $('play').classList.toggle('is-playing',live);
+ $('play').setAttribute('aria-label',waiting?'停止等待':live?'暂停播放':'开始播放');
+ $('play').title=waiting?'正在等待可用曲目，点击停止等待':live?'暂停播放':'开始播放';
+ text('play-status',track?(audio.playing?'NOW PLAYING':'PAUSED · 稍作停留'):waiting?'等待可用曲目 · 自动重试中':'等待一段新的声音');
  const title=state?.styles.find(s=>s.id===(track?.style||audio.style))?.name||'窗边咖啡';text('track-title',title);text('mini-track',title);
  const lufs=track?.metadata?.qc?.final?.lufs;
  const info=track?[track.title,fmt(track.duration),...(Number.isFinite(lufs)?[lufs.toFixed(1)+' LUFS']:[])].join(' · '):state?.styles.find(s=>s.id===audio.style)?.subtitle||'';

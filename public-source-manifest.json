@@ -239,8 +239,8 @@
     },
     {
       "path": "ui/app.js",
-      "bytes": 20712,
-      "sha256": "3d7ce4d55f992f40712d48d70c533a2836de76932e92b617aa86129cc9386e93"
+      "bytes": 20932,
+      "sha256": "b43bbfd34722bae382bd7f444262b993c51ffa58fb323a6b8f2d2a0cde19d0a5"
     },
     {
       "path": "ui/assets/brand.png",
@@ -1029,8 +1029,8 @@
     },
     {
       "path": "ui/first-visit.js",
-      "bytes": 6131,
-      "sha256": "27b881c54ce6b9c568175684c59f19ada1e7604fbd71a7c097e37e7bf7a1a739"
+      "bytes": 6206,
+      "sha256": "0d8a6921457ab5e6305b6c41a35cfb5c8470491ebfa86eb92e895cb31ec89157"
     },
     {
       "path": "ui/framing.js",
