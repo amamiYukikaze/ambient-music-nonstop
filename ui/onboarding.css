@@ -40,3 +40,6 @@
 @media(max-width:700px){.setup-progress-card{padding:18px}.setup-progress-heading{align-items:flex-start;gap:10px}.setup-summary{font-size:14px}.setup-page .requirement-grid{grid-template-columns:1fr}.setup-page.management-page{padding:24px}.setup-steps{gap:12px}}
 @media(prefers-reduced-motion:reduce){.setup-intro{animation:setup-light-out 180ms ease both}.setup-intro img,.intro-halo{animation:none;opacity:0}.setup-enter>header,.setup-enter>.runtime-content{animation:none}.setup-meter>span{transition:none}.setup-meter[data-measured=false][data-active=true]>span{animation:none;transform:translateX(100%);opacity:.5}}
 body.reduced .setup-intro{display:none}body.reduced .setup-enter>header{animation:none}
+
+#resume-library[hidden],#ace-source[hidden]{display:none!important}
+#first-setup .fine,#first-setup summary{font-size:14px;line-height:1.65}

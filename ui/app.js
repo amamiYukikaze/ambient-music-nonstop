@@ -5,7 +5,9 @@ installGlassMotion();
 document.getElementById('ace-credit').onclick=()=>window.ambient.aceMusic();
 import {attachHomeBrightness} from './home-brightness.js';
 import './remote.js';
+import {firstVisit} from './first-visit.js';
 await window.ambient.restore();
+const entered=await firstVisit();
 document.body.classList.remove('setup-pending');
 import {librarySettings} from './library-settings.js';
 import {initializeFraming} from './framing.js';
@@ -159,6 +161,7 @@ function stopUnauthorized(){
 window.addEventListener('room-limited',stopUnauthorized);
 window.addEventListener('room-expired',()=>toast('登录已失效，密码可能已更改或授权已撤销，请重新登录。'));
 window.addEventListener('room-login',async()=>{
+ toast('已登录曲库');
  audio.nextAttempt=0;
  if(pendingPlay){pendingPlay=false;await navigation.go('home');if(!audio.playing)await audio.toggle()}
 });
@@ -224,6 +227,6 @@ window.addEventListener('keydown',e=>{
  }
 },true);
 window.addEventListener('wheel',e=>{if(!returnToPlayer.hidden)e.stopPropagation();},{capture:true,passive:true});
-Promise.all([management.recover().then(refresh),outputReady]).then(()=>{if(Number.isFinite(preferences.volume)){$('music-volume').value=String(preferences.volume);audio.setVolume(preferences.volume/100);}canvas.reduce(Boolean(preferences.reduced)||matchMedia('(prefers-reduced-motion: reduce)').matches);$('motion').setAttribute('aria-pressed',String(canvas.reduced));for(const [id,v] of Object.entries(preferences.layers||{}))if(state.ambience.some(x=>x.id===id))setLayer(id,Math.max(0,Math.min(1,Number(v)||0)));layersReady=true;updateScene(true);if(migrated)toast('旧画作已切换为随曲风变化的窗景。');if(window.ambient.loggedIn()&&preferences.playing&&!audio.playing)audio.toggle().catch(e=>toast(e.message));}).catch(e=>toast(e.message));setInterval(updateScene,60000);
+Promise.all([management.recover().then(refresh),outputReady]).then(()=>{if(Number.isFinite(preferences.volume)){$('music-volume').value=String(preferences.volume);audio.setVolume(preferences.volume/100);}canvas.reduce(Boolean(preferences.reduced)||matchMedia('(prefers-reduced-motion: reduce)').matches);$('motion').setAttribute('aria-pressed',String(canvas.reduced));for(const [id,v] of Object.entries(preferences.layers||{}))if(state.ambience.some(x=>x.id===id))setLayer(id,Math.max(0,Math.min(1,Number(v)||0)));layersReady=true;updateScene(true);if(migrated)toast('旧画作已切换为随曲风变化的窗景。');if(entered)toast('已登录曲库');if(window.ambient.loggedIn()&&(entered||preferences.playing)&&!audio.playing)audio.toggle().catch(e=>toast(e.message));}).catch(e=>toast(e.message));setInterval(updateScene,60000);
 
 document.addEventListener('dblclick',e=>{if(e.target.closest('button,input,textarea,label,select,a,dialog,[role=button],[role=combobox],[popover]'))return;getSelection()?.removeAllRanges();window.ambient.window('fullscreen');});

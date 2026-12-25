@@ -1,6 +1,7 @@
 const {contextBridge,ipcRenderer}=require('electron')
 const subscribe=key=>fn=>{ipcRenderer.on(key,(_,v)=>fn(v))}
 contextBridge.exposeInMainWorld('roomHost',{
+  confirmPath:()=>ipcRenderer.invoke('confirm-path'),
   service:()=>ipcRenderer.invoke('service'),
   chooseService:value=>ipcRenderer.invoke('choose-service',value),
   warm:(token,style)=>ipcRenderer.invoke('cache-warm',token,style),

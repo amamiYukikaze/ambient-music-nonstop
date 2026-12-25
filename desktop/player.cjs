@@ -24,7 +24,11 @@ else app.whenReady().then(async()=>{
  const cache=require('./local-folders.cjs').localFolders(target.home,path.dirname(file),win,ipc)
  const device=require('./listener.cjs').listener(target.home,require('electron').safeStorage,net,undefined,target.origin)
  let choosing=false
- ipc.handle('service',()=>({current:target.origin,official:OFFICIAL}))
+ const marker=path.join(app.getPath('userData'),'amn-path-confirmed-v2')
+ ipc.handle('confirm-path',()=>{
+  if(!require('node:fs').existsSync(marker))require('node:fs').writeFileSync(marker,'1',{flag:'wx',mode:0o600})
+ })
+ ipc.handle('service',()=>({current:target.origin,official:OFFICIAL,pathConfirmed:require('node:fs').existsSync(marker)}))
  ipc.handle('choose-service',async(_,value)=>{
   if(choosing||dirty)return {error:'请先保存或放弃其他调整。'}
   choosing=true

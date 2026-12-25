@@ -124,13 +124,13 @@
     },
     {
       "path": "desktop/player-preload.cjs",
-      "bytes": 1240,
-      "sha256": "57972b42f5996d30bff1d18bf8d88cb95a0c45b798288582255845fc12f8361f"
+      "bytes": 1294,
+      "sha256": "8da81409e9177ab379d665a41d3a613326592f24bf73c7489e089464ff1dde8b"
     },
     {
       "path": "desktop/player.cjs",
-      "bytes": 6299,
-      "sha256": "a80731b33da6e70e97f2205a2b77a178aabb36a0a86d924e3e24c6729092fb68"
+      "bytes": 6573,
+      "sha256": "98e2d7e58f8afe18b6c67c7c2f87282575687d105b10fe208808de2569882e2f"
     },
     {
       "path": "desktop/security.cjs",
@@ -144,8 +144,8 @@
     },
     {
       "path": "docs/screenshots/login-2.png",
-      "bytes": 436204,
-      "sha256": "7f0cc724bbea1c2b8d13e087eb597a1954fd487d52bf1c714627c6bf2f9369be"
+      "bytes": 471873,
+      "sha256": "89fb48481c4f49e987d5e60b62eb52794825340e5e350e33a44d3b37215bff28"
     },
     {
       "path": "docs/screenshots/room-2.png",
@@ -179,8 +179,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5139,
-      "sha256": "55c895b9dd077eb9b8e59b1beab483f214ed7b5b51018ab183768930ce4e4d41"
+      "bytes": 5334,
+      "sha256": "9cf8e0e0353de3f637e22cbba4219814fe29e8e2ecae374db59d12878c061d2b"
     },
     {
       "path": "scripts/build-v2.cjs",
@@ -239,8 +239,8 @@
     },
     {
       "path": "ui/app.js",
-      "bytes": 20559,
-      "sha256": "280e5730f44c898e169244b070100a479d27a75285a6ee07db6d98550989f84c"
+      "bytes": 20712,
+      "sha256": "3d7ce4d55f992f40712d48d70c533a2836de76932e92b617aa86129cc9386e93"
     },
     {
       "path": "ui/assets/brand.png",
@@ -1028,6 +1028,11 @@
       "sha256": "ed05e7b39601a6b39a829269a39a39672d841e2d3707d28140520fbfd9e9f486"
     },
     {
+      "path": "ui/first-visit.js",
+      "bytes": 6131,
+      "sha256": "27b881c54ce6b9c568175684c59f19ada1e7604fbd71a7c097e37e7bf7a1a739"
+    },
+    {
       "path": "ui/framing.js",
       "bytes": 1102,
       "sha256": "bd060f4404fa90e18f4cdca539defafe621676fade6b86c3e917e01cd068881c"
@@ -1064,13 +1069,13 @@
     },
     {
       "path": "ui/index.html",
-      "bytes": 9263,
-      "sha256": "764ccec5c0c1593d70e30055cd2c4426a370f9ab17c0385526c295061dbe7e56"
+      "bytes": 9403,
+      "sha256": "096c0f74d76187435ff92649a4b81849a7f1cbde94567a1f73e370ee2b98bae2"
     },
     {
       "path": "ui/library-settings.js",
-      "bytes": 12432,
-      "sha256": "37fa985e8651dfa16abd8aca003c035392dd9178fb2d4d7bcfac6f8a9d07fe3b"
+      "bytes": 12743,
+      "sha256": "a8ac1205fac2af0a3b84f201691a0c179b62a071877bbe691238b5908193eb00"
     },
     {
       "path": "ui/living.js",
@@ -1084,8 +1089,8 @@
     },
     {
       "path": "ui/onboarding.css",
-      "bytes": 4954,
-      "sha256": "b59d8dbfa58b2fb410ba88660a070b01e0c1cc06f7dd571c3d46155f82630bfc"
+      "bytes": 5096,
+      "sha256": "8b97c224047e66b8478abcf4a2965bfae1fb512c373c5216f97387d1126e995e"
     },
     {
       "path": "ui/output-devices.js",

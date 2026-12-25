@@ -60,6 +60,9 @@ export function librarySettings({api,audio,getState,refresh,restoreLayers,naviga
   const connect=access.querySelector('button'),secret=access.querySelector('input[type=password]'),user=access.querySelector('input[type=text]');
   if(accounts){
    const {current,official}=await window.roomHost.service();
+   const hint=document.createElement('p');hint.className='fine';
+   hint.textContent=(current===official?'官方账号由官方曲库管理员开通。':'请向自建服务管理员索取账号。')+'登录无需另存设置。';
+   access.prepend(hint);
    const server=document.createElement('div');server.className='settings-card storage-card';
    server.innerHTML='<label class="field-label">服务地址<input type="url" autocomplete="off" spellcheck="false" maxlength="280"></label><button class="glass">切换服务</button><button class="glass">使用官方服务</button>';
    const input=server.querySelector('input'),[apply,reset]=server.querySelectorAll('button');
@@ -81,6 +84,7 @@ export function librarySettings({api,audio,getState,refresh,restoreLayers,naviga
   function sync(){
    const active=window.ambient.loggedIn();
    for(const el of access.querySelectorAll('label'))el.hidden=active;
+   if(accounts)access.querySelector('p').hidden=active;
    connect.textContent=active?'退出':accounts?'登录':'使用通行证';
   }
   syncAccess=sync;
