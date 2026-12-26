@@ -184,8 +184,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5822,
-      "sha256": "859e9c607016f7bb73135b49b414c499650135321c2b20de3160d6c7dc0ff1e9"
+      "bytes": 6022,
+      "sha256": "e6f6248184df56cdc80f9c3e28e30c55faf183b2f5699be00dbe314c17288c49"
     },
     {
       "path": "scripts/build-v2.cjs",

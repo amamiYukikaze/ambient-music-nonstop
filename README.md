@@ -35,7 +35,7 @@
 
 使用 Synology DS218j 时，可将曲库音频放在 NAS 的 SMB 共享目录。播放服务、管理网页、生成任务和 SQLite 数据库都留在应用宿主的本地磁盘。请勿把 SQLite 数据库及其日志放在 SMB 共享上。下文采用 Python 方式部署，Docker 部署尚未验证。
 
-自建服务是独立发行包，采用 **AGPL-3.0-only**，其中 Mutagen 集成保留 GPL 许可与上游声明。服务端以其随附的 LICENSE 和 NOTICE.md 为准，客户端的 ApacheNC 限制不适用于服务端。以下是 Python 3.12 版的部署步骤。跨机自建仍待完整验收。请先解压服务端包，在 `amn-server` 目录创建虚拟环境，激活后安装依赖。
+自建服务是独立发行包，采用 **AGPL-3.0-only**，其中 Mutagen 集成保留 GPL 许可与上游声明。服务端以其随附的 LICENSE 和 NOTICE.md 为准，客户端的 ApacheNC 限制不适用于服务端。以下是 Python 3.12 版的部署步骤。Windows x64 客户端已在独立配置中连接另一台 Mac 的 Python 服务，验证了 HTTPS 播放、续期和切换服务。验收使用合成测试音和仅测试进程信任的证书，部署时请提供受信任的证书。请先解压服务端包，在 `amn-server` 目录创建虚拟环境，激活后安装依赖。
 
 ```sh
 python -m venv .venv
