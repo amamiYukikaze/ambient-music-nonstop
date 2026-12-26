@@ -3,8 +3,10 @@ const test=require('node:test'),assert=require('node:assert/strict')
 const {service,validate,OFFICIAL}=require('../desktop/service.cjs')
 const {listener}=require('../desktop/listener.cjs')
 const {createCache}=require('../desktop/cache.cjs')
-test('HTTPS origins only, no path, IP literals, userinfo or local names',()=>{
+test('HTTPS origins only, no path, userinfo, loopback or link-local addresses',()=>{
  for(const u of ['http://example.org','https://127.0.0.1','https://[::1]','https://local','https://x.localhost','https://x.local','https://user:p@a.org','https://a.org/x','https://a.org?x','https://a.org#x','https://a.org:0','https://a.org:99999','https://example.org\\@x.test'])assert.throws(()=>validate(u))
+ assert.equal(validate('https://10.20.30.40:9443/'),'https://10.20.30.40:9443')
+ for(const ip of ['10.1','010.10.10.10','172.15.0.1','172.32.0.1','169.254.169.254','0.0.0.0','224.0.0.1','10.0.0.1:0'])assert.throws(()=>validate('https://'+ip))
  assert.equal(validate('https://EXAMPLE.org:443/'),'https://example.org')
 })
 test('explicit source change, vault and cache separation, official session survives round trip',async t=>{

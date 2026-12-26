@@ -129,8 +129,8 @@
     },
     {
       "path": "desktop/player.cjs",
-      "bytes": 6573,
-      "sha256": "98e2d7e58f8afe18b6c67c7c2f87282575687d105b10fe208808de2569882e2f"
+      "bytes": 6749,
+      "sha256": "6787260cb4eb61270f36d11b9717352a88e9450a5148a64361084d39bcb577c2"
     },
     {
       "path": "desktop/security.cjs",
@@ -139,8 +139,8 @@
     },
     {
       "path": "desktop/service.cjs",
-      "bytes": 1710,
-      "sha256": "bb2551bd9204f632400a0ba80e4a15e328867dc1261eb31df91c6ce1a9778779"
+      "bytes": 2049,
+      "sha256": "b85ac6099c90d621651e794fefa0ba8649f81602aef4dd0bba3f4c03b30dd705"
     },
     {
       "path": "docs/RELEASE-v2.0.0.md",
@@ -184,8 +184,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5387,
-      "sha256": "8fdf9ed2b64dcac837470dad0378400d6d330f2504e1d877686ab7f6d510dc9b"
+      "bytes": 5822,
+      "sha256": "859e9c607016f7bb73135b49b414c499650135321c2b20de3160d6c7dc0ff1e9"
     },
     {
       "path": "scripts/build-v2.cjs",
@@ -224,8 +224,8 @@
     },
     {
       "path": "tests/v2-service.test.cjs",
-      "bytes": 2422,
-      "sha256": "660dabe05f801d201bb61b52b954cefa6658e94cc784aecab27dc48f1b34e679"
+      "bytes": 2671,
+      "sha256": "8c1055ba45d590fcb1d72d373dba6444438b671547555ca9f60d67ae99267b15"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",

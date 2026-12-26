@@ -22,7 +22,9 @@ else app.whenReady().then(async()=>{
  ipc.handle('fullscreen',()=>win.setFullScreen(!win.isFullScreen()))
  ipc.handle('brightness',(_e,arg)=>brightness(arg))
  const cache=require('./local-folders.cjs').localFolders(target.home,path.dirname(file),win,ipc)
- const device=require('./listener.cjs').listener(target.home,require('electron').safeStorage,net,undefined,target.origin)
+ // Self-hosted sessions and media use the same Node TLS trust policy.
+ const transport=target.origin===OFFICIAL?net:{fetch:(url,options)=>globalThis.fetch(url,options)}
+ const device=require('./listener.cjs').listener(target.home,require('electron').safeStorage,transport,undefined,target.origin)
  let choosing=false
  const marker=path.join(app.getPath('userData'),'amn-path-confirmed-v2')
  ipc.handle('confirm-path',()=>{
@@ -41,7 +43,7 @@ else app.whenReady().then(async()=>{
    })
    if(ok){app.relaunch();app.quit()}
    return {ok}
-  }catch{return {error:'请检查 HTTPS 服务域名。地址不能包含路径、账号或密码。'}}
+  }catch{return {error:'请检查 HTTPS 服务地址。地址不能包含路径、账号或密码。'}}
   finally{choosing=false}
  })
  ipc.handle('account-login',(_,user,password)=>device.signIn(user,password))
