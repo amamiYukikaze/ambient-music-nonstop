@@ -114,8 +114,8 @@
     },
     {
       "path": "desktop/listener.cjs",
-      "bytes": 5958,
-      "sha256": "0478633c795fa5c2b553f41a3f1fd56225f9eac1b026563157e13d13de5d69d4"
+      "bytes": 7159,
+      "sha256": "bcfa39bc371d1a7d61c3323111cfb7371b562cfee267e36c517322ae74e83054"
     },
     {
       "path": "desktop/local-folders.cjs",
@@ -124,13 +124,13 @@
     },
     {
       "path": "desktop/player-preload.cjs",
-      "bytes": 1294,
-      "sha256": "8da81409e9177ab379d665a41d3a613326592f24bf73c7489e089464ff1dde8b"
+      "bytes": 1382,
+      "sha256": "c0809235ef1e5e8ffe2c0a27193a411f443205c96e6e2d0da50219c052fd8f8e"
     },
     {
       "path": "desktop/player.cjs",
-      "bytes": 6749,
-      "sha256": "6787260cb4eb61270f36d11b9717352a88e9450a5148a64361084d39bcb577c2"
+      "bytes": 6859,
+      "sha256": "49a23b06bd7ffe61d1fdd35228b171a3c460d0b027e648c048438bf725bdfff0"
     },
     {
       "path": "desktop/security.cjs",
@@ -144,8 +144,8 @@
     },
     {
       "path": "docs/RELEASE-v2.0.0.md",
-      "bytes": 1670,
-      "sha256": "532c34d44aac9eeeb95ef2bd74b4aa1d5ba78e6c520cc3f53a536837cd50937a"
+      "bytes": 1631,
+      "sha256": "7446c79a7a30c453e0da5235527195c178fb42f5f4188d23da0191ab0e66d7f2"
     },
     {
       "path": "docs/screenshots/login-2.png",
@@ -184,8 +184,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6022,
-      "sha256": "e6f6248184df56cdc80f9c3e28e30c55faf183b2f5699be00dbe314c17288c49"
+      "bytes": 6177,
+      "sha256": "fec0bb548df469b06691f965b04ed5b2e8a519336c9a51f28a6c1fcf8d390969"
     },
     {
       "path": "scripts/build-v2.cjs",
@@ -214,8 +214,8 @@
     },
     {
       "path": "tests/v2-listener.test.cjs",
-      "bytes": 4675,
-      "sha256": "82be805586e00999d5d770371ed6f155b481a329602fd6f9fb5fc0252301a3c0"
+      "bytes": 6460,
+      "sha256": "9321501c70aacd79d34116ce429e7ecd01a5aa7f2a4b8566bbcf8dafe3a46fde"
     },
     {
       "path": "tests/v2-progress.test.cjs",
@@ -1034,8 +1034,8 @@
     },
     {
       "path": "ui/first-visit.js",
-      "bytes": 6206,
-      "sha256": "0d8a6921457ab5e6305b6c41a35cfb5c8470491ebfa86eb92e895cb31ec89157"
+      "bytes": 9269,
+      "sha256": "e7df8d5b5676b000d6cf4ca0f631973402fd455c7782ef1eafc7b7de9333dfa7"
     },
     {
       "path": "ui/framing.js",
@@ -1079,8 +1079,8 @@
     },
     {
       "path": "ui/library-settings.js",
-      "bytes": 12743,
-      "sha256": "a8ac1205fac2af0a3b84f201691a0c179b62a071877bbe691238b5908193eb00"
+      "bytes": 12776,
+      "sha256": "2e1bebd8680d2b0c52c83aa3a53750c8d69635a2920a0cf4f3a311b2e63d3a5b"
     },
     {
       "path": "ui/living.js",

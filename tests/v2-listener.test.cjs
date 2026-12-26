@@ -86,3 +86,37 @@ test('only fixed HTTPS routes are allowed, with certificate verification enabled
   else process.env.NODE_TLS_REJECT_UNAUTHORIZED=before
  }
 })
+
+test('invite is case-sensitive, official-only and not saved or replayed',async t=>{
+ const home=fs.mkdtempSync(path.join(os.tmpdir(),'amn-invite-'))
+ t.after(()=>fs.rmSync(home,{recursive:true,force:true}))
+ const password=randomUUID(),code='Az'+randomUUID().replaceAll('-','').slice(0,14)
+ const replies=[400,403,409,503,201,429],seen=[]
+ const post=async(url,o)=>{
+  seen.push(url)
+  const body=JSON.parse(o.body)
+  assert(body.code===code&&body.username==='friend'&&body.password===password)
+  assert.deepEqual(Object.keys(body).sort(),['code','password','username'])
+  assert.deepEqual(o.headers,{'Content-Type':'application/json'})
+  assert.equal(o.method,'POST');assert.equal(o.redirect,'error')
+  assert.equal(o.credentials,'omit');assert.equal(o.cache,'no-store')
+  const status=replies.shift()
+  if(status===503)throw Error('offline')
+  if(status===201)return Response.json({ok:true},{status})
+  return new Response(null,{status})
+ }
+ const a=listener(home,{}, {},post)
+ const b=listener(home,{}, {},post,'https://music.example.org')
+ for(const c of [code+'0',code.slice(1),code.slice(1)+'!',null,42])
+  assert.equal((await a.redeem(c,'friend',password)).status,400)
+ assert.equal((await b.redeem(code,'friend',password)).status,403)
+ assert.equal(seen.length,0)
+ for(const pw of ['short',' '.repeat(12),'a'.repeat(129)])assert.equal((await a.redeem(code,'friend',pw)).status,400)
+ for(const name of ['!','a'.repeat(41),'a b'])assert.equal((await a.redeem(code,name,password)).status,400)
+ for(const status of [400,403,409,503,201,429,429]){
+  const result=await a.redeem(code,' ｆriend ',password)
+  assert.deepEqual(result,{status})
+ }
+ assert.deepEqual(seen,Array(6).fill('https://amn-api.amamiykkz.work/v2/invites/redeem'))
+ assert.deepEqual(fs.readdirSync(home),[])
+})

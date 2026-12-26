@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('roomHost',{
   credit:()=>ipcRenderer.invoke('credit'),
   fullscreen:()=>ipcRenderer.invoke('fullscreen'),
   visibility:subscribe('visibility'),battery:subscribe('battery'),
+  redeem:(code,user,password)=>ipcRenderer.invoke('account-redeem',code,user,password),
   signIn:(user,password)=>ipcRenderer.invoke('account-login',user,password),
   listener:value=>ipcRenderer.invoke('listener',value),
   call:(route,method,token,body)=>ipcRenderer.invoke('public',route,method,token,body)

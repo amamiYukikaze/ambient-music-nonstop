@@ -61,6 +61,28 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
     v.expires_at*1000<=Date.now()||v.refresh_expires_at*1000<=Date.now())throw Error('invalid session response')
   return {status:200,token:v.token,refresh:v.refresh_token,expires:v.expires_at*1000,hard:v.refresh_expires_at*1000}
  }
+ async function redeem(code,name,password){
+  if(origin!==OFFICIAL)return {status:403}
+  const username=typeof name==='string'?name.normalize('NFKC').trim():''
+  if(typeof code!=='string'||!/^[A-Za-z0-9]{16}$/.test(code)||
+    !/^[\p{L}\p{N}_-]{1,40}$/u.test(username)||
+    typeof password!=='string'||!password.trim()||[...password].length<12||[...password].length>128)return {status:400}
+  if(loggingIn||restore())return {status:429}
+  if(Date.now()<loginAfter)return {status:429}
+  loggingIn=true
+  try{
+   // Never retry a single-use exchange automatically or relay its response text.
+   const r=await post(endpoint(OFFICIAL,'invites/redeem'),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({code,username,password}),redirect:'error',cache:'no-store',
+    credentials:'omit',signal:AbortSignal.timeout(10000)})
+   if(r.status===429)loginAfter=waitUntil(r)
+   if(r.status===201){
+    if(!r.headers.get('content-type')?.startsWith('application/json')||(await r.json())?.ok!==true)return {status:503}
+    return {status:201}
+   }
+   return {status:[400,403,409,429].includes(r.status)?r.status:503}
+  }catch{return {status:503}}finally{loggingIn=false}
+ }
  async function signIn(name,password){
   if(typeof name!=='string'||!name.trim()||name.length>128||typeof password!=='string'||!password||password.length>1024)return {status:400}
   if(loggingIn||restore())return {status:409}
@@ -133,6 +155,6 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
   if(r.status===401)clear(s)
   return r
  }
- return {request,active,signIn,restore,logout}
+ return {request,active,signIn,redeem,restore,logout}
 }
 module.exports={listener}

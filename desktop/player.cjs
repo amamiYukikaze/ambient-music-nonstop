@@ -46,6 +46,7 @@ else app.whenReady().then(async()=>{
   }catch{return {error:'请检查 HTTPS 服务地址。地址不能包含路径、账号或密码。'}}
   finally{choosing=false}
  })
+ ipc.handle('account-redeem',(_,code,user,password)=>choosing?{status:409}:device.redeem(code,user,password))
  ipc.handle('account-login',(_,user,password)=>device.signIn(user,password))
  ipc.handle('listener',(_,value)=>value===undefined?device.restore():value===''?device.logout():'')
  // A cache entry never authorizes playback. Consume a fresh server dispatch once.
