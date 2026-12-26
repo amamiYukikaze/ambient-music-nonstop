@@ -143,6 +143,11 @@
       "sha256": "bb2551bd9204f632400a0ba80e4a15e328867dc1261eb31df91c6ce1a9778779"
     },
     {
+      "path": "docs/RELEASE-v2.0.0.md",
+      "bytes": 1670,
+      "sha256": "532c34d44aac9eeeb95ef2bd74b4aa1d5ba78e6c520cc3f53a536837cd50937a"
+    },
+    {
       "path": "docs/screenshots/login-2.png",
       "bytes": 471873,
       "sha256": "89fb48481c4f49e987d5e60b62eb52794825340e5e350e33a44d3b37215bff28"
@@ -179,8 +184,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 5334,
-      "sha256": "9cf8e0e0353de3f637e22cbba4219814fe29e8e2ecae374db59d12878c061d2b"
+      "bytes": 5387,
+      "sha256": "8fdf9ed2b64dcac837470dad0378400d6d330f2504e1d877686ab7f6d510dc9b"
     },
     {
       "path": "scripts/build-v2.cjs",
@@ -239,8 +244,8 @@
     },
     {
       "path": "ui/app.js",
-      "bytes": 20932,
-      "sha256": "b43bbfd34722bae382bd7f444262b993c51ffa58fb323a6b8f2d2a0cde19d0a5"
+      "bytes": 20959,
+      "sha256": "cb88e94642b8a305c3a6ffc7cac5be2f3617934e11224746629a759e2c9cb8be"
     },
     {
       "path": "ui/assets/brand.png",
