@@ -12,6 +12,7 @@ function include(name){
  }
 }
 include('app.js')
+include('remote.js')
 for(const m of fs.readFileSync('ui/index.html','utf8').matchAll(/href="([^"]+\.css)"/g))include(m[1])
 for(const name of files)fs.cpSync('ui/'+name,web+'/'+name,{recursive:true})
 const styles=require('../server/styles.json').map(({id,name,subtitle})=>({id,name,subtitle}))
@@ -25,5 +26,5 @@ fs.mkdirSync(web+'/builtin-ambience')
 for(const f of ['manifest.json','provenance.json'])fs.copyFileSync('builtin-ambience/'+f,web+'/builtin-ambience/'+f)
 fs.mkdirSync(client+'/desktop',{recursive:true})
 fs.cpSync(web,client+'/web',{recursive:true})
-for(const name of ['player.cjs','player-preload.cjs','listener.cjs','service.cjs','cache.cjs','local-folders.cjs','security.cjs','brightness.cjs','brightness.ps1','icon.ico'])fs.copyFileSync('desktop/'+name,client+'/desktop/'+name)
-fs.writeFileSync(client+'/package.json',JSON.stringify({name:'ambient-music-nonstop',productName:'Ambient Music Nonstop',version:'2.0.0',license:'LicenseRef-ApacheNC-1.0',main:'desktop/player.cjs'}))
+for(const name of ['offline.cjs','resume.cjs','receipt.cjs','diagnostics.cjs','pilot.cjs','outbox.cjs','rotation.cjs','player.cjs','player-preload.cjs','listener.cjs','service.cjs','protocol.cjs','pools.cjs','cache.cjs','local-folders.cjs','security.cjs','brightness.cjs','brightness.ps1','icon.ico'])fs.copyFileSync('desktop/'+name,client+'/desktop/'+name)
+fs.writeFileSync(client+'/package.json',JSON.stringify({name:'ambient-music-nonstop',productName:'Ambient Music Nonstop',version:require('../package.json').version,license:'LicenseRef-ApacheNC-1.0',main:'desktop/player.cjs'}))

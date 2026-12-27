@@ -4,9 +4,20 @@ import {roomClock} from './clock.js';
 installGlassMotion();
 document.getElementById('ace-credit').onclick=()=>window.ambient.aceMusic();
 import {attachHomeBrightness} from './home-brightness.js';
-import './remote.js';
+
 import {firstVisit} from './first-visit.js';
-await window.ambient.restore();
+import {installHelp,showHelp,report,describe,started,waitMessage} from './diagnostics.js';
+try{
+ await import('./remote.js');
+ await window.ambient.restore();
+}catch{
+ await installHelp();
+ report('internal');
+ document.body.classList.remove('setup-pending');
+ showHelp();
+ throw Error('AMN-R02');
+}
+const recovery=await installHelp();
 const entered=await firstVisit();
 document.body.classList.remove('setup-pending');
 import {librarySettings} from './library-settings.js';
@@ -37,13 +48,12 @@ const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)e
 const text=(id,value)=>morphText($(id),value);
 function toast(message){text('toast',message);$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),5000);}
 function weather(){return resolveWeather(layers,weatherMode);}
-const audio=new RoomAudio(api,toast,()=>{if(!audio.blocked){preferences.playing=audio.playing;save();}renderPlayback();updateScene();refresh().catch(e=>toast(e.message));});
+const audio=new RoomAudio(api,toast,()=>{started(audio);if(!audio.blocked){preferences.playing=audio.playing;save();}renderPlayback();updateScene();refresh().catch(e=>toast(e.message));});
 audio.setVolume(Math.max(0,Math.min(100,Number(preferences.volume)||0))/100);
-if(window.roomHost)setInterval(()=>{
- if(audio.playing&&audio.current&&!audio.busy&&!audio.prepared&&audio.current.buffer.duration-audio.elapsed()>45)
-  window.ambient.warm(audio.style).catch(()=>{});
-},35000);
 if(preferences.style)audio.style=({bright_piano:'daily_piano',hybrid:'orchestral'})[preferences.style]||preferences.style;
+window.ambient.switchPool(audio.style);
+window.addEventListener('online',()=>{audio.wake(audio.style);window.ambient.switchPool(audio.style)});
+window.addEventListener('room-available',e=>audio.wake(e.detail));
 const canvas=visuals(audio,()=>({layers,weather:weatherMode,enabled:preferences.effects!==false})),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 export {audio,navigation,canvas as visualEngine};
 const sceneNames={beach:['沙滩','≈'],ocean:['海洋','≋'],birds:['鸟鸣','♧'],campfire:['篝火','♨'],fireplace:['壁炉','♨'],forest:['森林','♧'],rain:['屋檐大雨','☂'],stream:['溪流','⌁'],fireflies:['萤火虫','✧'],snow:['大雪','❄'],train:['火车','▣'],wind:['风声','〰'],thunder:['雷声','ϟ']};
@@ -53,7 +63,7 @@ function renderPlayback(){
  $('play').classList.toggle('is-playing',live);
  $('play').setAttribute('aria-label',waiting?'停止等待':live?'暂停播放':'开始播放');
  $('play').title=waiting?'正在等待可用曲目，点击停止等待':live?'暂停播放':'开始播放';
- text('play-status',track?(audio.playing?'NOW PLAYING':'PAUSED · 稍作停留'):waiting?'等待可用曲目 · 自动重试中':'等待一段新的声音');
+ text('play-status',track?(audio.playing?'NOW PLAYING':'PAUSED · 稍作停留'):(waitMessage()||(waiting?'等待可用曲目 · 自动重试中':'等待一段新的声音')));
  const title=state?.styles.find(s=>s.id===(track?.style||audio.style))?.name||'窗边咖啡';text('track-title',title);text('mini-track',title);
  const lufs=track?.metadata?.qc?.final?.lufs;
  const info=track?[track.title,fmt(track.duration),...(Number.isFinite(lufs)?[lufs.toFixed(1)+' LUFS']:[])].join(' · '):state?.styles.find(s=>s.id===audio.style)?.subtitle||'';
@@ -131,7 +141,7 @@ function buildAmbience(items){
 function renderLibrary(){
  text('pool-status',state.offline?'正在连接声音库':'');
  reconcile($('events'),state.events.slice(0,30),e=>e.id,()=>make('div',null,'event'),(el,e)=>{el.className=`event ${e.level}`;const value=`${new Date(e.time).toLocaleTimeString()} · ${e.model_name?`${e.model_name} · `:''}${e.code} · ${e.detail}`;if(el.textContent!==value)el.textContent=value;});
- text('library-note',window.roomHost?state.cacheCount+' / '+state.settings.cacheLimit:'' );
+ text('library-note',window.roomHost?String(state.cacheCount):'' );
  const tracks=state.tracks;
  reconcile($('track-list'),tracks,t=>t.id,()=>{const el=make('div',null,'track-row');el.append(make('span'),make('small'),make('small'));return el;},(el,t)=>{morphText(el.children[0],t.title);morphText(el.children[1],fmt(t.duration));morphText(el.children[2],state.styles.find(s=>s.id===t.style)?.name||'');});
 }
@@ -139,7 +149,7 @@ let refreshing=false;
 let styleSignature='',imageSignature='',ambienceSignature='';
 async function refresh(){if(refreshing||management?.busy)return;refreshing=true;try{state=await api('GET','/state');audio.crossfade=state.settings.crossfade;
  const selectable=state.styles;
- const signature=JSON.stringify(selectable.map(s=>[s.id,s.name,s.subtitle,s.disabled]));if(signature!==styleSignature){styleSignature=signature;if(!state.styles.some(s=>s.id===audio.style)){audio.style='lofi';preferences.style='lofi';save();}selectors.style?.destroy?.();selectors.style=styleBubbles($('style-select'),selectable,value=>{audio.style=value;preferences.style=value;save();renderPlayback();updateScene(true);if(audio.playing)audio.next(true);});selectors.style.setValue(audio.style);
+ const signature=JSON.stringify(selectable.map(s=>[s.id,s.name,s.subtitle,s.disabled]));if(signature!==styleSignature){styleSignature=signature;if(!state.styles.some(s=>s.id===audio.style)){audio.style='lofi';preferences.style='lofi';save();}selectors.style?.destroy?.();selectors.style=styleBubbles($('style-select'),selectable,value=>{audio.style=value;audio.nextAttempt=audio.waitUntil=0;window.ambient.switchPool(value);preferences.style=value;save();renderPlayback();updateScene(true);if(audio.playing)audio.next(true);});selectors.style.setValue(audio.style);
  selectors.viewStyle.setOptions([{value:'auto',label:'跟随播放曲风'},...state.styles.map(s=>({value:s.id,label:s.name}))]);
  if(!state.styles.some(s=>s.id===preferences.viewStyle))preferences.viewStyle='auto';
  selectors.viewStyle.setValue(preferences.viewStyle);}
@@ -158,14 +168,16 @@ async function playIntent(next=false){
  return next?audio.next(true):audio.toggle();
 }
 function stopUnauthorized(){
- audio.playing=false;audio.prepared=null;audio.current=null;
- for(const v of audio.voices){v.source.onended=null;v.source.stop();v.source.disconnect();v.gain.disconnect()}
+ audio.playing=false;audio.prepared=null;audio.current=null;audio.nextAttempt=audio.waitUntil=audio.notBefore=audio.misses=0;
+ for(const v of audio.voices){window.ambient.ended?.(v.session);v.source.onended=null;v.source.stop();v.source.disconnect();v.gain.disconnect()}
  audio.voices.clear();renderPlayback();
 }
-window.addEventListener('room-limited',stopUnauthorized);
+
+window.addEventListener('room-low-space',()=>toast('\u78c1\u76d8\u7a7a\u95f4\u4e0d\u8db3\uff0c\u6b63\u5728\u6309\u9700\u64ad\u653e\uff0c\u6682\u4e0d\u5199\u5165\u7f13\u5b58\u3002'));
 window.addEventListener('room-expired',()=>toast('登录已失效，密码可能已更改或授权已撤销，请重新登录。'));
 window.addEventListener('room-login',async()=>{
  toast('已登录曲库');
+ window.ambient.switchPool(audio.style);
  audio.nextAttempt=0;
  if(pendingPlay){pendingPlay=false;await navigation.go('home');if(!audio.playing)await audio.toggle()}
 });
@@ -231,6 +243,6 @@ window.addEventListener('keydown',e=>{
  }
 },true);
 window.addEventListener('wheel',e=>{if(!returnToPlayer.hidden)e.stopPropagation();},{capture:true,passive:true});
-Promise.all([management.recover().then(refresh),outputReady]).then(()=>{if(Number.isFinite(preferences.volume)){$('music-volume').value=String(preferences.volume);audio.setVolume(preferences.volume/100);}canvas.reduce(Boolean(preferences.reduced)||matchMedia('(prefers-reduced-motion: reduce)').matches);$('motion').setAttribute('aria-pressed',String(canvas.reduced));for(const [id,v] of Object.entries(preferences.layers||{}))if(state.ambience.some(x=>x.id===id))setLayer(id,Math.max(0,Math.min(1,Number(v)||0)));layersReady=true;updateScene(true);if(migrated)toast('旧画作已切换为随曲风变化的窗景。');if(entered)toast('已登录曲库，正在加载第一首…');if(window.ambient.loggedIn()&&(entered||preferences.playing)&&!audio.playing)audio.toggle().catch(e=>toast(e.message));}).catch(e=>toast(e.message));setInterval(updateScene,60000);
+Promise.all([management.recover().then(refresh),outputReady]).then(()=>{if(Number.isFinite(preferences.volume)){$('music-volume').value=String(preferences.volume);audio.setVolume(preferences.volume/100);}canvas.reduce(Boolean(preferences.reduced)||matchMedia('(prefers-reduced-motion: reduce)').matches);$('motion').setAttribute('aria-pressed',String(canvas.reduced));for(const [id,v] of Object.entries(preferences.layers||{}))if(state.ambience.some(x=>x.id===id))setLayer(id,Math.max(0,Math.min(1,Number(v)||0)));layersReady=true;updateScene(true);if(migrated)toast('旧画作已切换为随曲风变化的窗景。');if(recovery.recover)toast(describe('crash'));else if(recovery.storageError)toast(describe('disk'));else if(entered)toast('已登录曲库，正在加载第一首…');if(!recovery.recover&&window.ambient.loggedIn()&&(entered||preferences.playing)&&!audio.playing)audio.toggle().catch(e=>toast(e.message));}).catch(e=>toast(e.message));setInterval(updateScene,60000);
 
 document.addEventListener('dblclick',e=>{if(e.target.closest('button,input,textarea,label,select,a,dialog,[role=button],[role=combobox],[popover]'))return;getSelection()?.removeAllRanges();window.ambient.window('fullscreen');});

@@ -12,7 +12,7 @@ function waitUntil(r){
  const seconds=Number(value)
  return Date.now()+Math.max(1000,seconds>0?seconds*1000:(Date.parse(value)-Date.now()||60000))
 }
-function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selected=OFFICIAL){
+function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selected=OFFICIAL,outbox){
  const origin=validate(selected)
  const file=path.join(home,'amn-refresh-v2.bin')
  let current,loggingIn=false,loginAfter=0,loaded=false
@@ -24,7 +24,7 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
  }
  function clear(s){
   if(current!==s)return
-  current=null;forget()
+  current=null;forget();outbox?.forget()
  }
  function persist(s){
   if(current!==s)return
@@ -42,7 +42,7 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
     const stat=fs.lstatSync(file)
     if(stat.isFile()&&stat.nlink===1&&stat.size<=16384&&available()){
      const refresh=storage.decryptString(fs.readFileSync(file))
-     if(valid(refresh))current={refresh,id:randomUUID(),expires:0}
+     if(valid(refresh)){current={refresh,id:randomUUID(),expires:0};outbox?.bind(refresh)}
     }
    }catch{}
   }
@@ -80,7 +80,7 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
     if(!r.headers.get('content-type')?.startsWith('application/json')||(await r.json())?.ok!==true)return {status:503}
     return {status:201}
    }
-   return {status:[400,403,409,429].includes(r.status)?r.status:503}
+   return {status:[400,403,409,426,429].includes(r.status)?r.status:503}
   }catch{return {status:503}}finally{loggingIn=false}
  }
  async function signIn(name,password){
@@ -93,9 +93,9 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
    if(g.status===429)loginAfter=g.until
    if(g.status!==200)return {status:g.status}
    forget()
-   current={...g,id:randomUUID()};persist(current)
+   current={...g,id:randomUUID()};persist(current);outbox?.bind(current.refresh,false,current.hard)
    return {status:200,id:current.id}
-  }catch{return {status:503}}finally{loggingIn=false}
+  }catch(e){return {status:503,reason:require('./protocol.cjs').failure(e)}}finally{loggingIn=false}
  }
  async function renew(s){
   if(s.refreshing)return s.refreshing
@@ -106,9 +106,17 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
    forget()
    let g
    try{g=await exchange('refresh',{refresh_token:s.refresh})}
-   catch{clear(s);return 401}
+   catch(e){
+    // A connection failure before TLS establishment cannot consume the grant.
+    // Do not reuse a secret if a response may have been lost after transmission.
+    if(require('./offline.cjs').unreachable(e)){
+     persist(s);return 503
+    }
+    clear(s);return 401
+   }
+   if(g.status===426){persist(s);return 426}
    if(g.status===200&&g.refresh!==s.refresh){
-    Object.assign(s,g);persist(s)
+    Object.assign(s,g);persist(s);outbox?.bind(s.refresh,true,s.hard)
     return 200
    }
    if(g.status===429||g.status===404){
@@ -127,12 +135,15 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
   try{await exchange('logout',{refresh_token:s.refresh})}catch{}
   return ''
  }
- async function request(id,route,method,body){
-  const audio=typeof route==='string'&&/^audio\/[a-f0-9]{32}$/.test(route)
+ async function request(id,route,method,body,range={}){
+  const resuming=typeof route==='string'&&/^pilot\/download\/[a-f0-9]{32}\/[a-f0-9]{32}$/.test(route)
+  if(Object.keys(range).length&&(!resuming||method!=='GET'||Object.keys(range).length!==2||
+    !/^bytes=[1-9]\d{0,8}-$/.test(range.Range)||!/^"[a-f0-9]{64}"$/.test(range['If-Range'])))throw Error('Invalid byte range')
+  const audio=resuming||typeof route==='string'&&/^audio\/[a-f0-9]{32}$/.test(route)
   if(typeof route!=='string'||!(audio&&['GET','HEAD'].includes(method)||method==='POST'&&
-   (route==='next'||route==='report'||/^tracks\/[a-f0-9]{32}\/discard$/.test(route))))throw Error('Invalid route')
+   (route==='pools/manifest'||route==='next'||route==='report'||/^tracks\/[a-f0-9]{32}\/discard$/.test(route))))throw Error('Invalid route')
   if(body!==undefined&&(audio||typeof body!=='string'||Buffer.byteLength(body)>8192))throw Error('Invalid request')
-  const deny=status=>({status,ok:false})
+  const deny=status=>({status,ok:false,...(status===503?{unreachable:true}:{})})
   if(!active(id))return deny(401)
   const s=current
   if(s.blockedUntil>Date.now())return deny(429)
@@ -141,7 +152,7 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
    const status=await renew(s)
    if(current!==s||status!==200)return deny(current===s?status:401)
   }
-  const send=token=>net.fetch(endpoint(origin,route),{method,body,headers:{Authorization:'Bearer '+token,...(route==='next'?{'X-AMN-Report':'played60'}:{}),...(body===undefined?{}:{'Content-Type':'application/json'})},
+  const send=token=>net.fetch(endpoint(origin,route),{method,body,headers:{...range,...(route==='pools/manifest'?{'X-AMN-Offline':'1'}:{}),Authorization:'Bearer '+token,...(route==='next'?{'X-AMN-Report':'played60'}:{}),...(body===undefined?{}:{'Content-Type':'application/json'})},
    redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(audio?60000:8000)})
   const used=s.token
   let r=await send(used)

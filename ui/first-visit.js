@@ -1,3 +1,4 @@
+import {helpButton,loginMessage} from './diagnostics.js';
 export function playSetupIntro(host){
  if(host.dataset.introPlayed)return;
  host.dataset.introPlayed='true';host.classList.add('setup-enter');
@@ -26,6 +27,7 @@ export async function firstVisit(){
   if(dialog?.open)return;
   dialog=document.createElement('dialog');dialog.className='management-page setup-page';dialog.id='first-setup';dialog.setAttribute('aria-label','首次设置');
  dialog.innerHTML=`<header><div><p class="eyebrow">WELCOME TO YOUR SOUNDING HOME</p><h2>先为声音，安一个家。</h2></div><span class="setup-orbit" aria-hidden="true"><img class="brand-emblem" src="assets/brand.svg" alt=""></span></header><ol class="setup-steps"><li>本地存储</li><li>登录曲库</li></ol><section id="setup-content" class="scroll-area"></section><p id="setup-message" role="status"></p>`;document.body.append(dialog);dialog.addEventListener('cancel',e=>e.preventDefault());dialog.showModal();
+ if(host.diagnostics)dialog.append(helpButton('page-hint'));
  content=dialog.querySelector('#setup-content'),message=dialog.querySelector('#setup-message');
  }
  async function openLogin(recovery=false){
@@ -83,14 +85,14 @@ export async function firstVisit(){
      const request=host.redeem(invite.value,user.value.trim(),password.value);
      invite.value='';
      const {status}=await request.catch(()=>({status:503}));
-     const errors={400:'请检查邀请码、用户名和密码格式。',403:'邀请码不可用，请检查是否输入正确或已使用。',409:'用户名已被使用，请更换用户名并重新输入邀请码。',429:'操作过于频繁，请稍后重试。'};
+     const errors={426:'请更新栖声后继续激活。',400:'请检查邀请码、用户名和密码格式。',403:'邀请码不可用，请检查是否输入正确或已使用。',409:'用户名已被使用，请更换用户名并重新输入邀请码。',429:'操作过于频繁，请稍后重试。'};
      if(errors[status])throw Error(errors[status]);
      const name=user.value,secret=password.value;
      setInvite(false);user.value=name;message.textContent='正在登录…';
      // A lost response may still have consumed the invite. Try one normal login.
      try{await room.login(name,secret)}
      catch{throw Error(status===201?'已激活，请用刚设置的账号和密码登录。':'暂时无法确认激活结果，请稍后先尝试直接登录。')}
-    }else await room.login(user.value.trim(),password.value);
+    }else try{await room.login(user.value.trim(),password.value)}catch{throw Error(await loginMessage())}
     localStorage.setItem('room-entered','1');dialog.close();dialog.remove();done(true);
    }catch(e){message.textContent=e.message}
    finally{if(invite)invite.value=repeat.value='';password.value='';busy(false)}

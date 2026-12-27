@@ -1,3 +1,4 @@
+import {helpButton,loginMessage} from './diagnostics.js';
 import {bubblePress} from './glass-motion.js';
 import {attachAdvanced} from './advanced-settings.js';
 import {mark,paneTransition,reduced,switches} from './settings-material.js';
@@ -27,20 +28,17 @@ export function librarySettings({api,audio,getState,refresh,restoreLayers,naviga
    const output=card.querySelector('output'),button=card.querySelector('button');
    output.textContent=locations[kind]||'跟随系统默认设置';
    button.disabled=!window.roomHost;
-   button.onclick=async()=>{button.disabled=true;try{const selected=await window.ambient.pick(kind);if(selected){output.textContent=selected;await refresh()}}catch(e){$('storage-message').textContent=e.message}finally{button.disabled=false}};
+   button.onclick=async()=>{button.disabled=true;try{const selected=await window.ambient.pick(kind);if(selected){output.textContent=selected;await refresh()}}catch{$('storage-message').textContent=await loginMessage()}finally{button.disabled=false}};
    if(kind==='cache'&&window.roomHost){
-    const tile=document.createElement('label');tile.className='number-tile';
-    tile.innerHTML='<span>缓存上限</span><div><input id="cfg-cacheLimit" type="number" min="1" max="256" step="1" required aria-label="缓存上限"><small>首</small></div>';
-    const input=tile.querySelector('input');
-    input.value=advanced.session.value.settings.cacheLimit;
-    input.oninput=()=>{advanced.session.value.settings.cacheLimit=input.valueAsNumber;advanced.notify()};
-    const grid=document.createElement('div');grid.className='generation-grid';grid.append(tile);
     const group=document.createElement('div');group.className='switch-choices';
     for(const style of getState().styles){
      const label=document.createElement('label');label.className='switch-label';
      const check=document.createElement('input');check.type='checkbox';check.value=style.id;check.name='cache-priority';
      check.checked=advanced.session.value.settings.priority.includes(style.id);
      check.onchange=()=>{
+      if(check.checked&&group.querySelectorAll('input:checked').length>2){
+       check.checked=false;$('storage-message').textContent='最多选择两种优先缓存风格。';return;
+      }
       advanced.session.value.settings.priority=[...group.querySelectorAll('input:checked')].map(c=>c.value);
       advanced.notify();
      };
@@ -48,7 +46,7 @@ export function librarySettings({api,audio,getState,refresh,restoreLayers,naviga
     }
     switches(group);
     const title=document.createElement('h4');title.textContent='优先缓存风格';
-    card.append(grid,title,group);
+    card.append(title,group);
    }
    $('local-folders').append(card);
   }
@@ -94,12 +92,13 @@ export function librarySettings({api,audio,getState,refresh,restoreLayers,naviga
     if(window.ambient.loggedIn())await window.ambient.login('');
     else if(accounts)await window.ambient.login(user.value,value);
     else await window.ambient.login(value);
-   }catch(e){$('storage-message').textContent=e.message}
+   }catch{$('storage-message').textContent=await loginMessage()}
    finally{connect.disabled=false;sync()}
   };
   if(user)user.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();secret.focus()}};
   secret.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();connect.click()}};
   sync();
+  if(window.roomHost?.diagnostics)access.append(helpButton());
   $('local-folders').append(access);
   section(active);
  }

@@ -18,11 +18,8 @@ function store(root,name,data){
 exports.localFolders=(home,web,win,ipc)=>{
  const config=path.join(home,'room-locations.json')
  const locations=fs.existsSync(config)?JSON.parse(fs.readFileSync(config,'utf8')):{}
- const cache=createCache(locations.cache||home,locations.cacheLimit)
- ipc.handle('cache-limit',(_,next)=>next===undefined?cache.limit:cache.setLimit(next,value=>{
-  store(home,'room-locations.json',JSON.stringify({...locations,cacheLimit:value}))
-  locations.cacheLimit=value
- }))
+ const cache=createCache(locations.cache||home)
+ ipc.handle('cache-limit',()=>cache.limit)
  const packaged={sounds:path.join(web,'sounds'),images:path.join(web,'assets')}
  const allowed={}
  for(const [key,root] of Object.entries(packaged)){

@@ -21,10 +21,19 @@ else app.whenReady().then(async()=>{
  ipc.handle('credit',()=>shell.openExternal('https://acemusic.ai'))
  ipc.handle('fullscreen',()=>win.setFullScreen(!win.isFullScreen()))
  ipc.handle('brightness',(_e,arg)=>brightness(arg))
- const cache=require('./local-folders.cjs').localFolders(target.home,path.dirname(file),win,ipc)
- // Self-hosted sessions and media use the same Node TLS trust policy.
- const transport=target.origin===OFFICIAL?net:{fetch:(url,options)=>globalThis.fetch(url,options)}
- const device=require('./listener.cjs').listener(target.home,require('electron').safeStorage,transport,undefined,target.origin)
+ const protocol=require('./protocol.cjs')
+ const official=target.origin===OFFICIAL
+ const sendRequest=protocol.transport(official?(url,o)=>net.fetch(url,o):(url,o)=>globalThis.fetch(url,o),()=>protocol.warning(win,official))
+ const diagnostics=require('./diagnostics.cjs').install({app,win,ipc,sendRequest,origin:target.origin})
+ let cache
+ try{
+  cache=require('./local-folders.cjs').localFolders(target.home,path.dirname(file),win,ipc)
+ }catch{
+  require('electron').dialog.showErrorBox('栖声','AMN-D02 无法打开本地设置或缓存。请确认原目录可用且可写，保留原文件后再重试。')
+  app.quit();return
+ }
+ const outbox=require('./outbox.cjs').outbox(target.home,require('electron').safeStorage)
+ const device=require('./listener.cjs').listener(target.home,require('electron').safeStorage,{fetch:diagnostics.transport,isOnline:()=>net.isOnline()},diagnostics.transport,target.origin,outbox)
  let choosing=false
  const marker=path.join(app.getPath('userData'),'amn-path-confirmed-v2')
  ipc.handle('confirm-path',()=>{
@@ -51,27 +60,15 @@ else app.whenReady().then(async()=>{
  ipc.handle('listener',(_,value)=>value===undefined?device.restore():value===''?device.logout():'')
  // A cache entry never authorizes playback. Consume a fresh server dispatch once.
  const grants=new Map()
- let warming=false,lastWarm=0
- ipc.handle('cache-warm',async(_,token,style)=>{
-  if(warming||Date.now()-lastWarm<30000||!device.active(token)||typeof style!=='string'||!/^[a-z_]{1,32}$/.test(style))return
-  warming=true;lastWarm=Date.now()
-  try{
-   const ids=await cache.ids()
-   if(ids.length>=cache.limit)return
-   const pick=await device.request(token,'next','POST',JSON.stringify({style,report_mode:'played60',history:ids.slice(0,150)}))
-   if(!pick.ok)return
-   const selection=await pick.json()
-   if(pick.headers.get('X-AMN-Report')!=='played60'&&selection.report_mode!=='played60')return
-   const track=selection.track
-   if(!track||track.style!==style||!device.active(token)||ids.includes(track.id)||grants.has(track.id))return
-   const r=await device.request(token,'audio/'+track.id,'GET')
-   if(r.status!==200||Number(r.headers.get('Content-Length'))>200000000)return
-   const data=new Uint8Array(await r.arrayBuffer())
-   if(device.active(token)&&await cache.offer(track.id,data)){
-    const {session,...info}=track
-    return info
-   }
-  }finally{warming=false}
+ const stock=require('./pilot.cjs').create({home:target.home,device,cache,outbox,safe:require('electron').safeStorage})
+ ipc.handle('track-ready',(_,token,ticket)=>stock.playable(token,ticket))
+ ipc.handle('track-started',(_,token,ticket)=>stock.started(token,ticket))
+ const pool=require('./pools.cjs').pools(cache,device,target.home,stock.receive,require("./resume.cjs").store(target.home,outbox.transferScope))
+ ipc.handle('pool-sync',(_,token,style,have,main)=>pool.sync(token,style,have,main))
+ ipc.handle('cache-warm',(_,token,id,victim)=>pool.warm(token,id,victim))
+ ipc.handle('cache-hold',(_,id,hold)=>{
+  if(typeof id!=='string'||!/^[a-f0-9]{32}$/.test(id))return
+  return hold?cache.pin(id):cache.release(id)
  })
  ipc.handle('public',async(_,route,method,token,body)=>{
   const audio=/^audio\/[a-f0-9]{32}$/.test(route)
@@ -79,12 +76,27 @@ else app.whenReady().then(async()=>{
   if(typeof route!=='string'||typeof token!=='string'||token.length>128||
     !(method==='GET'&&audio||method==='POST'&&(route==='next'||route==='report'||discard)))throw Error('Unknown action')
   if(!device.active(token))return {status:401}
+  let choiceBody
+  if(route==='next'&&typeof body==='string'){
+   const q=choiceBody=JSON.parse(body)
+   if(q.candidates){
+    const {candidates,...wire}=q
+    body=JSON.stringify(wire)
+   }
+   if(q.cached===true&&(!q.audio_sha256||await cache.digest(q.track_id)!==q.audio_sha256))return {status:409}
+  }
   const fetchApi=(verb=method)=>device.request(token,route,verb,body)
   if(audio){
    const id=route.slice(6),grant=grants.get(id)
    if(!grant||grant.token!==token||grant.expires<Date.now())return {status:403}
    grants.delete(id)
+   if(stock.offline.denied(id))return {status:403}
+   if(grant.permit){
+    const data=await cache.readVerified(id,grant.permit.sha256)
+    return data&&stock.playable(token,grant.permit.session)?{status:200,data}:{status:403}
+   }
    let denied=0
+   const options={playback:true,noEviction:grant.pooled,stream:grant.stream}
    const data=await cache.get(route.slice(6),async()=>{
     const r=await fetchApi()
     if(r.status===401||r.status===429)denied=r.status
@@ -93,17 +105,42 @@ else app.whenReady().then(async()=>{
    },async()=>{
     const check=await fetchApi('HEAD')
     if(!check.ok){denied=check.status;throw Error('Audio unavailable')}
-   }).catch(e=>{if(!denied)throw e})
+   },options).catch(e=>{if(!denied)throw e})
    if(denied||!device.active(token))return {status:denied||401}
-   return {status:200,data}
+   return {status:200,data,lowDisk:options.lowDisk===true}
   }
-  const r=await fetchApi()
-  if(discard&&r.ok){const id=route.split('/')[1];grants.delete(id);await cache.drop(id)}
+  if(route==='report')return stock.report(token,JSON.parse(body))
+  let r
+  try{r=route==='next'?await stock.next(token,choiceBody,fetchApi):await fetchApi()}
+  catch(e){
+   if(route!=='next'||!require('./offline.cjs').unreachable(e))throw e
+   r={unreachable:true}
+  }
+  if(route==='next'&&r.unreachable){
+   const permit=await stock.offline.take(token,choiceBody)
+   if(!permit)return {status:200,data:{track:null,disconnected:true}}
+   const {id,style,pool,batch,play_limit,title,duration,session}=permit
+   const track={id,style,pool,batch,play_limit,title,duration,session,localPermit:true}
+   stock.register(token,track,permit)
+   grants.set(id,{token,permit,expires:Math.min(permit.until,Date.now()+60000)})
+   return {status:200,data:{track,report_mode:'played60'}}
+  }
+  if(discard&&r.ok&&device.active(token)){const id=route.split('/')[1];grants.delete(id);stock.offline.receive({retired:[id]});await cache.retire([id])}
   if(!r.ok||r.status===204)return {status:r.status,retryAfter:r.headers?.get('retry-after')}
   const data=await r.json()
   if(route==='next'&&r.headers.get('X-AMN-Report')==='played60')data.report_mode='played60'
   if(route==='next'&&data.track&&device.active(token)){
-   grants.set(data.track.id,{token,expires:Date.now()+60000})
+   delete data.track.localPermit
+   if(stock.offline.denied(data.track.id))return {status:403}
+   if(!protocol.dispatch(data))return {status:503}
+   const choice=JSON.parse(body),pooled=Boolean(choice.pool)
+   // Rolling selection is neutral. A locally cached winner still gets an
+   // authenticated HEAD before playback, even with no client-suggested ID.
+   if(!pool.accepts(token,choice,data.track))return {status:409}
+   stock.register(token,data.track)
+   const neutral=pool.rolling(token,choice.style,choice.pool)
+   const stream=pooled&&!neutral&&choice.track_id!==data.track.id&&(await cache.ids()).includes(data.track.id)
+   grants.set(data.track.id,{token,pooled,stream,expires:Date.now()+60000})
    if(grants.size>20)grants.delete(grants.keys().next().value)
   }
   return {status:r.status,data}
@@ -116,3 +153,4 @@ else app.whenReady().then(async()=>{
  powerSaveBlocker.start('prevent-app-suspension')
 })
 app.on('window-all-closed',()=>app.quit())
+

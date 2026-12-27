@@ -1,16 +1,15 @@
-// Targets guide idle filling only. Normal playback always wins.
-export function targets(styles,priority,active,limit){
- const selected=styles.filter(id=>priority.includes(id));
- const order=[...new Set([active,...selected,...styles])].filter(id=>styles.includes(id));
- const plan=Object.fromEntries(order.map(id=>[id,0]));
- function allocate(list,rounds){
-  for(let i=0;i<rounds&&limit>0;i++)for(const id of list){
-   if(!limit)return;
-   plan[id]++;limit--;
-  }
- }
- allocate(order,2);
- if(order.includes(active))allocate([active],8);
- if(selected.length)allocate(selected,limit);
- return plan;
+// Targets apply to the currently offered cohorts only. A legacy saved
+// numeric preference must never evict held songs or rotate a batch.
+export function budgets(styles,priority,active,_legacyLimit,frequent=[]){
+ const valid=list=>[...new Set(list)].filter(x=>styles.includes(x));
+ const chosen=valid([...priority,...frequent]).slice(0,2);
+ const mains=valid([active,...chosen]);
+ const order=valid([active,...mains,...styles]);
+ const reserve=Object.fromEntries(order.map(s=>[s,8]));
+ const main=Object.fromEntries(order.map(s=>[s,mains.includes(s)?40:0]));
+ return {reserve,main,order};
+}
+export function targets(...args){
+ const {reserve,main,order}=budgets(...args);
+ return Object.fromEntries(order.map(k=>[k,reserve[k]+main[k]]));
 }

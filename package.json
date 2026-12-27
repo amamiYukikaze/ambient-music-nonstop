@@ -1,7 +1,7 @@
 {
   "name": "ambient-music-nonstop",
   "productName": "Ambient Music Nonstop",
-  "version": "2.0.0",
+  "version": "2.0.6",
   "description": "栖声 · Ambient Music Nonstop streaming player",
   "private": true,
   "main": "desktop/player.cjs",
@@ -9,7 +9,7 @@
     "start": "electron dist/client",
     "build": "node scripts/build-v2.cjs",
     "package": "node scripts/package-v2.cjs",
-    "test": "node --test tests/v2-cache.test.cjs tests/v2-listener.test.cjs tests/v2-progress.test.cjs tests/v2-service.test.cjs"
+    "test": "node --test tests/v2-cache.test.cjs tests/v2-listener.test.cjs tests/v2-progress.test.cjs tests/v2-service.test.cjs tests/v2-pools.test.cjs tests/v2-protocol.test.cjs tests/v2-diagnostics.test.cjs tests/v2-stock.test.cjs tests/v2-storage.test.cjs tests/v2-pilot.test.cjs tests/v2-offline.test.cjs tests/v2-resume.test.cjs"
   },
   "devDependencies": {
     "@electron/packager": "20.3.0",

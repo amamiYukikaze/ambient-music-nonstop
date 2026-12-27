@@ -57,12 +57,30 @@ export class RoomAudio {
     this.api('POST','/plays/'+voice.session,{eligible:reached,listened_ms:listened}).catch(e=>this.notify(e.message));
   }
   elapsed(voice=this.current) { return voice ? Math.max(0,this.context.currentTime-voice.start) : 0; }
+  // One deadline, driven by tick(). No secondary retry timers.
+  defer(retry,limited=false) {
+    const now=Date.now();
+    const delay=Math.min(60,Math.max(5,Number(retry)||30),8*2**Math.min(3,this.misses||0));
+    this.misses=Math.min(3,(this.misses||0)+1);
+    if(limited)this.notBefore=now+1000*(Number(retry)||60);
+    this.nextAttempt=this.waitUntil=Math.max(this.notBefore||0,now+Math.floor(delay*(900+Math.random()*100)));
+  }
+  wake(style) {
+    if(style!==this.style||this.blocked||!this.playing||!this.waitUntil)return;
+    if(this.prepared?.empty)this.prepared=null;
+    this.nextAttempt=this.waitUntil=Math.max(Date.now(),this.notBefore||0);
+  }
   async prepare() {
     if(this.blocked)return null;
     const old=this.current;
     if(this.prepared && this.prepared.from===old?.session && this.prepared.style===this.style)return this.prepared.promise;
     const style=this.style,from=old?.session;
-    const promise=(async()=>{const response=await this.api('GET',`/next?style=${style}${old?`&exclude=${old.track.id}`:''}`);if(!response.track)return null;const edit=trimLegacy(this.context,await this.decode('audio',response.track.id),response.track);return {track:response.track,...edit};})();
+    const promise=(async()=>{const response=await this.api('GET',`/next?style=${style}${old?`&exclude=${old.track.id}`:''}`);if(!response.track){
+      if(this.prepared?.promise===promise){this.prepared.empty=true;this.defer(response.retry_after)}
+      return null;
+    }
+    if(this.prepared?.promise===promise)this.waitUntil=0;
+    const edit=trimLegacy(this.context,await this.decode('audio',response.track.id),response.track);return {track:response.track,...edit};})();
     this.prepared={from,style,promise};
     promise.catch(()=>{if(this.prepared?.promise===promise)this.prepared=null;});
     return promise;
@@ -72,7 +90,7 @@ export class RoomAudio {
     const {track,buffer}=prepared;
     if(!this.playing)return;
     const session=(await this.api('POST','/plays',{track_id:track.id})).session_id;
-    if(!this.playing){await this.api('POST',`/plays/${session}`,{eligible:false});return;}
+    if(!this.playing){window.ambient.ended?.(session);await this.api('POST',`/plays/${session}`,{eligible:false});return;}
     const source=this.context.createBufferSource(),gain=this.context.createGain(); source.buffer=buffer;
     const start=this.context.currentTime, previous=this.current;
     const crossfade=previous?Math.min(manual?1.2:(this.crossfade??6),Math.max(0,previous.buffer.duration-this.elapsed(previous))):.025;
@@ -88,31 +106,36 @@ export class RoomAudio {
     if(manual)for(const old of this.voices){this.account(old,true);old.gain.gain.cancelScheduledValues(start);old.gain.gain.setValueAtTime(old.gain.gain.value,start);old.gain.gain.linearRampToValueAtTime(0,start+crossfade);old.source.stop(start+crossfade);}
     this.current=voice;this.voices.add(voice);
     source.onended=()=>{
-      this.voices.delete(voice); source.disconnect(); gain.disconnect();
+      window.ambient.ended?.(voice.session);this.voices.delete(voice); source.disconnect(); gain.disconnect();
       this.account(voice,true);
-      if(this.current===voice){this.current=null;this.nextAttempt=0;this.changed();}
+      if(this.current===voice){this.current=null;this.nextAttempt=Math.max(this.nextAttempt,this.waitUntil||0);this.changed();}
     };
-    source.start(start); this.changed();
+    source.start(start); window.ambient.started?.(session); this.changed();
   }
-  async next(manual=false) {
-    if(this.busy||this.blocked)return;
+  async next(manual=false,reselect=true) {
+    if(this.busy||this.blocked||Date.now()<(this.notBefore||0))return;
     this.busy=true;
     try {
       this.playing=true;
       await this.context.resume();
+      const requestedStyle=this.style;
+      if(this.prepared?.empty&&Date.now()>=this.waitUntil)this.prepared=null;
       const response=await this.prepare();
       this.prepared=null;
       if(!this.playing)return;
-      if(response && response.track.style!==this.style){queueMicrotask(()=>this.next(manual));return;}
+      if(requestedStyle!==this.style||response&&response.track.style!==this.style){queueMicrotask(()=>this.next(manual));return;}
       if(response) {
+        this.misses=0;this.nextAttempt=this.waitUntil=0;
         this.waitingNotified=false;
         this.playing=true;
         await this.add(response,manual);
       } else {
-        this.nextAttempt=Date.now()+5000;
+        this.nextAttempt=this.waitUntil||Date.now()+60000;
         if(manual || !this.current && !this.waitingNotified){this.notify('这个风格还没有新的曲目，正在等待声音库。');this.waitingNotified=true;}
       }
-    } catch(e) {this.nextAttempt=Date.now()+10000;this.notify(`播放未完成：${e.message}`);}
+    } catch(e) {
+      if(reselect&&e.staleBatch&&this.playing){queueMicrotask(()=>this.next(manual,false));return;}
+      this.defer(e.retryAfter,e.status===429||e.status===503&&e.retryAfter);this.notify(`播放未完成：${e.message}`);}
     finally {this.busy=false;this.changed();}
   }
   async toggle() {
@@ -129,8 +152,11 @@ export class RoomAudio {
   tick() {
     for(const v of this.voices)this.account(v);
     if(this.blocked||!this.playing || this.busy || Date.now()<this.nextAttempt)return;
-    if(this.current && this.current.buffer.duration-this.elapsed()<18 && !this.prepared)this.prepare().catch(e=>{this.nextAttempt=Date.now()+5000;this.notify(e.message);});
-    if(!this.current || this.current.buffer.duration-this.elapsed()<Math.max(.1,this.crossfade??6))this.next();
+    if(this.prepared?.empty)this.prepared=null;
+    if(this.current && (this.current.buffer.duration-this.elapsed()<18 || (window.ambient?.pilot?.(this.style)&&this.elapsed()>2)) && !this.prepared)this.prepare().catch(e=>{
+      if(!this.busy){this.defer(e.retryAfter,e.status===429||e.status===503&&e.retryAfter);this.notify(e.message)}
+    });
+    if(!this.current || this.current.buffer.duration-this.elapsed()<Math.max(.1,Math.min(this.crossfade??6,this.current.buffer.duration/4)))this.next();
   }
   async removeCurrent() {
     if(!this.current)return;
@@ -177,7 +203,7 @@ export class RoomAudio {
     this.blocked=true;this.playing=false;this.prepared=null;this.ambienceEpoch=(this.ambienceEpoch||0)+1;
     const voices=[...this.voices];
     for(const v of voices)this.account(v,true);
-    for(const voice of voices){voice.source.onended=null;voice.source.stop();voice.source.disconnect();voice.gain.disconnect();}
+    for(const voice of voices){window.ambient.ended?.(voice.session);voice.source.onended=null;voice.source.stop();voice.source.disconnect();voice.gain.disconnect();}
     this.voices.clear();this.current=null;
     for(const layer of this.layers.values()){clearTimeout(layer.releaseTimer);layer.source.stop();layer.source.disconnect();layer.gain.disconnect();layer.source.buffer=null;}
     this.layers.clear();this.buffers.clear();this.bufferLoads?.clear();await this.context.suspend();this.changed();

@@ -74,3 +74,42 @@ test('lost acknowledgement and service outage retry identical payload, one log, 
  await f.login('');assert.equal(f.timers.size,0)
  assert.equal((await f.log()).length,0)
 })
+
+test('short fixtures cannot start a cascade of overlapping voices; normal transitions stay at 6s',()=>{
+ for(const [duration,edge] of [[5,3.75],[150,144]]){
+  const {clock}=fixture()
+  let transitions=0
+  Object.assign(clock,{current:{start:0,buffer:{duration}},prepared:{},playing:true,voices:[],crossfade:6,next(){transitions++}})
+  clock.context.currentTime=edge-.1;clock.tick();assert.equal(transitions,0)
+  clock.context.currentTime=edge+.1;clock.tick();assert.equal(transitions,1)
+ }
+})
+
+test('empty pool wakes only for matching style, respects pause and Retry-After, one pending pick',async()=>{
+ const {clock}=fixture()
+ let picks=0,unblock
+ Object.assign(clock,{voices:[],style:'winterlake',playing:true,notify(){},changed(){},api:async()=>{
+  picks++;if(picks===2)await new Promise(r=>unblock=r)
+  return {track:null,retry_after:7200}
+ }})
+ clock.context.resume=async()=>{}
+ await clock.next()
+ assert(clock.nextAttempt>Date.now()&&clock.nextAttempt<=Date.now()+8000)
+ const deadline=clock.nextAttempt
+ clock.wake('lofi');assert.equal(clock.nextAttempt,deadline)
+ clock.playing=false;clock.wake('winterlake');clock.tick();assert.equal(picks,1)
+ clock.playing=true;clock.wake('winterlake');clock.tick();clock.tick()
+ await new Promise(setImmediate);assert.equal(picks,2)
+ unblock();await new Promise(setImmediate)
+ clock.defer(120,true);clock.wake('winterlake');clock.tick()
+ assert.equal(picks,2);assert(clock.nextAttempt>=Date.now()+119000)
+})
+test('empty lookahead discarded before retry even after previous voice ends',async()=>{
+ const {clock}=fixture()
+ let picks=0
+ Object.assign(clock,{voices:[],style:'winterlake',playing:true,current:{track:{id:'old'},session:'s'},notify(){},changed(){},api:async()=>{picks++;return {track:null}}})
+ clock.context.resume=async()=>{}
+ await clock.prepare();assert(clock.prepared.empty)
+ clock.current=null;clock.nextAttempt=clock.waitUntil=0;clock.tick()
+ await new Promise(setImmediate);assert.equal(picks,2)
+})

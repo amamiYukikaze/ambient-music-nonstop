@@ -1,0 +1,70 @@
+'use strict'
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const os=require('node:os')
+const path=require('node:path')
+const {createHash}=require('node:crypto')
+const {createCache}=require('../desktop/cache.cjs')
+function temp(t){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'amn-storage-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  return dir
+}
+const id=n=>n.toString(16).padStart(32,'0')
+const audio=n=>Uint8Array.of(n,127,0,5)
+const hash=b=>createHash('sha256').update(b).digest('hex')
+
+test('authorized offline cache lookup only returns existing intact durable bytes',async t=>{
+  const root=temp(t),cache=createCache(root),a=audio(1),h=hash(a)
+  assert.equal(await cache.readVerified(id(1),h),null)
+  assert.deepEqual(fs.readdirSync(root),[])
+  await cache.offer(id(1),a)
+  await cache.offer(id(2),audio(2))
+  assert.deepEqual(await cache.readVerified(id(1),h),a)
+  assert.equal(await cache.readVerified(id(1),hash(audio(2))),null)
+  assert.equal(await cache.readVerified(id(1),h.slice(1)),null)
+  assert.equal(await cache.readVerified('../user.flac',h),null)
+  assert.deepEqual(await cache.ids(),[id(2),id(1)])
+  cache.pin(id(1))
+  await cache.retire([id(1)])
+  assert.equal(await cache.readVerified(id(1),h),null)
+  assert.equal(await cache.size(),2)
+  await cache.release(id(1))
+  assert.deepEqual(await cache.ids(),[id(2)])
+})
+test('new assignments coexist with 256 older files, no quota loss at restart',async t=>{
+  const root=temp(t),cache=createCache(root)
+  for(let i=1;i<=256+48;i++)assert(await cache.offer(id(i),audio(i)))
+  const reopened=createCache(root)
+  assert.equal((await reopened.ids()).length,304)
+  for(const n of [1,256,257,304])assert.deepEqual(await reopened.readVerified(id(n),hash(audio(n))),audio(n))
+  await reopened.retire([id(256)])
+  assert.equal(await reopened.size(),303)
+})
+test('failed folder move preserves source and authorized streaming remains available on low disk',async t=>{
+  const root=temp(t),target=temp(t)
+  let free=1e7
+  const cache=createCache(root,undefined,undefined,folder=>folder===target?0:free)
+  await cache.offer(id(1),audio(1))
+  await assert.rejects(cache.setRoot(target),/空间不足/)
+  free=0
+  const options={playback:true}
+  assert.deepEqual(await cache.get(id(2),async()=>audio(2),null,options),audio(2))
+  assert(options.lowDisk)
+  assert.deepEqual(await cache.ids(),[id(1)])
+  assert.deepEqual(await cache.readVerified(id(1),hash(audio(1))),audio(1))
+  free=1e7
+  assert(await cache.offer(id(2),audio(2)))
+  for(const invalid of [-1,Infinity,'4096',0,201000000])assert(!await cache.space(invalid))
+})
+test('targets are separate for current and preferred styles, never multiplied by old cohorts',async()=>{
+  const {budgets}=await import('../ui/cache-targets.js')
+  const styles=Array.from('abcdefgh')
+  const {order,reserve,main}=budgets(styles,['b','b','x','c'],'a',1,['d'])
+  assert.equal(order[0],'a')
+  assert.equal(Object.values(reserve).reduce((a,b)=>a+b,0),64)
+  assert.deepEqual(Object.entries(main).filter(([,n])=>n),[['a',40],['b',40],['c',40]])
+  const next=budgets(styles,['a','b'],'b',undefined)
+  assert.equal(Object.values(next.main).reduce((a,b)=>a+b,0),80)
+})
