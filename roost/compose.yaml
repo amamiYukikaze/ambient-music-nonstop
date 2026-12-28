@@ -1,0 +1,30 @@
+services:
+  amn:
+    build: .
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=64m,mode=1777,noexec,nosuid,nodev"]
+    volumes:
+      - library:/store
+      - type: bind
+        source: ${AMN_INBOX:-./inbox}
+        target: /inbox
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      AMN_COMPOSE: "1"
+    command: ["serve", "--port", "${AMN_PORT:-17864}", "--admin-port", "${AMN_ADMIN_PORT:-17866}"]
+    ports:
+      - "127.0.0.1:${AMN_PORT:-17864}:${AMN_PORT:-17864}"
+      - "127.0.0.1:${AMN_ADMIN_PORT:-17866}:${AMN_ADMIN_PORT:-17866}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:${AMN_PORT:-17864}/live', timeout=3).close()"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+volumes:
+  library:

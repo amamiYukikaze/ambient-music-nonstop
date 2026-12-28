@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>栖所 · Roostone Wing</title>
+<style nonce="NONCE">
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#223f38;font:15px/1.65 system-ui,"PingFang SC",sans-serif}main,header,footer{max-width:1040px;margin:auto;padding:0 32px}header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{height:86px;border-bottom:1px solid #d7dfd8}.brand{font-size:19px;font-weight:700;letter-spacing:.6px;display:flex;align-items:center;gap:12px}.brand svg{width:38px}small,.hint,footer{font-size:13px;color:#566d64}.tag{background:#e5eee6;border-radius:20px;padding:5px 13px;font-weight:600;font-size:13px}.intro{margin:40px 0 24px}.over{font:600 12px system-ui;letter-spacing:2px;color:#34705c}h1{font-size:34px;line-height:1.32;margin:7px 0}h2{font-size:20px;margin:0 0 12px}p{margin:7px 0 14px}.grid{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(265px,1fr);gap:22px;align-items:start}.card,aside{background:#fff;border:1px solid #dce2da;border-radius:18px;padding:26px;margin-bottom:18px;overflow-wrap:anywhere}.card{box-shadow:0 7px 20px #15433306}aside{background:#e4ede5;border-color:transparent}label{display:block;font-size:14px;font-weight:600;margin:13px 0 4px}input,button{border-radius:9px;font:inherit;padding:10px 13px}input{display:block;width:100%;border:1px solid #c9d5cc;color:#173a32;min-width:0}input:focus,button:focus-visible{outline:3px solid #90c5ad;outline-offset:1px}button{border:none;background:#155843;color:white;font-weight:600;cursor:pointer}button:hover{background:#093f32}button:disabled{opacity:.5;cursor:wait}.soft{background:#eef2ee;color:#195440}.soft:hover{background:#d6e7da}.danger{color:#873e30}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:145px}.actions{display:flex;gap:10px;margin-top:17px;flex-wrap:wrap}code,output{font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere}output:not(:empty){display:block;background:#fff5d9;padding:16px;font-size:20px;letter-spacing:1px;margin:14px 0}#msg:not(:empty){background:#fff0d9;color:#713f1c;padding:12px 18px;border-radius:11px;margin:15px 0;position:sticky;top:6px;z-index:1}ul{padding:0}li{list-style:none;border-top:1px solid #e1e8e0;padding:12px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}li span{flex:1;min-width:90px}li button{padding:7px 11px;font-size:13px}hr{border:0;border-top:1px solid #c6d7cc;margin:20px 0}summary{cursor:pointer;font-weight:600}a{color:#22654e}footer{padding-top:22px;padding-bottom:30px}.map{width:100%;display:block;margin:4px 0 12px}#login{max-width:490px;margin:35px auto}#counts{font-size:21px;margin-bottom:12px}#origin{display:block;margin-bottom:10px}#setup .card{padding-top:18px}[hidden]{display:none!important}@media(max-width:770px){.grid{display:block}main,header,footer{padding-left:16px;padding-right:16px}h1{font-size:28px}.intro{margin-top:24px}.card,aside{padding:18px}header{height:auto;padding-block:19px}}
+</style></head><body>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 42 42" fill="none"><rect width="42" height="42" rx="13" fill="#184e40"/><path d="M7 25Q18 23 25 10Q29 22 35 23M10 30Q23 29 29 19M19 33Q27 31 32 26" stroke="#f5eac6" stroke-width="2.4" stroke-linecap="round"/></svg> 栖所 <small>Roostone Wing / Roost</small></div><span class="tag" id="ver">本机设置</span></header>
+<main><div id="msg" role="status"></div>
+<div id="setup" hidden><div class="intro"><div class="over">ROOST　/　首次设置</div><h1>安放你的曲库</h1><span class="hint">先为这台服务器创建管理员。完成设置后，只有你主动邀请的听众才能登录。</span></div>
+<div class="grid"><div class="card">
+<label for="key">一次性设置密钥</label><input id="key" type="password" autocomplete="off" placeholder="从启动终端复制设置密钥">
+<div class="row"><div><label for="name">管理员账号</label><input id="name" autocomplete="username" maxlength="40" placeholder="1–40 个字母、数字、汉字、_ 或 -"></div></div>
+<div class="row"><div><label for="pw">密码</label><input id="pw" type="password" autocomplete="new-password" placeholder="至少 12 个字符"></div><div><label for="again">确认密码</label><input id="again" type="password" autocomplete="new-password"></div></div>
+<div class="row"><div><label for="media">曲库目录</label><input id="media" spellcheck="false"></div><button class="soft" id="probe">检测目录</button></div><small id="disk">请选空目录。NAS 请先挂载，再填写挂载后的完整路径。</small>
+<label for="url">窗景使用的 HTTPS 地址（可稍后填写）</label><input id="url" type="url" placeholder="https://music.example.org" spellcheck="false">
+<div class="actions"><button id="create">保存并创建管理员</button></div></div>
+<aside><h2>两扇门，各有用途</h2><svg class="map" viewBox="0 0 300 102" aria-label="窗景经 HTTPS 连接播放 API，管理员仅在本机连接栖所"><g fill="none" stroke="#6d9181" stroke-width="1.6"><path d="M70 24H225M70 77H225" stroke-dasharray="5 4"/><path d="M217 18l8 6-8 6m0 41 8 6-8 6"/></g><g fill="#fff"><rect y="6" width="68" height="36" rx="9"/><rect y="59" width="68" height="36" rx="9"/><rect x="229" y="6" width="70" height="36" rx="9"/><rect x="229" y="59" width="70" height="36" rx="9"/></g><g font-size="13" fill="#234c40" text-anchor="middle"><text x="34" y="29">窗景</text><text x="34" y="82">管理员</text><text x="264" y="29">播放 API</text><text x="264" y="82">设置页</text><text x="150" y="17">HTTPS</text><text x="150" y="70">仅本机</text></g></svg>
+<b>播放接口</b><p class="hint" id="apiAddr"></p><b>本机设置</b><p class="hint" id="adminAddr"></p><hr><b>新曲库从空白开始</b><p class="hint">新导入的单曲先待编批。主池每批 40 首，应急池每批 8 首，各备齐三批后开放该风格。每首每人可计播 5 次。</p><p class="hint">创建管理员不会自动发码，也不会打开公网访问。</p></aside></div></div>
+<section id="login" class="card" hidden><div class="over">ROOST　/　本机控制台</div><h1>登录栖所</h1><p class="hint">使用本机管理账号。听众也可在这里修改自己的密码。</p><label for="user">账号</label><input id="user" autocomplete="username"><label for="pass">密码</label><input id="pass" type="password" autocomplete="current-password"><div class="actions"><button id="signin">登录</button></div></section>
+<div id="home" hidden><div class="intro bar"><div><div class="over">ROOST　/　本机控制台</div><h1 id="who">曲库管理</h1></div><button id="exit" class="soft">退出登录</button></div>
+<div id="admin" class="grid" hidden><div><section class="card"><div class="bar"><h2>曲库状态</h2><button class="soft" id="refresh">刷新</button></div><div id="counts"></div><p id="help" class="hint"></p><small>曲库目录</small><div id="folder"></div><small>状态与账户目录</small><div id="data"></div><hr><small>播放接口 · 仅代理此端口</small><code id="origin"></code><label for="public">窗景的 HTTPS 根地址</label><input id="public" placeholder="https://music.example.org"><label for="port">播放端口 · 修改后重启生效</label><input id="port" type="number" min="1" max="65535"><p class="hint">Nginx Proxy Manager 使用 HTTP 转发至上方播放接口，启用 HTTPS。不要代理本页。填写地址不会修改 DNS 或开启外网。</p><button id="save">保存地址设置</button></section>
+<section class="card"><h2>听众</h2><ul id="users"></ul><div id="reset" hidden><b id="resetName"></b><label for="newpass">新密码</label><input type="password" id="newpass" autocomplete="new-password"><label for="repeat">再次输入</label><input type="password" id="repeat" autocomplete="new-password"><button id="resetGo">重置密码</button></div>
+<details><summary>手动创建听众账号</summary><label for="listener">听众名</label><input id="listener"><label for="listenerPw">登录密码</label><input type="password" id="listenerPw" autocomplete="new-password"><label for="listenerConfirm">确认密码</label><input type="password" id="listenerConfirm" autocomplete="new-password"><button id="manual">创建账号</button></details></section></div>
+<aside><h2>私人邀请</h2><p>最多 4 位听众。未使用且未过期的邀请码会预留名额。</p><label for="days">有效期（1–30 天）</label><input type="number" id="days" value="7" min="1" max="30"><div class="actions"><button id="issue">生成一次性邀请码</button></div><output id="code"></output><small>只显示一次，请私下交给指定听众。退出后无法找回原码。</small><ul id="invites"></ul></aside></div>
+<details class="card"><summary>修改我的密码</summary><label for="current">当前密码</label><input id="current" type="password"><label for="next">新密码</label><input id="next" type="password"><label for="confirmPw">再次输入</label><input id="confirmPw" type="password"><button id="change">保存并退出</button></details></div>
+</main><footer><span>栖声 / Roostone　·　无尽生长的背景音乐，Ambient Music Nonstop</span><a href="https://acemusic.ai" rel="noreferrer">ACE Music</a></footer>
+<script nonce="NONCE">
+'use strict';
+const el=id=>document.getElementById(id), val=id=>el(id).value, put=(id,t)=>el(id).textContent=t;
+let token='',target='';
+function view(id){for(const k of ['setup','login','home'])el(k).hidden=k!==id;put('msg','')}
+function clearSecrets(){document.querySelectorAll('input[type=password]').forEach(n=>n.value='');put('code','');token='';el('admin').hidden=true;el('reset').hidden=true}
+function logout(){clearSecrets();view('login')}
+window.addEventListener('pagehide',clearSecrets);
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+async function api(path,body){
+ const headers={'Content-Type':'application/json','X-AMN':'local-v2'};
+ if(token)headers.Authorization='Bearer '+token;
+ const r=await fetch(path,{method:body?'POST':'GET',headers,body:JSON.stringify(body),cache:'no-store'});
+ const b=await r.json().catch(()=>({}));
+ if(!r.ok){if(r.status===401)logout();throw Error(b.error||({400:'请核对输入、密码确认和地址。',401:'登录失效或账号密码有误。',403:'请检查设置密钥与权限。',409:'名称已用、名额已满或状态已变化。',429:'尝试频繁，请稍后再试。',503:'存储尚不可用，请检查挂载。'})[r.status]||'服务暂不可用，请刷新。')}
+ return b
+}
+const acct=(k,b={})=>api('/account/'+k,b);
+function bind(n,fn){n.onclick=async()=>{n.disabled=true;put('msg','');try{await fn()}catch(e){put('msg',e.message)}finally{n.disabled=false}}}
+const on=(id,fn)=>bind(el(id),fn);
+function line(list,t,buttons){const li=document.createElement('li');li.textContent=t;
+ for(const [label,fn] of buttons){const b=document.createElement('button');b.className='soft';b.textContent=label;bind(b,fn);li.append(b)}el(list).append(li)}
+async function refresh(){
+ const s=await acct('status');
+ put('counts',({ready:'可播放',empty:'尚未就绪',unavailable:'存储不可用',checking:'检查中'})[s.status]+' · 当前 '+(s.playable??'—')+' 首 · 待编批 '+(s.staged??'—')+' 首');
+ put('help',s.status==='unavailable'?'检查挂载与文件完整性。恢复后自动重试。':s.batch?'每种风格需主池 40 × 3 和应急池 8 × 3，导入并审核封批后上线。'+Object.keys(s.lanes||{}).join('、'):'Service 兼容模式，保留历史额度和原分配策略。');
+ put('folder',s.media);put('data',s.data);put('origin','http://127.0.0.1:'+s.port);
+ el('public').value=s.url;el('port').value=s.next_port;el('port').disabled=s.compose;
+ put('users','');for(const u of (await acct('list')).users)line('users',u.name+(u.active?' ':' · 已撤销'),u.active?[
+ ['重设密码',()=>{target=u.id;el('reset').hidden=false;put('resetName',u.name)}],
+ ['撤销',async()=>{if(confirm('撤销 '+u.name+' 的访问？')){await acct('revoke',{id:u.id});await refresh()}}]]:[]);
+ put('invites','');for(const i of (await acct('invite-list')).items)line('invites',i.id.slice(0,6)+' · '+({used:'已用',active:'可用',revoked:'已撤销',expired:'过期'})[i.status]+' · '+new Date(i.expires*1000).toLocaleDateString(),i.status==='active'?[['撤销',async()=>{await acct('invite-revoke',{id:i.id});put('code','');await refresh()}]]:[])
+}
+const first=()=>({key:val('key'),media:val('media')});
+on('probe',async()=>{put('disk','');const r=await api('/first/check',first());put('disk','读写正常，可用 '+(r.free/1073741824).toFixed(1)+' GiB')});
+on('create',async()=>{await api('/first/setup',{...first(),name:val('name'),password:val('pw'),confirm:val('again'),url:val('url')});el('user').value=val('name');el('key').value='';logout();put('msg','设置完成，请登录。')});
+on('signin',async()=>{const s=await acct('login',{name:val('user'),password:val('pass')});clearSecrets();token=s.session;view('home');put('who',s.name);if(s.admin){el('admin').hidden=false;await refresh()}});
+on('exit',async()=>{try{await acct('logout')}finally{logout()}});
+on('refresh',refresh);
+on('save',async()=>{await acct('settings',{url:val('public'),port:val('port')});await refresh();put('msg','已保存。端口变更需重启生效。')});
+on('issue',async()=>{const r=await acct('invite-create',{days:val('days')});put('code',r.code);await refresh()});
+on('manual',async()=>{await acct('create',{name:val('listener'),password:val('listenerPw'),confirm:val('listenerConfirm')});for(const id of ['listener','listenerPw','listenerConfirm'])el(id).value='';await refresh()});
+on('resetGo',async()=>{await acct('reset',{id:target,password:val('newpass'),confirm:val('repeat')});el('reset').hidden=true;el('newpass').value=el('repeat').value='';await refresh()});
+on('change',async()=>{await acct('change',{current:val('current'),password:val('next'),confirm:val('confirmPw')});logout()});
+el('pass').onkeydown=e=>{if(e.key==='Enter')el('signin').click()};
+api('/local').then(s=>{put('ver','v'+s.version);put('adminAddr',location.origin);put('apiAddr','http://127.0.0.1:'+s.port);el('media').value=s.media;el('media').readOnly=s.compose;view(s.setup?'setup':'login');if(s.waiting)put('msg','请恢复存储，运行 doctor 检查，并稍后刷新。')}).catch(e=>put('msg',e.message));
+</script></body></html>

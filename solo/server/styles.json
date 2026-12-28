@@ -1,0 +1,381 @@
+[
+  {
+    "id": "lofi",
+    "name": "窗边咖啡",
+    "subtitle": "Lo-fi · steady cafe beats",
+    "weight": 28,
+    "bpm": [
+      70,
+      82
+    ],
+    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "instruments": [
+      "warm Rhodes",
+      "muted guitar",
+      "upright bass",
+      "soft hip hop drums"
+    ],
+    "moods": [
+      "sunny",
+      "laid-back",
+      "easygoing"
+    ],
+    "prompts": [
+      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano and gentle brushed drums. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano and gentle brushed drums. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano and gentle brushed drums. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+    ],
+    "lm_enabled": false,
+    "timesignature": "4",
+    "model_variant": "ace-music-v1-flash",
+    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
+    "encoding": {
+      "codec": "opus",
+      "bitrate_kbps": 192,
+      "preserve_dynamics": true,
+      "preserve_edges": true
+    },
+    "tonal_policy": "major-v6",
+    "prompt": "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano and gentle brushed drums. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "negative_prompt": "",
+    "keys": [
+      "C Major",
+      "D Major",
+      "F Major",
+      "G Major",
+      "A Major"
+    ],
+    "duration": 180,
+    "shift": 1.0
+  },
+  {
+    "id": "ambient",
+    "name": "云间慢拍",
+    "subtitle": "Ambient · spacious beatless lounge",
+    "weight": 14,
+    "bpm": [
+      48,
+      66
+    ],
+    "instruments": [
+      "soft synth pads",
+      "sparse piano",
+      "mellow sustained bass",
+      "bell texture"
+    ],
+    "moods": [
+      "airy",
+      "contented",
+      "unhurried"
+    ],
+    "prompts": [
+      "Original instrumental composition in {key} at {bpm} BPM with floating soft atmospheric synthesizers and sparse vibraphone. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with floating soft atmospheric synthesizers and sparse vibraphone. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with floating soft atmospheric synthesizers and sparse vibraphone. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+    ],
+    "lm_enabled": false,
+    "timesignature": "4",
+    "model_variant": "ace-music-v1-flash",
+    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "encoding": {
+      "codec": "opus",
+      "bitrate_kbps": 192,
+      "preserve_edges": true,
+      "preserve_dynamics": true
+    },
+    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
+    "tonal_policy": "major-v6",
+    "prompt": "Original instrumental composition in {key} at {bpm} BPM with floating soft atmospheric synthesizers and sparse vibraphone. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "negative_prompt": "",
+    "keys": [
+      "C Major",
+      "D Major",
+      "F Major",
+      "G Major",
+      "A Major"
+    ],
+    "duration": 180,
+    "shift": 1.0
+  },
+  {
+    "id": "daily_piano",
+    "name": "城市晨光",
+    "subtitle": "Atmospheric piano · flowing cityscapes",
+    "weight": 10,
+    "bpm": [
+      70,
+      92
+    ],
+    "instruments": [
+      "acoustic grand piano"
+    ],
+    "moods": [
+      "bright",
+      "flowing",
+      "panoramic"
+    ],
+    "prompts": [
+      "Original instrumental composition in {key} at {bpm} BPM with delicate solo piano with a lyrical right hand. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with delicate solo piano with a lyrical right hand. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with delicate solo piano with a lyrical right hand. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+    ],
+    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "lm_enabled": false,
+    "encoding": {
+      "codec": "opus",
+      "bitrate_kbps": 192,
+      "preserve_edges": true,
+      "preserve_dynamics": true
+    },
+    "timesignature": "4",
+    "model_variant": "ace-music-v1-flash",
+    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
+    "tonal_policy": "major-v6",
+    "prompt": "Original instrumental composition in {key} at {bpm} BPM with delicate solo piano with a lyrical right hand. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "negative_prompt": "",
+    "keys": [
+      "C Major",
+      "D Major",
+      "F Major",
+      "G Major",
+      "A Major"
+    ],
+    "duration": 180,
+    "shift": 1.0
+  },
+  {
+    "id": "anime_daily",
+    "name": "放学以后",
+    "subtitle": "School days · woodwinds & pizzicato",
+    "weight": 9,
+    "bpm": [
+      94,
+      120
+    ],
+    "instruments": [
+      "clarinet or flute",
+      "pizzicato strings",
+      "nylon guitar or marimba"
+    ],
+    "moods": [
+      "playful",
+      "sunny",
+      "affectionate"
+    ],
+    "prompts": [
+      "Original instrumental composition in {key} at {bpm} BPM with sunlit woodwinds, pizzicato strings and soft piano. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with sunlit woodwinds, pizzicato strings and soft piano. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with sunlit woodwinds, pizzicato strings and soft piano. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+    ],
+    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "lm_enabled": false,
+    "encoding": {
+      "codec": "opus",
+      "bitrate_kbps": 192,
+      "preserve_dynamics": true,
+      "preserve_edges": true
+    },
+    "timesignature": "4",
+    "model_variant": "ace-music-v1-flash",
+    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
+    "tonal_policy": "major-v6",
+    "prompt": "Original instrumental composition in {key} at {bpm} BPM with sunlit woodwinds, pizzicato strings and soft piano. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "negative_prompt": "",
+    "keys": [
+      "C Major",
+      "D Major",
+      "F Major",
+      "G Major",
+      "A Major"
+    ],
+    "duration": 180,
+    "shift": 1.0
+  },
+  {
+    "id": "orchestral",
+    "name": "庭园来信",
+    "subtitle": "Symphonic · hopeful horizons",
+    "weight": 7,
+    "bpm": [
+      64,
+      94
+    ],
+    "instruments": [
+      "symphonic strings",
+      "flute and oboe",
+      "clarinet and bassoon",
+      "warm French horns",
+      "harp",
+      "acoustic piano"
+    ],
+    "moods": [
+      "hopeful",
+      "generous",
+      "majestic",
+      "tender"
+    ],
+    "prompts": [
+      "Original instrumental composition in {key} at {bpm} BPM with a restrained chamber orchestra with expressive strings. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with a restrained chamber orchestra with expressive strings. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with a restrained chamber orchestra with expressive strings. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+    ],
+    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "lm_enabled": false,
+    "encoding": {
+      "codec": "opus",
+      "bitrate_kbps": 192,
+      "preserve_edges": true,
+      "preserve_dynamics": true
+    },
+    "timesignature": "4",
+    "model_variant": "ace-music-v1-flash",
+    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
+    "tonal_policy": "major-v6",
+    "prompt": "Original instrumental composition in {key} at {bpm} BPM with a restrained chamber orchestra with expressive strings. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "negative_prompt": "",
+    "keys": [
+      "C Major",
+      "D Major",
+      "F Major",
+      "G Major",
+      "A Major"
+    ],
+    "duration": 180,
+    "shift": 1.0
+  },
+  {
+    "id": "guzheng",
+    "name": "空谷听泉",
+    "subtitle": "Guzheng · 宫调独奏",
+    "weight": 11,
+    "bpm": null,
+    "instruments": [
+      "solo Chinese guzheng"
+    ],
+    "moods": [
+      "serene",
+      "luminous",
+      "spacious"
+    ],
+    "prompts": [
+      "Original instrumental composition in {key} in free time with subtle guzheng plucks and bamboo flute. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} in free time with subtle guzheng plucks and bamboo flute. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} in free time with subtle guzheng plucks and bamboo flute. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+    ],
+    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "model_variant": "ace-music-v1-flash",
+    "lm_enabled": false,
+    "timesignature": "free",
+    "tonal_policy": "major-v6",
+    "encoding": {
+      "codec": "opus",
+      "preserve_dynamics": true,
+      "preserve_edges": true,
+      "bitrate_kbps": 192
+    },
+    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
+    "keys": [
+      "D Major",
+      "G Major"
+    ],
+    "prompt": "Original instrumental composition in {key} in free time with subtle guzheng plucks and bamboo flute. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "negative_prompt": "",
+    "duration": 180,
+    "shift": 1.0
+  },
+  {
+    "id": "guitar",
+    "name": "木色午后",
+    "subtitle": "Fingerstyle · swing, waltz & folk",
+    "weight": 11,
+    "bpm": [
+      78,
+      104
+    ],
+    "instruments": [
+      "solo acoustic guitar"
+    ],
+    "moods": [
+      "grounded",
+      "sunny",
+      "intimate",
+      "easygoing"
+    ],
+    "prompts": [
+      "Original instrumental composition in {key} at {bpm} BPM with fingerpicked acoustic guitar and light muted percussion. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with fingerpicked acoustic guitar and light muted percussion. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with fingerpicked acoustic guitar and light muted percussion. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+    ],
+    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "lm_enabled": false,
+    "encoding": {
+      "codec": "opus",
+      "bitrate_kbps": 256,
+      "preserve_edges": true,
+      "preserve_dynamics": true
+    },
+    "timesignature": "4",
+    "model_variant": "ace-music-v1-flash",
+    "style_review": "Instrumental recipe. Estimated major mode required; acoustic screening is heuristic.",
+    "tonal_policy": "major-v6",
+    "prompt": "Original instrumental composition in {key} at {bpm} BPM with fingerpicked acoustic guitar and light muted percussion. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "negative_prompt": "",
+    "keys": [
+      "C Major",
+      "D Major",
+      "F Major",
+      "G Major",
+      "A Major"
+    ],
+    "duration": 180,
+    "shift": 1.0
+  },
+  {
+    "id": "winterlake",
+    "name": "冬湖微光",
+    "subtitle": "Felt piano · neoclassical strings",
+    "instruments": [
+      "felt piano",
+      "muted cello",
+      "soft strings"
+    ],
+    "moods": [
+      "intimate",
+      "reflective",
+      "luminous"
+    ],
+    "lm_enabled": false,
+    "timesignature": "4",
+    "weight": 10,
+    "bpm": [
+      58,
+      78
+    ],
+    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "style_review": "Local prompt trials. Per-track signal, loudness and duplicate checks. Listening review pending.",
+    "model_variant": "ace-music-v1-flash",
+    "prompts": [
+      "Original instrumental composition in {key} at {bpm} BPM with quiet felt piano, restrained low strings and spacious pauses. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with quiet felt piano, restrained low strings and spacious pauses. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with quiet felt piano, restrained low strings and spacious pauses. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+    ],
+    "encoding": {
+      "codec": "opus",
+      "bitrate_kbps": 192,
+      "preserve_dynamics": true,
+      "preserve_edges": true
+    },
+    "prompt": "Original instrumental composition in {key} at {bpm} BPM with quiet felt piano, restrained low strings and spacious pauses. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "negative_prompt": "",
+    "keys": [
+      "C Major",
+      "D Major",
+      "F Major",
+      "G Major",
+      "A Major"
+    ],
+    "duration": 180,
+    "shift": 1.0,
+    "tonal_policy": "major-v6"
+  }
+]

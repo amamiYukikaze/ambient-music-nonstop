@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "runtime_version": 2,
+  "python": "3.11.16",
+  "uv": {
+    "url": "https://github.com/astral-sh/uv/releases/download/0.12.17/uv-x86_64-pc-windows-msvc.zip",
+    "sha256": "a252121d5b59398fcb137c6ea448176459a44010f33f67e0072305a637119ca7",
+    "bytes": 17906210,
+    "version": "0.12.17",
+    "executable_sha256": "2019cdf564cb8f749262f5f021cedc75a99abb1c6081227ca340bbcda972611d"
+  },
+  "ffmpeg": {
+    "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip",
+    "sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba",
+    "bytes": 114768076,
+    "version": "9.0.2",
+    "executables": {
+      "ffmpeg": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec",
+      "ffprobe": "f0d36ecbbdd3bcfac3efa078c96c7271c2e68b3810595552ac3b7f17e9a65c52"
+    }
+  },
+  "environments": {
+    "base": {
+      "executable": ".venv-solo/Scripts/python.exe",
+      "lock": "runtime-backend.lock",
+      "packages": {},
+      "imports": [
+        "fastapi",
+        "uvicorn",
+        "librosa",
+        "psutil",
+        "PIL",
+        "requests",
+        "httpx",
+        "soundfile",
+        "torch",
+        "transformers"
+      ],
+      "cuda": false
+    }
+  },
+  "lock_sha256": {
+    "runtime-backend.lock": "0342d9fdaf586a3233a276a01ab64eed96fc68edd3be607d183c51b34cd53583"
+  },
+  "engine": {
+    "folder": "tools/audio-v0.9.8-mr3-acemusic",
+    "cli_sha256": "cc5dfe2c8c54484f52186d889c741b29dd7d833ae623792c2754dcc79e336148",
+    "required": [
+      "audiocpp_cli.exe",
+      "ggml.dll",
+      "ggml-base.dll",
+      "ggml-cuda.dll",
+      "cudart64_13.dll",
+      "cufft64_12.dll",
+      "cublas64_13.dll",
+      "cublasLt64_13.dll"
+    ]
+  },
+  "flash": {
+    "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-bin-windows-x64-cuda13.3.zip",
+    "sha256": "4483603b89947f53c26b85a94a23dd4281ded7e20a105741b98bdef5760920e9"
+  },
+  "cudart": {
+    "url": "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-cudart-windows-x64-cuda13.3.zip",
+    "sha256": "995d2dc2525d7672cb3b763efa6448939a5a0ad9bd23b8ddf977f03a0a993472"
+  }
+}
