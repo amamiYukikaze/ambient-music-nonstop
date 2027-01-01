@@ -1,3 +1,4 @@
+import {railFrame} from './rail.js'
 import {soundVolume} from './sound-volume.js';
 import {installGlassMotion} from './glass-motion.js';
 import {sharedTransport} from './shared-transport.js';
@@ -55,7 +56,7 @@ if(preferences.style)audio.style=({bright_piano:'daily_piano',hybrid:'orchestral
 window.ambient.switchPool(audio.style);
 window.addEventListener('online',()=>{audio.wake(audio.style);window.ambient.switchPool(audio.style)});
 window.addEventListener('room-available',e=>audio.wake(e.detail));
-const canvas=visuals(audio,()=>({layers,trainPosition:audio.trainPosition(),weather:weatherMode,enabled:preferences.effects!==false})),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
+const canvas=visuals(audio,()=>({layers,trainPosition:railFrame(audio),weather:weatherMode,enabled:preferences.effects!==false})),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 export {audio,navigation,canvas as visualEngine};
 const sceneNames={beach:['沙滩','≈'],ocean:['海洋','≋'],birds:['鸟鸣','♧'],campfire:['篝火','♨'],fireplace:['壁炉','♨'],forest:['森林','♧'],rain:['屋檐大雨','☂'],stream:['溪流','⌁'],fireflies:['萤火虫','✧'],snow:['大雪','❄'],train:['火车','▣'],wind:['风声','〰'],thunder:['雷声','ϟ']};
 let miniStyles=[];

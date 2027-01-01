@@ -1,3 +1,5 @@
+import {timePeriod} from './scenes.js'
+
 // Normalized 580 x 326 plate coordinates. Cars travel along distant bridge
 // decks only. Small changes in depth determine scale and the spatial mix.
 const tracks={
@@ -47,14 +49,14 @@ function at(track,t){
  }
  return [interpolate(1),interpolate(2),Math.max(1,interpolate(3))]
 }
-export function railPoint(style,phase){
+export function railPoint(style,phase,reverse=false){
  const track=tracks[style]||tracks.winterlake
  const span=track.step*track.cars
  // Place the crossing around the centre of the original recording. Its
  // approach and receding sound stay pinned to the corresponding rail ends.
  const head=Math.max(0,Math.min(1+span,(1+span)/2+(phase-.5)*track.travel))
  const center=(Math.max(0,head-span)+Math.min(1,head))*.5
- const [x,y,h]=at(track,center)
+ const [x,y,h]=at(track,reverse?1-center:center)
  const depth=Math.min(1,h/Math.min(110,Math.max(...track.knots.map(k=>k[3]))))
  const [scale,contact]=grades[style]||grades.winterlake
  return {head,x:x/580,y:y+contact,height:h*track.size*scale,near:depth,visible:head>0&&head<1+span}
@@ -63,17 +65,64 @@ export function railPoint(style,phase){
 // The same audio clock drives train and painting. Only the wind bed loops.
 const PASS=18
 const clampRail=x=>Math.max(0,Math.min(1,x))
-export function railPosition(audio){
+// Seconds between starts. Sample local time once per departure, independent
+// of manually chosen lighting. Never reschedule a pass that's already moving.
+const gaps={morning:[180,300],day:[120,240],twilight:[180,300],night:[270,450]}
+const hourNow=()=>new Date().getHours()
+function timetable(random,hour,reverse=random()<.5){
+ let streak=1
+ return {
+  get reverse(){return reverse},
+  next(){
+   const [min,max]=gaps[timePeriod(hour())]
+   const gap=min+(max-min)*random()
+   const turn=streak===2||random()<.5
+   if(turn){reverse=!reverse;streak=1}else streak++
+   return gap
+  }
+ }
+}
+
+// With just a railway wallpaper, share one silent timetable per audio owner.
+// No wall-clock timers or catch-up bursts when waking from sleep.
+const silent=new WeakMap()
+export function railFrame(audio){
  const train=audio.layers.get('train')?.source
  const t=audio.context.currentTime
- train?.style?.(audio.railStyle||audio.style)
- return train?.position?.()??((t%235)/PASS)
+ let clock=silent.get(audio)
+ if(train?.position){
+  train.style?.(audio.railStyle||audio.style)
+  const phase=train.position(),reverse=!!train.reverse
+  // If the user mutes this layer, let the pass finish visually rather than
+  // immediately spawning another silent train. Keep no reference to Web Audio.
+  if(!clock?.audible||clock.reverse!==reverse||Math.abs(t-phase*PASS-clock.start)>.05){
+   silent.set(audio,{audible:true,start:t-phase*PASS,reverse})
+  }
+  return {phase,reverse}
+ }
+ if(clock?.audible){
+  clock.audible=false
+  clock.schedule=timetable(Math.random,hourNow,clock.reverse)
+  clock.next=clock.start+clock.schedule.next()
+ }
+ if(!clock){
+  clock={schedule:timetable(Math.random,hourNow)}
+  silent.set(audio,clock)
+ }
+ if(clock.next==null||t>=clock.next){
+  clock.start=t
+  clock.reverse=clock.schedule.reverse
+  clock.next=t+clock.schedule.next()
+ }
+ return {phase:(t-clock.start)/PASS,reverse:clock.reverse}
 }
-export function departure(context,buffer,level,random=Math.random,initial){
+export function railPosition(audio){return railFrame(audio).phase}
+export function departure(context,buffer,level,random=Math.random,initial,hour=hourNow){
  if(Math.abs(buffer.duration-59)>.02)throw Error('列车素材与播放器版本不匹配，请更新内置素材。')
  const bed=context.createBufferSource(),pan=context.createStereoPanner(),depth=context.createGain()
  bed.buffer=buffer;bed.loop=true;bed.loopStart=19;bed.loopEnd=59;bed.connect(level);bed.start(0,19)
  pan.connect(depth);depth.connect(level)
+ const schedule=timetable(random,hour)
  let node,stopped=false,start,style=initial,custom
  function place(){
   const now=context.currentTime,t0=Math.max(0,now-start)
@@ -82,8 +131,8 @@ export function departure(context,buffer,level,random=Math.random,initial){
   for(let i=0;i<=120;i++){
    const t=t0+(PASS-t0)*i/120,phase=t/PASS
    let pos
-   try{pos=custom?.(phase,style)}catch{pos=null}
-   if(!pos)pos=railPoint(style,phase)
+   try{pos=custom?.(schedule.reverse?1-phase:phase,style)}catch{pos=null}
+   if(!pos)pos=railPoint(style,phase,schedule.reverse)
    const x=Number.isFinite(pos.x)?clampRail(pos.x):.5
    const near=Number.isFinite(pos.near)?clampRail(pos.near):1
    const at=Math.max(now+.05,start+t)
@@ -97,12 +146,13 @@ export function departure(context,buffer,level,random=Math.random,initial){
   node.buffer=buffer;node.connect(pan);place()
   node.onended=()=>{
    node.disconnect()
-   if(!stopped)run(Math.max(context.currentTime+.15,at+180+random()*120))
+   if(!stopped)run(Math.max(context.currentTime+.15,at+schedule.next()))
   }
   node.start(at,0,PASS)
  }
  run(context.currentTime+.35)
  return {
+  get reverse(){return schedule.reverse},
   position:()=>(context.currentTime-start)/PASS,
   style(value){if(value!==style){style=value;place()}},
   setPath(project){custom=typeof project==='function'?project:null;place()},
@@ -215,17 +265,17 @@ function carriage(c,art,track,from,to,first,scene){
   c.restore()
  }
 }
-function steam(c,track,head,night){
+function steam(c,track,head,night,reverse){
  // Drift along the previous positions of the chimney. Leave a dissipating
  // wake when the locomotive passes behind the trees.
  c.save()
  for(let j=0;j<24;j++){
   const age=((head*7+j/24)%1),t=head-age*.32
   if(t<0||t>1)continue
-  const [x,y,base]=at(track,t)
+  const [x,y,base]=at(track,reverse?1-t:t)
   const h=base*track.size
   const r=h*(.11+age*.57)
-  c.save();c.translate(x+h*(.47+.3*age),y-h*(1+age*1.28+.09*Math.sin(37*t)))
+  c.save();c.translate(x+(reverse?-1:1)*h*(.47+.3*age),y-h*(1+age*1.28+.09*Math.sin(37*t)))
   c.scale(1.45,1)
   const g=c.createRadialGradient(0,0,0,0,0,r)
   const tint=night?'163,175,220':'255,247,238'
@@ -234,7 +284,7 @@ function steam(c,track,head,night){
  }
  c.restore()
 }
-export function drawRail(c,art,scene,phase,left,top,width,height){
+export function drawRail(c,art,scene,phase,left,top,width,height,reverse=false){
  const style=scene.style,track=tracks[style]
  if(!track||!art.plates||scene.environment!=='train'||!Number.isFinite(phase))return
  c.save();c.translate(left,top);c.scale(width/580,height/326)
@@ -255,12 +305,12 @@ export function drawRail(c,art,scene,phase,left,top,width,height){
    else for(const x of [197,321,468])c.rect(x-1,159,3,29)
    c.clip('evenodd')
   }
-  if(track.engine||style==='guzheng')steam(c,track,head,scene.period==='night')
+  if(track.engine||style==='guzheng')steam(c,track,head,scene.period==='night',reverse)
   for(let i=track.cars-1;i>=0;i--){
    const end=head-i*track.step,from=end-track.step
    if(from>=1||end<=0)continue
    c.save();c.globalAlpha*=Math.min(1,end*12,(1-from)*10)
-   carriage(c,art,track,from,end,!i,scene)
+   carriage(c,art,track,reverse?1-from:from,reverse?1-end:end,!i,scene)
    c.restore()
   }
   c.restore()
@@ -300,7 +350,12 @@ export class RailPass{
   this.sample={t,value,phase}
   return phase
  }
- draw(t,scene,art,value,project){
+ draw(t,scene,art,frame,project){
+  const value=frame?.phase??frame,reverse=!!frame?.reverse
+  if(reverse!==this.reverse){
+   this.reverse=reverse
+   this.sample=this.lastPhase=undefined
+  }
   const {width:w,height:h}=this.fx,track=tracks[scene.style]
   if(!track||!w||!h||!art.plates||!Number.isFinite(value)){this.clear();return}
   const moving=value>0&&value<1
@@ -338,7 +393,7 @@ export class RailPass{
   c.save();c.translate(0,-y0);c.beginPath()
   scene.opening.forEach(([x,y],i)=>i?c.lineTo(...project(x,y)):c.moveTo(...project(x,y)))
   c.closePath();c.clip()
-  drawRail(c,art,scene,phase,left,top,right-left,bottom-top)
+  drawRail(c,art,scene,phase,left,top,right-left,bottom-top,reverse)
   c.globalCompositeOperation='destination-out'
   c.drawImage(art.occlusion,left,top,right-left,bottom-top);c.restore()
   this.lastPhase=phase

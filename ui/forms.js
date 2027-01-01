@@ -1,3 +1,4 @@
+import {railFrame} from './rail.js'
 import {sampleBands} from './spectrum.js'
 import {installStyleOrder,orderStyles,applyOrder} from './style-order.js'
 import {SCENES} from './scenes.js'
@@ -126,7 +127,7 @@ export function linkForms(audio,read,action,suspend=()=>{}){
   }
 
   const like=document.getElementById('like')
-  bridge.frame({...s,liked:like?.getAttribute('aria-pressed')==='true',canLike:!!like&&!like.disabled,trainPosition:widget?audio.trainPosition():null,style:audio.style,playing:audio.playing,live:!!audio.current,
+  bridge.frame({...s,liked:like?.getAttribute('aria-pressed')==='true',canLike:!!like&&!like.disabled,trainPosition:widget?railFrame(audio):null,style:audio.style,playing:audio.playing,live:!!audio.current,
    duration:audio.current?.buffer.duration||0,time:audio.elapsed(),
    title:document.getElementById('track-title').textContent,
    status:document.getElementById('play-status').textContent,
