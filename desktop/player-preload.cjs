@@ -28,3 +28,9 @@ contextBridge.exposeInMainWorld('roomHost',{
   listener:value=>ipcRenderer.invoke('listener',value),
   call:(route,method,token,body)=>ipcRenderer.invoke('public',route,method,token,body)
 })
+
+contextBridge.exposeInMainWorld('playerForms',{
+ open:key=>ipcRenderer.send('forms:switch',key),
+ frame:data=>ipcRenderer.send('forms:state',data),
+ listen:fn=>ipcRenderer.on('forms:action',(_, ...args)=>fn(...args))
+})

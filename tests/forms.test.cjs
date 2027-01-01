@@ -1,0 +1,61 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const vm=require('node:vm')
+const {EventEmitter}=require('node:events')
+const display={bounds:{x:-1920,y:200,width:1920,height:515},workArea:{x:-1920,y:200,width:1920,height:475}}
+function harness(){
+ const screen=Object.assign(new EventEmitter(),{getDisplayMatching:()=>display,getAllDisplays:()=>[display],getCursorScreenPoint:()=>cursor})
+ const cursor={x:-800,y:705},listeners={},frames=[],actions=[]
+ const ipc={on:(k,f)=>{listeners[k]=(...a)=>f(null,...a)}}
+ class Window extends EventEmitter{
+  constructor(o){
+   super()
+   this.webContents=Object.assign(new EventEmitter(),{send:(...args)=>frames.push(args)})
+   this.bounds=o;this.dead=false;this.visible=!!o.show
+  }
+  getBounds(){return this.bounds}
+  setBounds(b){this.bounds=b}
+  setShape(r){this.shape=r}
+  setAlwaysOnTop(){}
+  isDestroyed(){return this.dead}
+  async loadFile(){}
+  showInactive(){this.visible=true}
+  show(){this.visible=true;this.emit('show')}
+  focus(){}
+  hide(){this.visible=false}
+  destroy(){this.dead=true;this.emit('closed')}
+ }
+ const owner=new Window({...display.workArea,show:true})
+ owner.webContents.send=(...a)=>actions.push(a)
+ const context={module:{},__dirname:__dirname,require:n=>n==='electron'?{BrowserWindow:Window,app:{commandLine:{hasSwitch:()=>false}},screen}:n==='./security.cjs'?{secureWindow:w=>context.last=w,trustedHandlers:()=>ipc}:require(n)}
+ vm.runInNewContext(fs.readFileSync(require.resolve('../desktop/forms.cjs'),'utf8'),context)
+ context.module.exports.install(owner,ipc,'mini.html')
+ return {owner,actions,listeners,cursor,context,dock:context.module.exports.dock}
+}
+test('Island stays inside a top or bottom taskbar at either end of a secondary monitor',()=>{
+ const {dock}=harness()
+ for(const x of [-3000,-1920,-700,-1,800]){
+  const {bounds:b,offset}=dock(display,x)
+  assert.equal(b.y,675);assert.equal(b.height,40)
+  assert(b.x>=-1920&&b.x+b.width<=0&&offset>=0&&offset+144<=b.width)
+  assert.equal(dock({...display,workArea:{...display.workArea,y:240}},x).bounds.y,200)
+ }
+})
+test('One persistent audio owner, only one remote, horizontal drag, recover from closing or losing remote',async()=>{
+ const {owner,listeners:l,context,cursor,actions}=harness()
+ l['forms:switch']('widget');await Promise.resolve()
+ const first=context.last
+ assert(!owner.visible&&first.visible)
+ l['forms:control']('switch','island');await Promise.resolve()
+ const island=context.last
+ assert(first.dead&&island.visible&&!owner.visible)
+ const before=island.bounds,visibleLeft=before.x+island.shape[0].x
+ l['forms:control']('grab');cursor.y-=300;cursor.x+=50;l['forms:control']('move')
+ assert.equal(island.bounds.y,before.y);assert.equal(island.bounds.x+island.shape[0].x,visibleLeft+50)
+ l['forms:control']('logout');assert(!actions.some(a=>a.includes('logout')))
+ island.webContents.emit('render-process-gone')
+ assert(owner.visible&&island.dead)
+ l['forms:switch']('island');await Promise.resolve()
+ owner.destroy();assert(context.last.dead)
+})

@@ -161,6 +161,7 @@ else app.whenReady().then(async()=>{
   }
   return {status:r.status,data}
  })
+ require('./forms.cjs').install(win,ipc,path.join(path.dirname(file),'mini.html'))
  await win.loadFile(file)
  const send=(k,v)=>{if(!win.isDestroyed())win.webContents.send(k,v)}
  for(const e of ['minimize','hide','restore','show'])win.on(e,()=>send('visibility',win.isVisible()&&!win.isMinimized()))

@@ -16,13 +16,14 @@ for(const solo of [true,false]){
  const files=asar.listPackage(arc).map(n=>n.replaceAll('\\','/').replace(/^\//,'')).filter(n=>!asar.statFile(arc,path.normalize(n)).files)
  const page=solo?'ui/index.html':'web/index.html'
  assert(files.includes(page))
+ for(const shared of require('./form-files.cjs'))assert(files.includes(solo?shared:shared.replace(/^ui\//,'web/')),shared)
  assert(asar.extractFile(arc,path.normalize(page)).toString().includes('<span>Your listening room</span>'),page)
  for(const file of files){
   const bytes=asar.extractFile(arc,path.normalize(file))
   check(file,bytes)
   if(file==='package.json')assert.equal(JSON.parse(bytes).version,version)
   if(!solo)assert(!/^server\/|^scripts\/|^ui\/|^backend\/|runtime-spec|worker\.py/.test(file),file)
-  if(/^desktop\/|^ui\//.test(file))assert(bytes.equals(fs.readFileSync((solo?'solo/':'')+file)),file)
+  if(/^desktop\/|^ui\//.test(file))assert(bytes.equals(fs.readFileSync((solo&&!require('./form-files.cjs').includes(file)?'solo/':'')+file)),file)
   if(!solo&&/^web\/.*\.(?:js|html|css)$/.test(file)&&file!=='web/catalog.js')assert(bytes.equals(fs.readFileSync('ui/'+file.slice(4))),file)
  }
  assert(fs.existsSync(path.join(root,name+'.exe')))

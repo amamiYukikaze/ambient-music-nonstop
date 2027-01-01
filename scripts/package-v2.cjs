@@ -9,6 +9,7 @@ async function bundle(solo){
  if(solo){
   fs.mkdirSync(dir,{recursive:true})
   for(const folder of ['desktop','ui'])copy('solo/'+folder,path.join(dir,folder))
+  for(const f of require('./form-files.cjs'))copy(f,path.join(dir,f))
   fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({name:'roostone-solo',productName:'Roostone Solo',version,license:'AGPL-3.0-only',main:'desktop/main.cjs'}))
  }
  const meta=JSON.parse(fs.readFileSync(path.join(dir,'package.json')))

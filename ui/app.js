@@ -57,6 +57,8 @@ window.addEventListener('room-available',e=>audio.wake(e.detail));
 const canvas=visuals(audio,()=>({layers,weather:weatherMode,enabled:preferences.effects!==false})),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 export {audio,navigation,canvas as visualEngine};
 const sceneNames={beach:['沙滩','≈'],ocean:['海洋','≋'],birds:['鸟鸣','♧'],campfire:['篝火','♨'],fireplace:['壁炉','♨'],forest:['森林','♧'],rain:['屋檐大雨','☂'],stream:['溪流','⌁'],fireflies:['萤火虫','✧'],snow:['大雪','❄'],train:['火车','▣'],wind:['风声','〰'],thunder:['雷声','ϟ']};
+let miniStyles=[];
+const selectStyle=value=>{audio.style=value;audio.nextAttempt=audio.waitUntil=0;window.ambient.switchPool(value);preferences.style=value;save();renderPlayback();updateScene(true);if(audio.playing)audio.next(true);};
 function renderPlayback(){
  const track=audio.current?.track;
  const live=Boolean(track&&audio.playing),waiting=audio.playing&&!track;
@@ -149,7 +151,8 @@ let refreshing=false;
 let styleSignature='',imageSignature='',ambienceSignature='';
 async function refresh(){if(refreshing||management?.busy)return;refreshing=true;try{state=await api('GET','/state');audio.crossfade=state.settings.crossfade;
  const selectable=state.styles;
- const signature=JSON.stringify(selectable.map(s=>[s.id,s.name,s.subtitle,s.disabled]));if(signature!==styleSignature){styleSignature=signature;if(!state.styles.some(s=>s.id===audio.style)){audio.style='lofi';preferences.style='lofi';save();}selectors.style?.destroy?.();selectors.style=styleBubbles($('style-select'),selectable,value=>{audio.style=value;audio.nextAttempt=audio.waitUntil=0;window.ambient.switchPool(value);preferences.style=value;save();renderPlayback();updateScene(true);if(audio.playing)audio.next(true);});selectors.style.setValue(audio.style);
+ miniStyles=selectable;
+ const signature=JSON.stringify(selectable.map(s=>[s.id,s.name,s.subtitle,s.disabled]));if(signature!==styleSignature){styleSignature=signature;if(!state.styles.some(s=>s.id===audio.style)){audio.style='lofi';preferences.style='lofi';save();}selectors.style?.destroy?.();selectors.style=styleBubbles($('style-select'),selectable,selectStyle);selectors.style.setValue(audio.style);
  selectors.viewStyle.setOptions([{value:'auto',label:'跟随播放曲风'},...state.styles.map(s=>({value:s.id,label:s.name}))]);
  if(!state.styles.some(s=>s.id===preferences.viewStyle))preferences.viewStyle='auto';
  selectors.viewStyle.setValue(preferences.viewStyle);}
@@ -246,3 +249,15 @@ window.addEventListener('wheel',e=>{if(!returnToPlayer.hidden)e.stopPropagation(
 Promise.all([management.recover().then(refresh),outputReady]).then(()=>{if(Number.isFinite(preferences.volume)){$('music-volume').value=String(preferences.volume);audio.setVolume(preferences.volume/100);}canvas.reduce(Boolean(preferences.reduced)||matchMedia('(prefers-reduced-motion: reduce)').matches);$('motion').setAttribute('aria-pressed',String(canvas.reduced));for(const [id,v] of Object.entries(preferences.layers||{}))if(state.ambience.some(x=>x.id===id))setLayer(id,Math.max(0,Math.min(1,Number(v)||0)));layersReady=true;updateScene(true);if(migrated)toast('旧画作已切换为随曲风变化的窗景。');if(recovery.recover)toast(describe('crash'));else if(recovery.storageError)toast(describe('disk'));else if(entered)toast('已登录曲库，正在加载第一首…');if(!recovery.recover&&window.ambient.loggedIn()&&(entered||preferences.playing)&&!audio.playing)audio.toggle().catch(e=>toast(e.message));}).catch(e=>toast(e.message));setInterval(updateScene,60000);
 
 document.addEventListener('dblclick',e=>{if(e.target.closest('button,input,textarea,label,select,a,dialog,[role=button],[role=combobox],[popover]'))return;getSelection()?.removeAllRanges();window.ambient.window('fullscreen');});
+
+import {linkForms} from './forms.js';
+linkForms(audio,()=>({
+ scene:currentScene,weather:weatherMode,effects:preferences.effects!==false,reduced:canvas.reduced,
+ styles:miniStyles.map(({id,name,disabled})=>({id,name,disabled})),
+ sounds:(state?.ambience||[]).map(({id,name})=>({id,name:sceneNames[id]?.[0]||name||id,level:layers.get(id)||0}))
+}),(key,id,level)=>{
+ if(key==='style'&&id!==audio.style&&miniStyles.some(s=>s.id===id&&!s.disabled)){
+  selectStyle(id);selectors.style?.setValue(id);
+ }
+ if(key==='layer'&&state?.ambience.some(s=>s.id===id)&&Number.isFinite(level))setLayer(id,Math.max(0,Math.min(1,level)));
+});

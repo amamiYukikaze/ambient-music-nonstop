@@ -115,7 +115,8 @@ app.whenReady().then(async () => {
   preparingRuntime=false;
   secureWindow(win,path.join(localRoot,'ui/index.html'),{allowAudioOutput:true});
   win.on('close',e=>{if(migrationBusy&&!quitting)e.preventDefault();else if(unsavedSettings){e.preventDefault();win.webContents.send('close-requested');}});
-  await win.loadFile(path.join(localRoot,'ui/index.html'));
+  require('./forms.cjs').install(win,trustedIpc,path.join(path.dirname(path.join(localRoot,'ui/index.html')),'mini.html'))
+ await win.loadFile(path.join(localRoot,'ui/index.html'));
   startup.finish();
   try{fs.writeFileSync(path.join(logDir,'startup-last.json'),JSON.stringify({version:app.getVersion(),health_mode:health.mode||'repair',health_ms:checked-started,window_ms:Date.now()-started,cache_warning:health.cache_warning||null},null,2));}catch{}
   stopVisibility=watchVisibility(win,python,root);

@@ -15,3 +15,9 @@ contextBridge.exposeInMainWorld('ambient', {
   onBattery: fn => {const listener=(_,battery)=>fn(Boolean(battery));ipcRenderer.on('battery',listener);return ()=>ipcRenderer.removeListener('battery',listener);},
   onVisibility: fn => {const listener=(_,visible)=>fn(Boolean(visible));ipcRenderer.on('visibility',listener);return ()=>ipcRenderer.removeListener('visibility',listener);},
 });
+
+contextBridge.exposeInMainWorld('playerForms',{
+ open:key=>ipcRenderer.send('forms:switch',key),
+ frame:data=>ipcRenderer.send('forms:state',data),
+ listen:fn=>ipcRenderer.on('forms:action',(_, ...args)=>fn(...args))
+})

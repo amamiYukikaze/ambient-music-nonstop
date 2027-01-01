@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'">
+<title>栖声</title><link rel="stylesheet" href="mini.css"></head>
+<body hidden>
+<div id="room"><canvas id="fx"></canvas></div>
+<main>
+ <canvas id="face" width="112" height="112" title="左右拖动灵动岛"></canvas>
+ <section id="info"><small id="status"></small><strong id="title"></strong><time></time></section>
+ <div id="bands"></div>
+ <nav id="controls"></nav>
+ <div id="mixer">
+  <label>曲风<select id="styles"></select></label>
+  <label>环境声<select id="sounds"></select></label>
+  <input id="layer" aria-label="环境声音量" type="range" min="0" max="100">
+ </div>
+ <nav id="switches"></nav>
+ <input id="volume" type="range" aria-label="音乐音量" min="0" max="100">
+ <div id="rail"><div></div></div>
+</main><script type="module" src="mini.js"></script></body></html>
