@@ -231,8 +231,7 @@ async function select(q,credential,retry=true){
     const neutral=rolling.has(style+':'+pool);
     if(neutral){
      delete choice.generation;
-     if(rolling.get(style+':'+pool)?.pilot)
-      choice.candidates=(await desktop.ids()).filter(id=>recent[id]?.style===style&&recent[id].pool===pool&&!obsolete(recent[id]))
+     choice.candidates=(await desktop.ids()).filter(id=>recent[id]?.style===style&&recent[id].pool===pool&&!obsolete(recent[id]))
        .map(id=>({id,batch:recent[id].batch}));
     }
     const local=neutral?[]:(await desktop.ids()).filter(id=>id!==exclude&&!obsolete(recent[id])&&recent[id]?.style===style&&recent[id]?.pool===pool);
@@ -316,7 +315,7 @@ async function call(path,body,binary=false,credential=token){
   if(credential===token){await login('');window.dispatchEvent(new Event('room-expired'))}
   throw Error('登录已失效，密码可能已更改或授权已撤销，请重新登录。')
  }
- if(status<200||status>=300||path==='report'&&status!==204)throw Object.assign(Error('声音库暂时不可用，稍后将重试。'),{status,retryAfter});
+ if(status<200||status>=300||path==='report'&&status!==204&&!(desktop&&status===200&&data?.local===true))throw Object.assign(Error('声音库暂时不可用，稍后将重试。'),{status,retryAfter});
  if(path==='next'&&status===204)return {track:null,retry_after:Number(retryAfter)||0};
  return data;
 }
@@ -337,7 +336,8 @@ function account(id,body){
  async function submit(){
   if(!active())return;
   try{
-   await call('report',payload,false,p.credential);
+   const result=await call('report',payload,false,p.credential);
+   if(active()&&desktop&&result?.local===true){cancel(id);log('本机收藏播放',Math.floor(payload.listened_ms/1000)+' s');return}
    if(active()){
     const style=p.style;
     if(style)refreshAfterPlay(style,p.credential).catch(()=>{});
@@ -360,6 +360,7 @@ function account(id,body){
 }
 async function request(method,path,body){
  if(method==='POST'&&/^\/tracks\/[a-f0-9]{32}\/like$/.test(path)&&typeof body?.liked==='boolean'){
+  if(!desktop)throw Error('请在桌面客户端使用本机收藏。');
   const id=path.split('/')[2],credential=token;
   const result=await call('like',{id,liked:body.liked},false,credential);
   if(credential!==token||result?.id!==id||result.liked!==body.liked)throw Error('未确认喜欢状态');
@@ -460,7 +461,7 @@ window.ambient={
    const data=await call('audio/'+id,undefined,true,prepared.get(id)?.credential);
    if(desktop){
     const ids=await desktop.ids();
-    recent[id]=prepared.get(id)?.info;
+    const {liked,...metadata}=prepared.get(id)?.info||{};recent[id]=metadata;
     for(const old of Object.keys(recent))if(!ids.includes(old))delete recent[old];
     localStorage.setItem('room-cache-info',JSON.stringify(recent));
    }

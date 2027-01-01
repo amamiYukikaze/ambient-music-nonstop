@@ -268,6 +268,11 @@ function pools(cache,device,home,receive,journal){
     (lane?held(lane,grant.batch):grant.mixed||(batches.get(grant.style)?.[grant.pool]??grant.batch)===grant.batch)
   }finally{busy=false}
  }
- return {sync,warm,rolling,accepts}
+ function replayable(token,q,t){
+  if(owner!==token||!names.includes(q.pool)||!accepts(token,q,t))return false
+  const lane=lanes.get(q.style)?.[q.pool]
+  return lane?held(lane,t.batch):q.generation===t.batch&&batches.get(q.style)?.[q.pool]===t.batch
+ }
+ return {sync,warm,rolling,accepts,replayable}
 }
 module.exports={pools}

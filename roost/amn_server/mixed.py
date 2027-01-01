@@ -33,7 +33,7 @@ def _catalog(db, style, g=None, uid=None):
         else ""
     )
     sql = (
-        """select t.id,j.details,coalesce(p.n,0) as n,(1+EXISTS(SELECT 1 FROM listener_likes l WHERE l.uid=:uid AND l.tid=t.id))*coalesce(cp.play_limit,6) as lim
+        """select t.id,j.details,coalesce(p.n,0) as n,coalesce(cp.play_limit,6) as lim
       from tracks t join media j using(id) join pool_members m on m.tid=t.id
       left join cohort_play_policy cp on cp.style=m.style and cp.pool=m.pool and cp.batch=m.batch
       left join personal_plays p on p.tid=t.id and p.uid=:uid
@@ -41,7 +41,7 @@ def _catalog(db, style, g=None, uid=None):
         + table
         + """
       where t.style=:style and t.approved=1 and t.state='live' and m.pool='main'
-      and p.reached_at is null and v.tid is null and coalesce(p.n,0)<(1+EXISTS(SELECT 1 FROM listener_likes l WHERE l.uid=:uid AND l.tid=t.id))*coalesce(cp.play_limit,6)"""
+      and p.reached_at is null and v.tid is null and coalesce(p.n,0)<coalesce(cp.play_limit,6)"""
     )
     return db.execute(sql, dict(g=g, uid=uid, style=style))
 

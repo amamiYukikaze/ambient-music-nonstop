@@ -67,7 +67,7 @@ function renderHeart(track){
  b.disabled=!supported||!!liking||!!track?.localPermit;
  b.setAttribute('aria-pressed',String(liked));
  b.setAttribute('aria-label',liked?'取消喜欢':'喜欢这首音乐');
- b.title=!track?'等待播放':track.localPermit?'联网后可调整喜欢':!supported?'请更新栖所后使用喜欢功能':liked?'取消喜欢，恢复原播放额度':'喜欢这首音乐，播放额度加倍';
+ b.title=!track?'等待播放':track.localPermit?'联网后可调整喜欢':!supported?'本机暂时无法保存收藏':liked?'取消喜欢，恢复原播放额度':'喜欢这首音乐，播放额度加倍';
 }
 $('like').onclick=async()=>{
  const track=audio.current?.track;
@@ -77,7 +77,7 @@ $('like').onclick=async()=>{
   const result=await api('POST','/tracks/'+track.id+'/like',{liked:!track.liked});
   if(result?.id!==track.id||typeof result.liked!=='boolean')throw Error();
   track.liked=result.liked;
-  track.plays=result.plays;
+  if(Number.isSafeInteger(result.plays))track.plays=result.plays;
   track.play_limit=result.play_limit;
  }catch{toast('未能确认喜欢状态，请检查连接后重试。')}
  finally{liking=null;renderPlayback();}

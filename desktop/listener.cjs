@@ -96,7 +96,7 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
    if(g.status===429)loginAfter=g.until
    if(g.status!==200)return {status:g.status}
    forget()
-   current={...g,id:randomUUID()};persist(current);outbox?.bind(current.refresh,false,current.hard)
+   current={...g,id:randomUUID()};persist(current);outbox?.bind(current.refresh,false,current.hard,[origin,name.normalize('NFKC').trim().toLowerCase()])
    return {status:200,id:current.id}
   }catch(e){return {status:503,reason:require('./protocol.cjs').failure(e)}}finally{loggingIn=false}
  }
@@ -170,7 +170,7 @@ function listener(home,storage,net,post=(url,o)=>globalThis.fetch(url,o),selecte
     !/^bytes=[1-9]\d{0,8}-$/.test(range.Range)||!/^"[a-f0-9]{64}"$/.test(range['If-Range'])))throw Error('Invalid byte range')
   const audio=resuming||typeof route==='string'&&/^audio\/[a-f0-9]{32}$/.test(route)
   if(typeof route!=='string'||!(audio&&['GET','HEAD'].includes(method)||method==='POST'&&
-   (route==='pools/manifest'||route==='next'||route==='report'||route==='like'||/^tracks\/[a-f0-9]{32}\/discard$/.test(route))))throw Error('Invalid route')
+   (route==='pools/manifest'||route==='next'||route==='report'||/^tracks\/[a-f0-9]{32}\/discard$/.test(route))))throw Error('Invalid route')
   if(body!==undefined&&(audio||typeof body!=='string'||Buffer.byteLength(body)>8192))throw Error('Invalid request')
   const deny=status=>({status,ok:false,...(status===503?{unreachable:true}:{})})
   if(!active(id))return deny(401)

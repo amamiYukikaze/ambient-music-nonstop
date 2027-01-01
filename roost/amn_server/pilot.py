@@ -77,7 +77,7 @@ def _catalog(db, style, pool, uid=None, g=None):
         else " left join pilot_member i on i.tid=t.id "
     )
     return db.execute(
-        """select t.id,t.sha,md.details,coalesce(p.n,0),(1+EXISTS(SELECT 1 FROM listener_likes l WHERE l.uid=:uid AND l.tid=t.id))*coalesce(i.cap,cp.play_limit,6)
+        """select t.id,t.sha,md.details,coalesce(p.n,0),coalesce(i.cap,cp.play_limit,6)
       from tracks t join media md using(id) join pool_members m on m.tid=t.id """
         + join
         + """
@@ -85,7 +85,7 @@ def _catalog(db, style, pool, uid=None, g=None):
       left join personal_plays p on p.tid=t.id and p.uid=:uid
       left join votes v on v.tid=t.id and v.uid=:uid
       where t.style=:style and m.pool=:pool and t.approved=1 and t.state='live' and
-      p.reached_at is null and v.tid is null and coalesce(p.n,0)<(1+EXISTS(SELECT 1 FROM listener_likes l WHERE l.uid=:uid AND l.tid=t.id))*coalesce(i.cap,cp.play_limit,6)""",
+      p.reached_at is null and v.tid is null and coalesce(p.n,0)<coalesce(i.cap,cp.play_limit,6)""",
         dict(style=style, pool=pool, g=g, uid=uid),
     )
 

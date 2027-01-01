@@ -165,7 +165,7 @@ def player(s):
         ):
             return auth.wsgi_app(e, start)
         if not re.fullmatch(
-            r"/v2/(pools/manifest|pilot/download/[a-f0-9]{32}/[a-f0-9]{32}|next|report|like|audio/[a-f0-9]{32}|tracks/[a-f0-9]{32}/discard)",
+            r"/v2/(pools/manifest|pilot/download/[a-f0-9]{32}/[a-f0-9]{32}|next|report|audio/[a-f0-9]{32}|tracks/[a-f0-9]{32}/discard)",
             path,
         ):
             return reply("404 Not Found")

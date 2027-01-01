@@ -74,7 +74,7 @@ else app.whenReady().then(async()=>{
  ipc.handle('account-redeem',(_,code,user,password)=>choosing?{status:409}:device.redeem(code,user,password))
  ipc.handle('account-login',(_,user,password)=>device.signIn(user,password))
  ipc.handle('listener',(_,value)=>value===undefined?device.restore():value===''?device.logout():'')
- // A cache entry never authorizes playback. Consume a fresh server dispatch once.
+ // A cache entry never authorizes playback. Local extras require a fresh authenticated HEAD.
  const grants=new Map()
  const stock=require('./pilot.cjs').create({home:target.home,device,cache,outbox,safe:require('electron').safeStorage})
  ipc.handle('track-ready',(_,token,ticket)=>stock.playable(token,ticket))
@@ -96,6 +96,7 @@ else app.whenReady().then(async()=>{
    if(typeof body!=='string'||body.length>128)return {status:400}
    const q=JSON.parse(body)
    if(typeof q?.id!=='string'||!/^[a-f0-9]{32}$/.test(q.id)||typeof q.liked!=='boolean'||Object.keys(q).length!==2)return {status:400}
+   return stock.like(token,q.id,q.liked)
   }
   let choiceBody
   if(route==='next'&&typeof body==='string'){
@@ -116,6 +117,10 @@ else app.whenReady().then(async()=>{
     const data=await cache.readVerified(id,grant.permit.sha256)
     return data&&stock.playable(token,grant.permit.session)?{status:200,data}:{status:403}
    }
+   if(grant.replay){
+    const data=await cache.readVerified(id,grant.replay)
+    return data&&stock.playable(token,grant.session)?{status:200,data}:{status:403}
+   }
    let denied=0
    const options={playback:true,noEviction:grant.pooled,stream:grant.stream}
    const data=await cache.get(route.slice(6),async()=>{
@@ -128,25 +133,32 @@ else app.whenReady().then(async()=>{
     if(!check.ok){denied=check.status;throw Error('Audio unavailable')}
    },options).catch(e=>{if(!denied)throw e})
    if(denied||!device.active(token))return {status:denied||401}
+   stock.delivered(token,grant.session,data)
    return {status:200,data,lowDisk:options.lowDisk===true}
   }
   if(route==='report')return stock.report(token,JSON.parse(body))
   let r
-  try{r=route==='next'?await stock.next(token,choiceBody,fetchApi):await fetchApi()}
+  try{r=route==='next'?await stock.next(token,choiceBody,fetchApi,t=>pool.replayable(token,choiceBody,t)):await fetchApi()}
   catch(e){
    if(route!=='next'||!require('./offline.cjs').unreachable(e))throw e
    r={unreachable:true}
+  }
+  if(route==='next'&&r.localReplay){
+   const {track,sha}=r
+   stock.register(token,track,null,true,()=>pool.replayable(token,choiceBody,track))
+   grants.set(track.id,{token,session:track.session,replay:sha,expires:Date.now()+60000})
+   return {status:200,data:{track,report_mode:'played60'}}
   }
   if(route==='next'&&r.unreachable){
    const permit=await stock.offline.take(token,choiceBody)
    if(!permit)return {status:200,data:{track:null,disconnected:true}}
    const {id,style,pool,batch,play_limit,title,duration,session}=permit
-   const track={id,style,pool,batch,play_limit,title,duration,session,liked:permit.liked,localPermit:true}
+   const track={id,style,pool,batch,play_limit,title,duration,session,localPermit:true}
    stock.register(token,track,permit)
    grants.set(id,{token,permit,expires:Math.min(permit.until,Date.now()+60000)})
    return {status:200,data:{track,report_mode:'played60'}}
   }
-  if(discard&&r.ok&&device.active(token)){const id=route.split('/')[1];grants.delete(id);stock.offline.receive({retired:[id]});await cache.retire([id])}
+  if(discard&&r.ok&&device.active(token)){const id=route.split('/')[1];grants.delete(id);stock.like(token,id,false,true);stock.offline.receive({retired:[id]});await cache.retire([id])}
   if(!r.ok||r.status===204)return {status:r.status,retryAfter:r.headers?.get('retry-after')}
   const data=await r.json()
   if(route==='next'&&r.headers.get('X-AMN-Report')==='played60')data.report_mode='played60'
@@ -161,7 +173,7 @@ else app.whenReady().then(async()=>{
    stock.register(token,data.track)
    const neutral=pool.rolling(token,choice.style,choice.pool)
    const stream=pooled&&!neutral&&choice.track_id!==data.track.id&&(await cache.ids()).includes(data.track.id)
-   grants.set(data.track.id,{token,pooled,stream,expires:Date.now()+60000})
+   grants.set(data.track.id,{token,session:data.track.session,pooled,stream,expires:Date.now()+60000})
    if(grants.size>20)grants.delete(grants.keys().next().value)
   }
   return {status:r.status,data}

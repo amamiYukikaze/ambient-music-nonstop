@@ -15,7 +15,7 @@ function outbox(home,safe){
    return true
   }catch{try{fs.unlinkSync(tmp)}catch{}return false}
  }
- function bind(refresh,continued=false,hard){
+ function bind(refresh,continued=false,hard,identity){
   const sum=digest(refresh)
   if(continued&&data&&scope){data.key=sum;data.hard=hard;save();return}
   scope=null;data=null
@@ -39,6 +39,7 @@ function outbox(home,safe){
   data??={key:sum,pending:[]}
   if(hard)data.hard=hard
   scope=randomUUID()
+  if(identity){data.listenerKey=digest(JSON.stringify(identity));save()}
  }
  function forget(){
   scope=null;data=null
@@ -92,6 +93,6 @@ function outbox(home,safe){
   try{fs.renameSync(file,file+'.pending-only')}catch{}
   return false
  }
- return {bind,forget,queue,ack,recover,transferScope,offlineState,saveOffline}
+ return {heartOwner:()=>data?.listenerKey||transferScope(),bind,forget,queue,ack,recover,transferScope,offlineState,saveOffline}
 }
 module.exports={outbox}

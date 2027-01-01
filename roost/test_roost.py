@@ -118,7 +118,6 @@ def check(d):
             assert req(p, "/v2/pools/manifest", get, token)["pilot"]["downloads"] == dl
             ids = {i["id"] for group in dl.values() for i in group["items"]}
             if idx == 0:
-                listener_token = token
                 shared = ids
                 url = dl["main"]["items"][0]["url"]
                 choice = dict(
@@ -128,15 +127,6 @@ def check(d):
                     track_id=dl["main"]["items"][0]["id"],
                 )
                 item = req(p, "/v2/next", choice, token)["track"]
-                assert item["liked"] is False and item["play_limit"] == 5
-                toggle = dict(id=item["id"], liked=True)
-                req(p, "/v2/like", toggle, status=401)
-                req(p, "/v2/like", dict(toggle, liked=1), token, 400)
-                req(p, "/v2/like", dict(toggle, plays=0), token, 400)
-                before = r["pilot"]["pools"]["main"]["remaining_plays"]
-                for _ in range(2):
-                    assert req(p, "/v2/like", toggle, token) == dict(toggle, play_limit=5, plays=0)
-                assert req(p, "/v2/pools/manifest", get, token)["pilot"]["pools"]["main"]["remaining_plays"] == before + 5
                 report = dict(session=item["session"], played=True, listened_ms=1200)
                 assert (
                     req(
@@ -170,25 +160,10 @@ def check(d):
                 )
             assert r["play_policy"]["play_limit"] == 5
             if idx == 1:
-                req(p, "/v2/like", toggle, token, 404)
-                other_track = req(p, "/v2/next", choice, token)["track"]
-                assert other_track["id"] == item["id"] and other_track["liked"] is False
+                assert req(p, "/v2/next", choice, token)["track"]["id"] == item["id"]
         with contextlib.closing(sqlite3.connect(data / "amn.sqlite3")) as db:
             assert db.execute("select sum(n) from personal_plays").fetchone()[0] == 1
-        # No shortcut to the ledger: nine further earned reports, twice each.
-        for n in range(2,11):
-            entry = req(p, "/v2/next", choice, listener_token)["track"]
-            assert entry["id"] == item["id"] and entry["liked"] and entry["play_limit"] == 5
-            req(p, "/v2/audio/"+entry["id"], token=listener_token)
-            time.sleep(1.3)
-            ticket = dict(session=entry["session"], played=True, listened_ms=1200)
-            for _ in range(2):
-                req(p, "/v2/report", ticket, listener_token, 204)
-        req(p, "/v2/like", toggle, listener_token, 409)
-        req(p, "/v2/audio/"+item["id"], token=listener_token, method="HEAD", status=404)
-        with contextlib.closing(sqlite3.connect(data / "amn.sqlite3")) as db:
-            assert db.execute("select n,reached_at is not null from personal_plays").fetchall()==[(10,1)]
-        print("PASS 144 objects, six sealed batches, two accounts, 5 x 2 credits, tombstone")
+        print("PASS 144 objects, six sealed batches, two accounts")
 
 
 if __name__ == "__main__":

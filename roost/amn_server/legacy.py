@@ -13,7 +13,6 @@ import time
 from flask import abort, jsonify, request
 
 from .core import WEIGHTS
-from . import policy
 
 clock = time.time
 PREFETCH = 240
@@ -128,7 +127,7 @@ def can_fetch(db, uid, tid, now=None):
           AND (reached_at IS NOT NULL OR n>=:cap)
         UNION ALL SELECT 1 FROM personal_recent WHERE uid=:uid AND tid=:tid
           AND heard_at>:cutoff""",
-        dict(uid=uid, tid=tid, cap=policy.allowance(db, uid, tid, limit(db)), cutoff=now - cooldown(db)),
+        dict(uid=uid, tid=tid, cap=limit(db), cutoff=now - cooldown(db)),
     ).fetchone()
 
 
@@ -152,7 +151,7 @@ def _pool(db, uid, style, exclude, now, once=False):
     LEFT JOIN reservations r ON r.tid=t.id
     LEFT JOIN personal_plays own ON own.uid=:me AND own.tid=t.id
     WHERE t.state='live' AND t.approved=1 AND t.style=:style AND t.id<>:exclude
-        AND (:single=0 OR r.n IS NULL) AND own.reached_at IS NULL AND coalesce(own.n,0)+coalesce(r.n,0)<(1+EXISTS(SELECT 1 FROM listener_likes l WHERE l.uid=:me AND l.tid=t.id))*:cap
+        AND (:single=0 OR r.n IS NULL) AND own.reached_at IS NULL AND coalesce(own.n,0)+coalesce(r.n,0)<:cap
         AND NOT EXISTS (SELECT 1 FROM personal_recent h
                         WHERE h.uid=:me AND h.tid=t.id AND h.heard_at>:cutoff)
         AND NOT EXISTS (SELECT 1 FROM votes v WHERE v.uid=:me AND v.tid=t.id)""",
@@ -239,7 +238,7 @@ def _played60(state, uid, body):
             (uid, tid, now),
         )
         db.execute("INSERT INTO rec_consumed VALUES(?,?,?)", (uid, tid, now))
-        cap = policy.allowance(db, uid, tid, limit(db))
+        cap = limit(db)
         db.execute(
             """INSERT INTO personal_plays(uid,tid,n,reached_at)
                     VALUES(?,?,1,CASE WHEN ?=1 THEN ? END)
@@ -349,7 +348,6 @@ def install(app, state):
                 track=dict(
                     id=item["id"],
                     title=item["title"],
-                    liked=policy.liked(db, uid, item["id"]),
                     style=item["style"],
                     duration=details["duration"],
                     session=session,
@@ -417,7 +415,7 @@ def install(app, state):
                 own = db.execute(
                     "SELECT n FROM personal_plays WHERE uid=? AND tid=?", (uid, tid)
                 ).fetchone()
-                if reserved + (own[0] if own else 0) >= policy.allowance(db, uid, tid, limit(db)):
+                if reserved + (own[0] if own else 0) >= limit(db):
                     abort(404)
             listened = row["listened"]
             if playing and row["playing"] and now >= row["last"]:
@@ -470,7 +468,7 @@ def install(app, state):
                     ),
                 ).rowcount
                 if counted:
-                    cap = policy.allowance(db, uid, tid, limit(db))
+                    cap = limit(db)
                     db.execute(
                         """INSERT INTO personal_plays(uid,tid,n,reached_at)
                         VALUES(?,?,1,CASE WHEN ?=1 THEN ? END)
