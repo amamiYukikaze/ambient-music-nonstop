@@ -109,16 +109,20 @@ export function linkForms(audio,read,action,suspend=()=>{}){
  const row=document.createDocumentFragment()
  switches(row,'full',bridge.open)
  document.getElementById('motion').before(row)
- let timer,lastScene
+ let timer,lastScene,visualSleep=false,visibleTile=false
+ function sleep(value){if(visualSleep!==value){visualSleep=value;suspend(value)}}
  const bins=new Uint8Array(audio.analyser.frequencyBinCount)
  function update(){
   const s=read()
+  // Keep custom imports in the owning renderer until the bitmap is sent.
+  if(widget)sleep(!s.scene?.startsWith('custom_'))
   s.styles=orderStyles(s.styles)
   if(cover!==lastCover){s.portrait=cover;lastCover=cover}
-  if(widget&&s.scene!==lastScene){
-   lastScene=s.scene
+  if(visibleTile&&s.scene!==lastScene){
    const art=document.querySelector('.wallpaper.selected')
-   if(art&&s.scene?.startsWith('custom_')){
+   if(!s.scene?.startsWith('custom_'))lastScene=s.scene
+   else if(art&&art.dataset.scene===s.scene){
+    lastScene=s.scene
     const el=document.createElement('canvas')
     el.width=art.naturalWidth||art.width;el.height=art.naturalHeight||art.height
     el.getContext('2d').drawImage(art,0,0)
@@ -127,24 +131,34 @@ export function linkForms(audio,read,action,suspend=()=>{}){
   }
 
   const like=document.getElementById('like')
-  bridge.frame({...s,liked:like?.getAttribute('aria-pressed')==='true',canLike:!!like&&!like.disabled,trainPosition:widget?railFrame(audio):null,style:audio.style,playing:audio.playing,live:!!audio.current,
+  bridge.frame({...s,liked:like?.getAttribute('aria-pressed')==='true',canLike:!!like&&!like.disabled,trainPosition:visibleTile?railFrame(audio):null,style:audio.style,playing:audio.playing,live:!!audio.current,
    duration:audio.current?.buffer.duration||0,time:audio.elapsed(),
    title:document.getElementById('track-title').textContent,
    status:document.getElementById('play-status').textContent,
    volume:+document.getElementById('music-volume').value,
    trackInfo:document.getElementById('track-info')?.textContent||'',
-   quote:document.getElementById('room-quote')?.textContent||'',bands:sampleBands(audio,bins,widget?64:9)})
+   quote:document.getElementById('room-quote')?.textContent||'',bands:sampleBands(audio,bins,visibleTile?64:9)})
  }
  bridge.listen((key,v,n)=>{
   if(key==='media')return transport(v)
   if(key==='form'){
-   clearInterval(timer);lastScene=lastCover=null
+   clearTimeout(timer);lastScene=lastCover=null
    widget=v==='widget'
    // Stop even compositor-only CSS effects while the audio owner is hidden.
-   document.body.style.display=v==='hidden'?'none':''
-   suspend(v==='hidden')
+   document.body.style.display=v!=='full'?'none':''
+   sleep(v==='hidden'||(widget&&!read().scene?.startsWith('custom_')))
    document.querySelector('[data-form=island]')?.setAttribute('aria-pressed',String(!!n))
-   if(v==='widget'||n){update();timer=setInterval(update,widget?60:80)}
+  }else if(key==='render'){
+   clearTimeout(timer)
+   visibleTile=v
+   lastScene=lastCover=null
+   if(v||n){
+    const loop=()=>{
+     update()
+     timer=setTimeout(loop,audio.playing||audio.context.state==='running'?(visibleTile?60:80):240)
+    }
+    loop()
+   }
   }else if(key==='order')applyOrder(v,read().styles)
   else if(key==='play'||key==='next'||key==='like')document.getElementById(key).click()
   else if(key==='volume'&&Number.isFinite(v)){

@@ -96,6 +96,7 @@ function install(owner,ipc,file){
   surface()
   const primary=tile?'widget':alone?'hidden':'full'
   notify('form',primary,!!dockView)
+  notify('render',!!tile&&!tile.occluded,!!dockView&&!dockView.occluded)
   for(const view of [tile,dockView])view?.webContents.send('forms:layout',{primary,island:!!dockView})
  }
  function removeTile(){
@@ -183,13 +184,20 @@ function install(owner,ipc,file){
  }
  ipc.on('forms:switch',(_,name)=>change(name))
  ipc.on('forms:state',(_,data)=>{
-  for(const view of [tile,dockView])view?.webContents.send('forms:frame',data)
+  for(const view of [tile,dockView])if(view&&!view.occluded)view.webContents.send('forms:frame',data)
  })
  // Distinct channels retain the exact sender, main frame and file checks for each window.
  for(const island of [false,true]){
   const external=trustedHandlers(ipcMain,()=>island?dockView:tile,file)
   external.on(island?'forms:dock':'forms:control',(_,action,v,level)=>{
    if(!(island?dockView:tile))return
+   if(action==='visibility'&&typeof v==='boolean'){
+    const view=island?dockView:tile
+    if(!!view.occluded===!v)return
+    view.occluded=!v
+    notify('render',!!tile&&!tile.occluded,!!dockView&&!dockView.occluded)
+    return
+   }
    // Closing just the tile would restore the room. Use the owner's normal
    // close guards so unsaved settings and Solo migrations are respected.
    if(action==='quit'&&!island&&!owner.isDestroyed())return tile.close()

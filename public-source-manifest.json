@@ -150,8 +150,8 @@
     },
     {
       "path": "desktop/forms.cjs",
-      "bytes": 10579,
-      "sha256": "ca1cbe4624e23b7ab644f982510804dcaecc3292382cf1dba2bbca29bd6b280a"
+      "bytes": 10910,
+      "sha256": "063e400d454be39c4e868ef11ae8c71a1bbeb14bdaee61ea2252445ab80f64db"
     },
     {
       "path": "desktop/hearts.cjs",
@@ -1730,8 +1730,8 @@
     },
     {
       "path": "solo/ui/living.js",
-      "bytes": 8666,
-      "sha256": "b6ffb7e07cfae0883a40f8bbd09874482ef3898a8e8da2624c952f135624f2d0"
+      "bytes": 9548,
+      "sha256": "f6cb2f29beb5ed541de8f2fe2a91e3054d676f56c104f160b145c4e7bf3d4423"
     },
     {
       "path": "solo/ui/mix-editor.js",
@@ -1775,8 +1775,8 @@
     },
     {
       "path": "solo/ui/room-atmosphere.js",
-      "bytes": 7528,
-      "sha256": "a49d61d33a706c2d8b3dd317cf3a8467cfddc548d9708dc43b2046138e41ad4c"
+      "bytes": 7788,
+      "sha256": "dc5d3f4fa83985ce428e67b0f12f942eb0d127b90fb0037337b9188f8fe0e866"
     },
     {
       "path": "solo/ui/room-interactions.css",
@@ -2905,8 +2905,8 @@
     },
     {
       "path": "ui/forms.js",
-      "bytes": 7066,
-      "sha256": "a47dd7113da8d676ac36dc5e692354065e65b778d16234b268c307817456f824"
+      "bytes": 7619,
+      "sha256": "6a2f32ed1605ace126730914e7c6e54be5d0adf17d8316e25cc41a1c586015a2"
     },
     {
       "path": "ui/framing.js",
@@ -2960,8 +2960,8 @@
     },
     {
       "path": "ui/living.js",
-      "bytes": 8666,
-      "sha256": "b6ffb7e07cfae0883a40f8bbd09874482ef3898a8e8da2624c952f135624f2d0"
+      "bytes": 9548,
+      "sha256": "f6cb2f29beb5ed541de8f2fe2a91e3054d676f56c104f160b145c4e7bf3d4423"
     },
     {
       "path": "ui/mini.css",
@@ -2975,8 +2975,8 @@
     },
     {
       "path": "ui/mini.js",
-      "bytes": 18580,
-      "sha256": "6ccd82f2c011eaf5824aa0b16add659e61ed4653af8eb07aec8bc4988c798a51"
+      "bytes": 19972,
+      "sha256": "043ed32fa25b6853c9398c5ee66db5a4449ed711f3ab4e42c99e85386ff6a930"
     },
     {
       "path": "ui/motion.js",
@@ -3015,8 +3015,8 @@
     },
     {
       "path": "ui/room-atmosphere.js",
-      "bytes": 7528,
-      "sha256": "a49d61d33a706c2d8b3dd317cf3a8467cfddc548d9708dc43b2046138e41ad4c"
+      "bytes": 7788,
+      "sha256": "dc5d3f4fa83985ce428e67b0f12f942eb0d127b90fb0037337b9188f8fe0e866"
     },
     {
       "path": "ui/room-interactions.css",
@@ -3090,8 +3090,8 @@
     },
     {
       "path": "ui/widget.css",
-      "bytes": 6981,
-      "sha256": "18e926d7d6346e562ad5a286db0c8fded2686916cc0a7beb7cd337c008817ef9"
+      "bytes": 7040,
+      "sha256": "bbb753a1a6667d56263e42b159cb6cd857387c586a06962cec75f4d40ba7dd9c"
     },
     {
       "path": "ui/widget.js",

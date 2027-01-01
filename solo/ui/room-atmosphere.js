@@ -27,9 +27,12 @@ export class RoomAtmosphere{
    this.rail.draw(t,scene,art,options.trainPosition,(x,y)=>coverPoint(x,y,w,h,1672,941,scene.focus));
    this.living.fx=this.rail.el||this.canvas;
   }
-  if(t-this.last<1000/18)return;
+  // The train is drawn above at its own refresh rate. Idle ambient motion
+  // needs fewer full scene passes than active pointer interactions.
+  const period=1000/(this.canvas.id==='fx'&&!document.hasFocus()?12:18);
+  if(t-this.last<period)return;
   const step=Math.min((t-(this.previousDraw||t))/1000,.12);
-  this.previousDraw=t;this.last=t-((t-this.last)%(1000/18));this.time+=step;
+  this.previousDraw=t;this.last=t-((t-this.last)%period);this.time+=step;
   const start=performance.now(),w=this.canvas.width,h=this.canvas.height;
   this.ctx.clearRect(0,0,w,h);
   this.step=step;
@@ -117,5 +120,5 @@ export class RoomAtmosphere{
   // Steam disperses and meanders upward; never covers the girl's face.
   for(let i=0;i<20;i++){const age=(t/(6.3+i%3*.9)+i*.618)%1,drift=Math.sin(t*.57+i*1.6)*.011+Math.sin(age*6+i)*.004;const p=P(scene.cup[0]+drift*age*foreground,scene.cup[1]-(.01+age*.17)*foreground);const alpha=Math.sin(Math.PI*age)*(.20+(i%3)*.025);draw('steam',...p,unit*(.005+age*.013)*foreground,unit*(.013+age*.025)*foreground,alpha,Math.sin(t*.5+i)*.4);}
  }
- get stats(){return {frames:this.frames,averageDrawMs:this.frames?this.totalMs/this.frames:0,maxDrawMs:this.maxMs,resolution:[this.canvas.width,this.canvas.height],fpsCap:18,railFrames:this.rail.frames,railAverageMs:this.rail.cost/(this.rail.frames||1),railMaxMs:this.rail.maxMs,anchors:this.lastAnchors};}
+ get stats(){return {frames:this.frames,averageDrawMs:this.frames?this.totalMs/this.frames:0,maxDrawMs:this.maxMs,resolution:[this.canvas.width,this.canvas.height],fpsCap:this.canvas.id==='fx'&&!document.hasFocus()?12:18,railFrames:this.rail.frames,railAverageMs:this.rail.cost/(this.rail.frames||1),railMaxMs:this.rail.maxMs,anchors:this.lastAnchors};}
 }

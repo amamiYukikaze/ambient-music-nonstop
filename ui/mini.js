@@ -62,7 +62,6 @@ function spectrum(now){
   previousFrame=now
   drawSpectrum(graph,levels,data.bands,dt,mode==='island'&&daylight.matches,mode==='widget'?'widget':'island')
  }
- if(mode==='widget')requestAnimationFrame(spectrum)
 }
 function button(parent,name,label,fn){
  const b=document.createElement('button')
@@ -229,6 +228,7 @@ function resize(){
  const bar=$('#bands'),n=Math.max(2,Math.round(bar.clientWidth/26))
  if(fft.width!==bar.clientWidth)fft.width=bar.clientWidth
  if(fft.height!==bar.clientHeight)fft.height=bar.clientHeight
+ previousFrame=0
  if(levels.length!==n)levels=Float32Array.from({length:n},(_,i)=>levels[Math.round(i*(levels.length-1)/(n-1))]||0)
 }
 function setup(type){
@@ -237,7 +237,7 @@ function setup(type){
  for(const b of $('#switches').children)b.classList.add('glass')
  levels=new Float32Array(type==='widget'?22:9)
  fft.width=type==='widget'?166:82;fft.height=22
- if(mode==='widget')requestAnimationFrame(spectrum)
+
  if(type==='widget'){
   button($('#controls'),'mix','环境声',()=>show('ambience'))
   button($('#switches'),'quit','退出栖声',()=>control('quit'))
@@ -248,7 +248,7 @@ function setup(type){
   $('#bands').setAttribute('aria-label','频谱')
   $('#room').id='wallpaper-stack'
   initializeFraming(SCENES)
-  room=new RoomAtmosphere(fx,()=>({layers:new Map(data.sounds.map(s=>[s.id,s.level])),trainPosition:data.trainPosition,weather:data.weather,enabled:data.effects}))
+  room=new RoomAtmosphere(fx,()=>({layers:layerLevels,trainPosition:data.trainPosition,weather:data.weather,enabled:data.effects}))
   // A native drag region consumes double clicks. Send drag intent only,
   // and let the main process use its own cursor position in display units.
   root.addEventListener('dblclick',e=>{if(e.button===0&&!e.target.closest('#quit'))control('switch','full')})
@@ -264,11 +264,30 @@ function setup(type){
   root.onlostpointercapture=()=>{held=null;control('release')}
   new ResizeObserver(resize).observe($('#bands'))
   resize();window.addEventListener('resize',resize)
-  function draw(t){
-   if(data&&!data.reduced&&!document.hidden)room.draw(t)
-   requestAnimationFrame(draw)
+  // A single visual clock. No painting when Windows occludes the view.
+  let frame=0,timeout=0
+  function wake(){
+   if(!document.hidden&&!frame&&!timeout)frame=requestAnimationFrame(draw)
   }
-  requestAnimationFrame(draw)
+  function draw(t){
+   frame=0
+   if(!data||document.hidden)return
+   const phase=data.trainPosition?.phase
+   const passing=room.scene?.environment==='train'&&phase>0&&phase<1&&data.playing
+   if(!data.reduced)room.draw(t)
+   if(data.playing||levels.some(x=>x>.005)||!previousFrame)spectrum(t)
+   if(!data.reduced||data.playing||levels.some(x=>x>.005)){
+    if(passing||data.playing)wake()
+    else timeout=setTimeout(()=>{timeout=0;wake()},39)
+   }
+  }
+  document.addEventListener('visibilitychange',()=>{
+   cancelAnimationFrame(frame);clearTimeout(timeout);frame=timeout=0
+   document.body.classList.toggle('occluded',document.hidden)
+   wake()
+  })
+  wakeWidget=wake
+  wake()
   setInterval(()=>{const art=$('.wallpaper');if(art)setClock(art)},60000)
  }else{
   $('#ambience').remove()
@@ -364,12 +383,20 @@ function choices(s){
 $('#volume').oninput=e=>{control('volume',+e.target.value);$('output').value=e.target.value+'%'}
 
 const stamp=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')
+let wakeWidget,menuKey,layerLevels=new Map()
+document.addEventListener('visibilitychange',()=>{
+ if(mode)control('visibility',!document.hidden)
+})
+function textIfChanged(el,value){if(el.textContent!==value)el.textContent=value}
 function render(s){
+ const prior=data
+ if(document.hidden)return
+ if(!prior||prior.reduced!==s.reduced||prior.playing!==s.playing||prior.scene!==s.scene)wakeWidget?.()
  if(room&&s.reduced&&!data?.reduced)room.clear()
  data=s
  const key=s.scene||DEFAULT_SCENE
  if(mode==='island'&&s.portrait)avatarImage(s.portrait)
- if(mode==='widget'&&key!==sceneKey){
+ if(mode==='widget'&&(key!==sceneKey||s.custom)){
   sceneKey=key
   changeScene(key,s.custom).catch(()=>{
    if(key===sceneKey&&key!==DEFAULT_SCENE){
@@ -384,23 +411,30 @@ function render(s){
   if(mode==='island')glyph(play,key);else play.innerHTML=icon(key)
   play.title=s.playing?'暂停':'播放';play.setAttribute('aria-label',play.title)
  }
- heart.disabled=!s.canLike
- heart.setAttribute('aria-pressed',String(!!s.liked))
- heart.title=s.liked?'取消喜欢':'喜欢这首音乐'
- heart.setAttribute('aria-label',heart.title)
- if(mode==='island')spectrum(performance.now())
+ if(!prior||prior.canLike!==s.canLike||prior.liked!==s.liked){
+  heart.disabled=!s.canLike
+  heart.setAttribute('aria-pressed',String(!!s.liked))
+  heart.title=s.liked?'取消喜欢':'喜欢这首音乐'
+  heart.setAttribute('aria-label',heart.title)
+ }
+ if(mode==='island'&&(s.playing||!previousFrame||levels.some(x=>x>.005)))spectrum(performance.now())
  if(mode==='widget'){
- $('#title').textContent=s.live?'':s.title
- $('#status').textContent=s.status
- $('time').textContent=stamp(s.time)+'  /  '+stamp(s.duration)
+ textIfChanged($('#title'),s.live?'':s.title)
+ textIfChanged($('#status'),s.status)
+ textIfChanged($('time'),stamp(s.time)+'  /  '+stamp(s.duration))
  }
  $('#rail div').style.transform='scaleX('+Math.min(1,s.time/(s.duration||1))+')'
  updateSpeaker(+$('#volume').value)
- choices(s)
- if(mode==='widget')decorateWidget(s)
+ const menu=JSON.stringify([s.style,s.styles,s.sounds,s.volume,s.quote,s.trackInfo,s.scene])
+ if(menu!==menuKey){
+  menuKey=menu
+  if(mode==='widget')layerLevels=new Map(s.sounds.map(s=>[s.id,s.level]))
+  choices(s)
+  if(mode==='widget')decorateWidget(s)
+ }
 }
 listen((event,value)=>{
- if(event==='init')setup(value)
+ if(event==='init'){setup(value);if(document.hidden)control('visibility',false)}
  if(event==='layout'){
   for(const b of $('#switches').querySelectorAll('[data-form]')){
    const id=b.dataset.form,active=id==='island'?value.island:value.primary===id

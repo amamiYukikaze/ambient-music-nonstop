@@ -115,3 +115,5 @@ body.widget{
  .widget #info{width:min(410px,calc(100% - 2 * var(--edge)))}
  .widget #moment #room-quote{white-space:normal;-webkit-line-clamp:2}
 }
+
+.widget.occluded *{animation-play-state:paused!important}

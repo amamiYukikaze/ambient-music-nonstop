@@ -1,3 +1,4 @@
+import {coverLayout} from './framing.js';
 import {portraitPose} from './portraits.js';
 import {HairRig} from './hair.js';
 import {WetGlass} from './glass.js';
@@ -119,7 +120,8 @@ function mesh(gl){
 }
 function makeStage(fx){
  const el=document.createElement('canvas');
- el.width=1672;el.height=941;el.className='moving-room';
+ const widget=fx.closest('#wallpaper-stack')&&document.body.classList.contains('widget');
+ el.width=widget?1:1672;el.height=widget?1:941;el.className='moving-room';
  el.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:cover';
  const gl=el.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'low-power',depth:false});
  if(!gl)return null;
@@ -152,6 +154,21 @@ function makeStage(fx){
  fx.before(el);
  return {el,get counts(){return surface.counts;},render(art,s,t,dt,layers,amount){
   if(gl.isContextLost())return false;
+  // Crop the WebGL viewport to the visible illustration. Keep the same
+  // illustration-space mesh and projection, even on very wide displays.
+  if(widget){
+   const stack=fx.parentElement,w=stack.clientWidth,h=stack.clientHeight;
+   if(!w||!h)return false;
+   if(this.width!==w||this.height!==h||current!==s.id){
+    this.width=w;this.height=h;
+    const frame=coverLayout(w,h,1672,941,s.focus);
+    const k=Math.min(devicePixelRatio,1672/frame.width,1);
+    el.width=Math.max(1,Math.round(w*k));el.height=Math.max(1,Math.round(h*k));
+    el.style.objectFit='fill';
+    gl.viewport(Math.round(frame.left*k),Math.round((h-frame.top-frame.height)*k),
+                Math.round(frame.width*k),Math.round(frame.height*k));
+   }
+  }
   if(current!==s.id||art!==this.art){
    if(this.style!==s.style){surface.bind(s.style);this.style=s.style;}
    this.art=art;current=s.id;
