@@ -29,8 +29,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 6083,
-      "sha256": "09eb0c671bc1180b21862a3bb6e750e3cc49ce850e1194e5b2f34cf7f1ced456"
+      "bytes": 6785,
+      "sha256": "07c38f31f8be7dcf2c51ee666de3bfdcc19ad09791f45cf7d39d1956f8db3c00"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -229,8 +229,8 @@
     },
     {
       "path": "docs/ROOSTONE-2.2.md",
-      "bytes": 1768,
-      "sha256": "5726a94c5e1d5bbb0416b1c6a0d16ffad31e9895121b554015f5f216c0e48db8"
+      "bytes": 2549,
+      "sha256": "5534ec436e7b71e14a540d596c0fe3af143fd8a01201e66659b97545f5d4ce25"
     },
     {
       "path": "docs/SHA256SUMS-2.1.0.txt",
@@ -240,7 +240,7 @@
     {
       "path": "docs/SHA256SUMS-2.2.0-windows.txt",
       "bytes": 207,
-      "sha256": "e4b1488b6ac5be255cddbfab658a5d9c9d19aae8e1d7aaed3cfe5977cb2533e7"
+      "sha256": "5bc7ad11175d406b2d210dd4e8091f189b12c6495ea4eb27429726bb13e2d96c"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
