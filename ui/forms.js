@@ -1,3 +1,27 @@
+import {sampleBands} from './spectrum.js'
+import {installStyleOrder,orderStyles} from './style-order.js'
+import {SCENES} from './scenes.js'
+
+// Only use bundled artwork. A personal wallpaper must never appear in system metadata.
+async function portrait(style,key){
+ const scene=SCENES[key]?.style===style?SCENES[key]:SCENES['view-'+style+'-city-day-clear']
+ if(!scene||scene.custom||!scene.focus)return []
+ const active=document.querySelector('.wallpaper.selected')
+ let art=active
+ if(active?.dataset.scene!==scene.id){
+  art=new Image()
+  art.src='assets/'+scene.overlay+'.webp'
+  await art.decode()
+ }
+ const c=document.createElement('canvas')
+ c.width=c.height=320
+ const side=Math.min(art.width,art.height)*.34
+ const [x,y]=scene.focus
+ const crop=(v,n)=>Math.max(0,Math.min(v*n-side/2,n-side))
+ const g=c.getContext('2d');g.fillStyle='#546271';g.fillRect(0,0,320,320)
+ g.drawImage(art,crop(x,art.width),crop(y,art.height),side,side,0,0,320,320)
+ return [{src:c.toDataURL('image/png'),sizes:'320x320',type:'image/png'}]
+}
 const glyphs={
  full:'M3 4h18v16H3z M3 9h18',
  widget:'M3 5h18v14H3z M12 11h6v5h-6z',
@@ -21,7 +45,9 @@ export function switches(parent,mode,go){
   parent.append(b)
  }
 }
-export function linkForms(audio,read,action){
+export function linkForms(audio,read,action,suspend=()=>{}){
+ let cover,lastCover,widget=false
+ installStyleOrder()
  const media=navigator.mediaSession
  let lastNext=-Infinity
  function transport(command){
@@ -37,14 +63,19 @@ export function linkForms(audio,read,action){
   for(const [key,command] of Object.entries({play:'play',pause:'pause',stop:'pause',nexttrack:'next'})){
    try{media.setActionHandler(key,()=>transport(command))}catch{}
   }
-  let title,voice
+  let title,voice,artKey,artwork=[]
+  const metadata=()=>{media.metadata=new MediaMetadata({title:title||'栖声',artist:'Roostone',artwork})}
   const sync=()=>{
    const current=audio.current
    const name=current?.track?.title||document.getElementById('track-title').textContent
-   if(name!==title){
-    title=name
-    media.metadata=new MediaMetadata({title:name||'栖声',artist:'Roostone'})
-   }
+   const scene=document.querySelector('.wallpaper.selected')?.dataset.scene||read().scene
+   const style=audio.style||SCENES[scene]?.style,key=style+'@'+scene
+   if(artKey!==key){
+    artKey=key;artwork=[];title=name;metadata()
+    portrait(style,scene).then(images=>{
+     if(artKey===key){artwork=images;cover=images[0]?.src;metadata()}
+    }).catch(()=>{})
+   }else if(name!==title){title=name;metadata()}
    const state=audio.playing&&current?'playing':current?'paused':'none'
    if(media.playbackState!==state)media.playbackState=state
    const duration=current?.buffer.duration
@@ -54,6 +85,8 @@ export function linkForms(audio,read,action){
    voice=current
   }
   setInterval(sync,1000)
+  const stack=document.querySelector('#wallpaper-stack')
+  if(stack)new MutationObserver(sync).observe(stack,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})
   audio.context.addEventListener('statechange',sync)
   sync()
  }
@@ -66,7 +99,9 @@ export function linkForms(audio,read,action){
  const bins=new Uint8Array(audio.analyser.frequencyBinCount)
  function update(){
   const s=read()
-  if(s.scene!==lastScene){
+  s.styles=orderStyles(s.styles)
+  if(cover!==lastCover){s.portrait=cover;lastCover=cover}
+  if(widget&&s.scene!==lastScene){
    lastScene=s.scene
    const art=document.querySelector('.wallpaper.selected')
    if(art&&s.scene?.startsWith('custom_')){
@@ -76,19 +111,24 @@ export function linkForms(audio,read,action){
     s.custom=el.toDataURL('image/webp',.9)
    }
   }
-  audio.analyser.getByteFrequencyData(bins)
-  bridge.frame({...s,trainPosition:audio.trainPosition(),style:audio.style,playing:audio.playing,live:!!audio.current,
+
+  bridge.frame({...s,trainPosition:widget?audio.trainPosition():null,style:audio.style,playing:audio.playing,live:!!audio.current,
    duration:audio.current?.buffer.duration||0,time:audio.elapsed(),
    title:document.getElementById('track-title').textContent,
    status:document.getElementById('play-status').textContent,
    volume:+document.getElementById('music-volume').value,
-   bands:Array.from({length:22},(_,i)=>audio.playing?bins[Math.round(2*180**(i/21))]/255:0)})
+   quote:document.getElementById('room-quote')?.textContent||'',bands:sampleBands(audio,bins,widget?64:9)})
  }
  bridge.listen((key,v,n)=>{
   if(key==='media')return transport(v)
   if(key==='form'){
-   clearInterval(timer);lastScene=null
-   if(v!=='full'){update();timer=setInterval(update,100)}
+   clearInterval(timer);lastScene=lastCover=null
+   widget=v==='widget'
+   // Stop even compositor-only CSS effects while the audio owner is hidden.
+   document.body.style.display=v==='hidden'?'none':''
+   suspend(v==='hidden')
+   document.querySelector('[data-form=island]')?.setAttribute('aria-pressed',String(!!n))
+   if(v==='widget'||n){update();timer=setInterval(update,widget?60:80)}
   }else if(key==='play'||key==='next')document.getElementById(key).click()
   else if(key==='volume'&&Number.isFinite(v)){
    const el=document.getElementById('music-volume');el.value=v;el.dispatchEvent(new Event('input'))

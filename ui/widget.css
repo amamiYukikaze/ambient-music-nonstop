@@ -1,0 +1,53 @@
+@import url("./typography.css");
+@import url("./room-interactions.css");
+
+/* Follow typography.css and the desktop weights regardless of the compact markup.
+   Leave clock sizing to room-interactions.css, including its short-screen rule. */
+.widget #info{max-width:min(85vw,440px);gap:4px;font-family:var(--room-font);font-weight:400}
+.widget #clock{margin:0 0 5px}
+.widget #room-quote{font-size:clamp(14px,1.4vw,19px);font-weight:300;line-height:1.7;letter-spacing:2px;margin:0 0 12px;text-wrap:balance;text-shadow:0 2px 5px #020b13b3,0 4px 24px #041326a6}
+.widget #status{font-size:8px;font-weight:400;letter-spacing:2px;line-height:1.6}
+.widget #title{font-size:clamp(18px,1.65vw,21px);font-weight:400;letter-spacing:1px;line-height:1.35}
+.widget #info time{font:400 9px var(--room-font);font-variant-numeric:tabular-nums;letter-spacing:normal}
+.widget main{--edge:min(clamp(12px,4vw,66px),8vh)}
+.widget main:not([data-stage=controls]) #switches{visibility:hidden}
+.widget main :is(#styles,#level,#ambience){
+ transform:none;opacity:1;visibility:hidden;transition:visibility 0s .72s;
+ overflow:visible;padding:0;max-height:none;align-items:center
+}
+.widget main :is(#styles,#level,#ambience).present{visibility:visible;transition:none}
+.widget #ambience{grid-template-columns:minmax(0,1fr);gap:5px}
+.widget main :is(#styles,#sounds){justify-content:center;align-content:start;padding:8px 0}
+.widget main :is(#styles,#sounds).compact{padding:3px 0}
+.widget main :is(#styles,#sounds).scrollable{overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+.widget :is(#styles,#sounds) button.style-bubble{
+ position:relative;width:100%;height:var(--cell);padding:0;gap:4px;
+ background-color:transparent;white-space:nowrap;
+}
+.widget :is(#styles,#sounds) button.style-bubble[aria-pressed=true]{
+ background:radial-gradient(circle at 30% 18%,#fff0ca48,transparent 44%),linear-gradient(135deg,#696355dd,#3b454ded);
+ border-color:#f5d5a0b0;color:#fff0cb
+}
+.widget .style-bubble strong{font-size:11px;font-weight:400;letter-spacing:.4px}
+.widget .style-bubble .bubble-symbol{font-size:18px}
+.widget .style-bubble:disabled{opacity:.48;animation:none}
+.widget :is(#styles,#sounds).compact button.style-bubble{
+ border-radius:24px;flex-direction:row;gap:3px;animation:none
+}
+.widget .compact .bubble-symbol{font-size:13px}
+.widget .compact strong{font-size:10px;letter-spacing:0}
+.widget #ambience label.glass{min-width:0;width:100%;height:32px}
+.widget #layer-name{white-space:nowrap}
+.widget #layer{min-width:0;flex:1}
+
+@media(max-height:360px){
+ .widget #room-quote{display:none}
+ .widget main{gap:7px}
+}
+@media(max-height:285px){
+ .widget #clock{display:none}
+}
+@media(max-height:205px){
+ .widget #info{display:flex;align-items:baseline;gap:8px}
+ .widget main{--edge:10px}
+}

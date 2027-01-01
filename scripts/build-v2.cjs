@@ -13,7 +13,7 @@ function include(name){
 }
 include('app.js')
 include('remote.js')
-for(const f of ['mini.js','mini.html','mini.css'])include(f)
+for(const f of ['mini.js','mini.html','mini.css','widget.css','typography.css','room-interactions.css'])include(f)
 for(const m of fs.readFileSync('ui/index.html','utf8').matchAll(/href="([^"]+\.css)"/g))include(m[1])
 for(const name of files)fs.cpSync('ui/'+name,web+'/'+name,{recursive:true})
 const styles=require('../server/styles.json').map(({id,name,subtitle})=>({id,name,subtitle}))

@@ -182,7 +182,7 @@
   {
     "id": "train",
     "file": "train.opus",
-    "sha256": "bc90e04afde7038f3dad2e07506277a523d6f1030f40fbc6ac5b3e19564caf1f",
+    "sha256": "7ddd6dba16c6c7b2e1f8b7f4567950f575542c770920922517f59aced826a520",
     "sources": [
       {
         "url": "https://freesound.org/people/SDLx/sounds/259988/",
@@ -199,7 +199,7 @@
         "source_id": "freesound-217506"
       }
     ],
-    "processing": "SDLx field recording, restored clacks with a direction-neutral pass, distance and pitch (0-18 s). One second guard. Separate soft wind by felix.blume (19-59 s) with crossfaded loop. Stereo Opus. Only wind loops."
+    "processing": "SDLx field recording, restored paired clacks with short, gently accented midrange attacks and a direction-neutral pass, distance and pitch (0-18 s). One second guard. Separate soft wind by felix.blume (19-59 s) with crossfaded loop. Stereo Opus. Only wind loops."
   },
   {
     "id": "wind",

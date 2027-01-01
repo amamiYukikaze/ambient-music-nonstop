@@ -19,8 +19,9 @@ for p,oid in rows:
     assert got==oid and kind=='blob'
     data=blobs.read(int(size))
     assert blobs.read(1)==b'\n'
+    if p=='BUILD':build=int(data.decode().strip())
     if p=='VERSION':version=data.decode().strip()
     files.append(dict(path=p,bytes=len(data),sha256=hashlib.sha256(data).hexdigest()))
-out=dict(schema_version=1,version=version,files=files)
+out=dict(schema_version=1,version=version,build=build,files=files)
 (root/name).write_bytes((json.dumps(out,ensure_ascii=False,indent=2)+'\n').encode())
 print('Indexed',len(files),'staged files for',version)

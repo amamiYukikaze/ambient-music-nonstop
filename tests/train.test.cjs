@@ -39,17 +39,42 @@ test('one bell-free pass, independent wind bed, cancel on removal and shared pau
  assert.throws(()=>departure(context,{duration:60},node()))
 })
 
-test('each replacement plate projects only the corresponding side texture within the crop',async()=>{
+test('32 time-specific grades, bounded source crops and cached distant projections',async t=>{
  const {drawRail}=await import('../ui/rail.js')
- for(const style of ['lofi','daily_piano','anime_daily','orchestral','guitar','winterlake']){
-  const tex=style==='daily_piano'?{width:238,height:98}:{width:410,height:74}
-  let count=0
-  const c=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}}),drawImage(image,x,y,w,h){
-   count++;assert.equal(image,tex)
-   assert(x>=0&&y>=0&&x+w<=tex.width&&y+h<=tex.height,style)
-  }},{get:(target,key)=>target[key]??(()=>{})})
-  const draw=t=>drawRail(c,{plates:[{}],railTexture:tex},{style,environment:'train'},t,0,0,580,326)
-  draw(-1);draw(2);assert.equal(count,0)
-  draw(.5);assert(count>0)
+ const noop=()=>{}
+ const gradient={addColorStop:noop}
+ const context=o=>new Proxy({globalAlpha:1,createLinearGradient:()=>gradient,createRadialGradient:()=>gradient,...o},{get:(target,key)=>target[key]??noop})
+ const old=global.document
+ t.after(()=>{if(old)global.document=old;else delete global.document})
+ for(const style of ['ambient','guzheng','lofi','daily_piano','anime_daily','orchestral','guitar','winterlake']){
+  const tones=new Set()
+  for(const period of ['morning','day','twilight','night']){
+   const sky={width:1672,height:941}
+   const art={plates:[sky]}
+   if(!['ambient','guzheng'].includes(style))art.railTexture=style==='daily_piano'?{width:238,height:98}:{width:410,height:74}
+   let slices=0,projections=0
+   global.document={createElement(){
+    const g=context({
+     drawImage(image,x,y,w,h){
+      if(image!==sky&&image!==art.railTexture)return
+      assert(x>=0&&y>=0&&x+w<=image.width&&y+h<=image.height,style)
+      slices++
+     },
+     fillRect(){if(this.globalCompositeOperation==='source-atop')tones.add(this.fillStyle)}
+    })
+    return {getContext:()=>g}
+   }}
+   const c=context({transform(dx,dy,k,height,x,y){
+    assert(height>2&&height<9&&Number.isFinite(x+y+dx+dy),style)
+    projections++
+   }})
+   const draw=t=>drawRail(c,art,{style,period,environment:'train'},t,0,0,580,326)
+   draw(-1);draw(2);assert.equal(projections,0)
+   draw(.5);assert(projections>0&&slices>1,style)
+   const before=slices
+   draw(.6);assert.equal(slices,before)
+   for(let j=1;j<100;j++)draw(j/100)
+  }
+  assert.equal(tones.size,4,style)
  }
 })

@@ -1,4 +1,4 @@
-import {drawRail} from './rail.js';
+import {RailPass} from './rail.js';
 import {LivingRoom} from './living.js';
 import {coverPoint} from './scenes.js';
 const palette={amber:'255,191,99',sun:'255,224,162',ice:'166,209,243',mint:'201,234,163',steam:'243,242,237',shade:'0,0,0'};
@@ -6,7 +6,7 @@ function sprite(color){const c=document.createElement('canvas');c.width=c.height
 /** Capped 2D effects with an optional WebGL2 stage behind the particles. */
 export class RoomAtmosphere{
  constructor(canvas,getEffects){
-  this.living=new LivingRoom(canvas);
+  this.living=new LivingRoom(canvas);this.rail=new RailPass(canvas);
   this.canvas=canvas;this.ctx=canvas.getContext('2d');this.getEffects=getEffects;
   this.sprites=Object.fromEntries(Object.entries(palette).map(([k,v])=>[k,sprite(v)]));
   this.last=0;this.frames=0;this.totalMs=0;this.maxMs=0;this.lastAnchors={};this.time=0;
@@ -14,7 +14,7 @@ export class RoomAtmosphere{
  setScene(scene,art){
   this.scene=scene;this.art=art;this.changed=performance.now();this.clear();
  }
- clear(){this.living.hide();this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);}
+ clear(){this.rail.clear();this.living.fx=this.canvas;this.living.hide();this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);}
  draw(t){
   const {scene,art}=this,options=this.getEffects();
   if(!scene||scene.custom||!options.enabled){
@@ -22,6 +22,11 @@ export class RoomAtmosphere{
    this.wasEnabled=false;return;
   }
   this.wasEnabled=true;
+  if(scene.environment==='train'){
+   const {width:w,height:h}=this.canvas;
+   this.rail.draw(t,scene,art,options.trainPosition,(x,y)=>coverPoint(x,y,w,h,1672,941,scene.focus));
+   this.living.fx=this.rail.el||this.canvas;
+  }
   if(t-this.last<1000/18)return;
   const step=Math.min((t-(this.previousDraw||t))/1000,.12);
   this.previousDraw=t;this.last=t-((t-this.last)%(1000/18));this.time+=step;
@@ -32,7 +37,7 @@ export class RoomAtmosphere{
   this.ctx.globalAlpha=1;this.ctx.globalCompositeOperation='source-over';
   this.frames++;const ms=performance.now()-start;this.totalMs+=ms;this.maxMs=Math.max(this.maxMs,ms);
  }
- paint(scene,t,opacity,w,h,art,{layers,weather,trainPosition}){
+ paint(scene,t,opacity,w,h,art,{layers,weather}){
   const foreground=.7;
   const c=this.ctx,unit=Math.max(w/1672,h/941)*1672,P=(x,y)=>coverPoint(x,y,w,h,1672,941,scene.focus),draw=(key,x,y,rx,ry,a,angle=0)=>{c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=opacity*a;c.drawImage(this.sprites[key],-rx,-ry,rx*2,ry*2);c.restore();};
   const level=id=>layers.get(id)||0;
@@ -47,7 +52,6 @@ export class RoomAtmosphere{
   c.save();c.beginPath();
   scene.opening.forEach(([x,y],i)=>i?c.lineTo(...P(x,y)):c.moveTo(...P(x,y)));
   c.closePath();c.clip();
-  drawRail(c,art,scene,trainPosition,left,top,right-left,bottom-top);
   if(sky!=='clear'){
    const rain=sky==='rain',strength=level(rain?'rain':'snow');
    c.lineCap='round';
@@ -113,5 +117,5 @@ export class RoomAtmosphere{
   // Steam disperses and meanders upward; never covers the girl's face.
   for(let i=0;i<20;i++){const age=(t/(6.3+i%3*.9)+i*.618)%1,drift=Math.sin(t*.57+i*1.6)*.011+Math.sin(age*6+i)*.004;const p=P(scene.cup[0]+drift*age*foreground,scene.cup[1]-(.01+age*.17)*foreground);const alpha=Math.sin(Math.PI*age)*(.20+(i%3)*.025);draw('steam',...p,unit*(.005+age*.013)*foreground,unit*(.013+age*.025)*foreground,alpha,Math.sin(t*.5+i)*.4);}
  }
- get stats(){return {frames:this.frames,averageDrawMs:this.frames?this.totalMs/this.frames:0,maxDrawMs:this.maxMs,resolution:[this.canvas.width,this.canvas.height],fpsCap:18,anchors:this.lastAnchors};}
+ get stats(){return {frames:this.frames,averageDrawMs:this.frames?this.totalMs/this.frames:0,maxDrawMs:this.maxMs,resolution:[this.canvas.width,this.canvas.height],fpsCap:18,railFrames:this.rail.frames,railAverageMs:this.rail.cost/(this.rail.frames||1),railMaxMs:this.rail.maxMs,anchors:this.lastAnchors};}
 }

@@ -1,6 +1,8 @@
 const {packager}=require('@electron/packager')
 const fs=require('node:fs'),path=require('node:path')
 const version=require('./version.cjs')
+const buildNumber=Number(fs.readFileSync(path.join(__dirname,'..','BUILD'),'utf8').trim())
+if(!Number.isSafeInteger(buildNumber)||buildNumber<101)throw Error('Invalid BUILD')
 const base=process.env.AMN_BUILD||'dist', out=process.env.AMN_OUT||base
 const copy=(src,dest)=>fs.cpSync(src,dest,{recursive:true,filter:p=>!/(?:__pycache__|\.pyc$|\.log$|\.env$|\.sqlite)/i.test(p)})
 const common=['AMBIENCE_ATTRIBUTION.md','builtin-ambience/manifest.json','builtin-ambience/provenance.json','ui/assets/fonts/OFL-1.1.txt','ui/assets/fonts/COPYING.txt','ui/assets/fonts/FONTLOG.txt']
@@ -14,7 +16,8 @@ async function bundle(solo){
  }
  const meta=JSON.parse(fs.readFileSync(path.join(dir,'package.json')))
  if(meta.version!==version)throw Error('stale staging')
- const [d]=await packager({dir,out,name,icon:path.resolve(dir,'desktop/icon.ico'),platform:'win32',arch:'x64',asar:true,prune:false,electronVersion:require('../package.json').devDependencies.electron,...(process.env.AMN_ELECTRON_ZIP?{electronZipDir:process.env.AMN_ELECTRON_ZIP}:{})})
+ fs.writeFileSync(path.join(dir,'package.json'),JSON.stringify({...meta,buildNumber}))
+ const [d]=await packager({dir,out,name,buildVersion:version+'.'+buildNumber,icon:path.resolve(dir,'desktop/icon.ico'),platform:'win32',arch:'x64',asar:true,prune:false,electronVersion:require('../package.json').devDependencies.electron,...(process.env.AMN_ELECTRON_ZIP?{electronZipDir:process.env.AMN_ELECTRON_ZIP}:{})})
  if(!d)throw Error('Use an empty destination')
  if(!solo)require('./notices.cjs')(d)
  else{

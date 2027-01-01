@@ -14,7 +14,7 @@ module.exports=function formsSmoke({app,solo,shots}){
   const button=p.locator('[data-form='+mode+']')
   const [x,y]=await button.evaluate(b=>{const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!b.contains(document.elementFromPoint(x,y)))throw Error('obscured '+b.title);return [x,y]})
   await p.mouse.click(x,y)
-  const m=await next;watch(m)
+  const m=await next;watch(m);await (await app.browserWindow(m)).evaluate(b=>b.showInactive())
   await m.waitForSelector('body.'+mode+' #play',{state:'attached'})
   await m.waitForTimeout(1100)
   return m
@@ -37,17 +37,17 @@ module.exports=function formsSmoke({app,solo,shots}){
  const check=async()=>p.evaluate(()=>({t:testVoice.elapsed(),playing:testVoice.playing,same:testVoice.current===original}))
  async function press(page,selector){
   await page.waitForTimeout(150)
-  await page.waitForFunction(()=>!document.getAnimations().some(a=>a.id==='flow'&&a.playState==='running'),null,{timeout:6000})
+  await page.waitForFunction(()=>!document.getAnimations().some(a=>['flow','widget-orbit'].includes(a.id)&&a.playState==='running'),null,{timeout:6000})
   const coords=await page.locator(selector).evaluate(e=>{
    const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2
-   if(!e.contains(document.elementFromPoint(x,y)))throw Error('covered: '+e.id+' '+JSON.stringify(r))
+   if(!e.contains(document.elementFromPoint(x,y)))throw Error('covered: '+document.elementsFromPoint(x,y).map(a=>a.tagName+a.id+a.className).join('/')+' '+e.id+' '+JSON.stringify(r))
    return [x,y]
   })
   await page.mouse.click(...coords)
  }
  const snap=async(q,label)=>{
   await q.waitForTimeout(250)
-  await q.waitForFunction(()=>!document.getAnimations().some(a=>a.id==='flow'&&a.playState==='running'),null,{timeout:6000})
+  await q.waitForFunction(()=>!document.getAnimations().some(a=>['flow','widget-orbit'].includes(a.id)&&a.playState==='running'),null,{timeout:6000})
   if(shots)await q.screenshot({path:require('node:path').join(shots,'glass-'+label)+'.png',timeout:8000})
  }
  await p.waitForTimeout(1150)
@@ -81,9 +81,39 @@ module.exports=function formsSmoke({app,solo,shots}){
  console.log('frozen train',begin,end)
 
  assert.equal(await p.evaluate(()=>navigator.mediaSession.playbackState),'playing')
+ const art=async()=>p.evaluate(()=>navigator.mediaSession.metadata?.artwork[0]?.src||'')
+ await p.waitForFunction(()=>navigator.mediaSession.metadata?.artwork?.length)
+ const initialArt=await art()
+ assert(initialArt.startsWith('data:image/png'))
+ console.log('artwork ok',initialArt.length)
+ await press(p,'#style-select')
+ await p.waitForTimeout(1800)
+ await p.waitForFunction(()=>[...document.querySelectorAll('.bubble-orbit')].every(b=>Math.abs(new DOMMatrix(getComputedStyle(b).transform).a-1)<.02))
+ const orbit=p.locator('#style-bubbles .style-bubble')
+ const ids=()=>orbit.evaluateAll(bs=>bs.map(b=>b.dataset.value))
+ const originalIds=await ids()
+ const drag=async(a,b)=>{
+  const from=await orbit.nth(a).boundingBox(),to=await orbit.nth(b).boundingBox()
+  await p.mouse.move(from.x+from.width/2,from.y+from.height/2);await p.mouse.down()
+  await p.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:12});await p.mouse.up()
+  await p.waitForTimeout(650)
+ }
+ await drag(0,1)
+ assert.equal((await ids())[1],originalIds[0]);assert((await check()).same)
+ await drag(1,0);assert.deepEqual(await ids(),originalIds)
+ console.log('drag ok')
+ await p.keyboard.press('Escape')
+ await p.waitForTimeout(800)
  const w=await switchTo(p,'widget')
  await w.waitForSelector('.wallpaper')
  await snap(w,'widget')
+ await press(w,'#style');await w.waitForTimeout(1450);await snap(w,'style-choice')
+ assert.equal(await w.locator('#styles button.style-bubble .bubble-symbol').count(),8)
+ await press(w,'#style')
+ await press(w,'#mix');await w.waitForTimeout(1450);await snap(w,'sound-choice')
+ assert(await w.locator('#sounds .sound-symbol').count()>4)
+ await press(w,'#mix')
+ console.log('fonts',await w.evaluate(()=>['#title','#clock','#room-quote'].map(k=>{const s=getComputedStyle(document.querySelector(k));return [s.fontFamily,s.fontWeight,s.fontSize]})))
 
  for(const [width,height] of [[1728,515],[300,530],[236,145]]){
   await app.evaluate(({BrowserWindow},[x,y])=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('mini.html')).setSize(x,y),[width,height])
@@ -105,20 +135,22 @@ module.exports=function formsSmoke({app,solo,shots}){
  assert.equal(await i.locator('select,#ambience,#mix').count(),0)
  await stage('rest')
  assert.equal(await i.locator('#bands.glass').count(),0)
- const sample=async()=>i.locator('#bands i').evaluateAll(bars=>bars.map(b=>{
-  const {bottom,height}=b.getBoundingClientRect()
-  return [bottom,height]
- }))
+ assert.equal(app.windows().length,3)
+ const sample=()=>i.evaluate(()=>{
+  const c=document.querySelector('#bands canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+  const rows=[]
+  for(let y=0;y<c.height;y++)if(d[4*y*c.width+3])rows.push(y)
+  return [rows.at(-1),rows.length]
+ })
  const before=await sample()
- assert.equal(before.length,9)
- await p.evaluate(()=>{testVoice.analyser.getByteFrequencyData=b=>{for(let n=0;n<b.length;n++)b[n]=n%3?200:250}})
- await i.waitForFunction(h=>document.querySelector("#bands i").getBoundingClientRect().height>h+2,before[0][1],{timeout:5500})
+ await p.evaluate(()=>{testVoice.analyser.getByteFrequencyData=b=>b.fill(245)})
+ await i.waitForTimeout(1500)
  const after=await sample()
  await p.evaluate(()=>{delete testVoice.analyser.getByteFrequencyData})
- const bottoms=[...before,...after].map(b=>b[0])
- const drift=Math.max(...bottoms)-Math.min(...bottoms)
- console.log('baseline',drift,'height',before[0][1],after[0][1])
- assert(drift<.1&&after[0][1]>before[0][1]+2)
+ console.log('bottom and height',before,after)
+ assert(before[0]===21&&after[0]===21&&after[1]>before[1]+2)
+ const avatarX=()=>i.locator('#avatar').evaluate(b=>b.getBoundingClientRect().right)
+ const right=await avatarX()
  console.log('train on island',await p.evaluate(()=>testVoice.trainPosition()))
  assert((await check()).same)
 
@@ -134,21 +166,30 @@ module.exports=function formsSmoke({app,solo,shots}){
  await press(i,'#speaker');await stage('level')
  await i.locator('#volume').evaluate(e=>{e.value=36;e.dispatchEvent(new Event('input'))})
  await p.waitForFunction(()=>document.querySelector('#music-volume').value==='36')
- await press(i,'#back')
+ assert.equal(await avatarX(),right)
+ assert.equal(await i.locator('#speaker').evaluate(b=>getComputedStyle(b).opacity),'0')
+ await press(i,'#avatar')
+ await stage('controls')
+ assert.equal(await avatarX(),right)
  if(!solo){
   await press(i,'#style');await press(i,'#styles [data-id=winterlake]')
   await p.waitForFunction(()=>testVoice.style==='winterlake')
  }
  await press(i,'#avatar')
- await press(i,'#bands');await stage('switches')
+ await stage('rest')
+ await i.mouse.move(...await i.locator('#bands').evaluate(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}));await stage('switches')
  await press(i,'[data-form=full]')
  await p.waitForTimeout(550)
- assert.equal(app.windows().length,1)
- const second=await switchTo(p,'island')
- await press(second,'#bands');await second.waitForTimeout(850)
- const mini=await switchTo(second,'widget')
+ assert.equal(app.windows().length,2);assert(w.isClosed()&&!i.isClosed())
+ await press(i,'[data-form=full]')
+ await i.waitForFunction(()=>document.querySelector('[data-form=full]').getAttribute('aria-pressed')==='false')
+ const mini=await switchTo(i,'widget')
+ assert.equal(app.windows().length,3)
+ await press(mini,'[data-form=island]');await p.waitForTimeout(500)
+ assert(i.isClosed()&&!mini.isClosed())
  await press(mini,'[data-form=full]');await p.waitForTimeout(410)
  assert.equal(app.windows().length,1);assert.deepEqual(errors,[])
+ if(!solo)assert.notEqual((await art())===initialArt,true)
  console.log('returned',await check())
 }
 }

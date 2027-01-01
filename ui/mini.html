@@ -1,12 +1,12 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'">
-<title>栖声</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mini.css"></head>
+<title>栖声</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mini.css"><link rel="stylesheet" href="widget.css"></head>
 <body hidden>
 <div id="room"><canvas id="fx"></canvas></div>
 <main>
  <section id="info"><small id="status"></small><strong id="title"></strong><time></time></section>
  <button class="glass" id="avatar" title="点击切换控制 · 左右拖动" aria-label="展开播放控制"><canvas id="face" width="112" height="112"></canvas></button>
- <button class="glass" id="bands" title="切换播放器形态" aria-label="切换播放器形态"></button>
+ <button class="glass" id="bands" title="切换播放器形态" aria-label="切换播放器形态"><canvas></canvas></button>
  <nav id="controls"></nav>
  <nav id="styles" aria-label="曲风"></nav>
  <section id="ambience"><nav id="sounds"></nav><label class="glass"><span id="layer-name"></span><input id="layer" aria-label="环境声音量" type="range" min="0" max="100"></label></section>

@@ -122,28 +122,71 @@ function station(art,style){
  return result
 }
 
-// Project slices of the original painted car into the moving rail frame,
-// with no magnification of a front cab or clamping to a tunnel.
-function carriage(c,art,track,from,to,first){
+// Measurements in the 580-wide plate. Scale and wheel contact are independent
+// of the acoustic path. Haze RGBs sample the track horizon (not the sky)
+// in morning/day/twilight/night order. Keep some warm window light at night.
+const grades={
+ // height, contact, softness, saturation, haze mix, brightness by hour, haze samples
+ ambient:[.90,-.35,.30,.94,.11,[1,1,1,.98],['dac1ec','a8d2fa','c88ba4','3060ad']],
+ anime_daily:[.87,.15,.29,.80,.24,[.89,.92,.91,.81],['637998','628380','776265','20415f']],
+ daily_piano:[.89,-.42,.26,.88,.23,[1.08,1.07,1.06,1.02],['c8a8bc','9bb1c9','ba8374','63738f']],
+ guitar:[.93,.13,.31,.67,.27,[.92,.96,.91,.81],['6688aa','548f95','716b70','124b77']],
+ guzheng:[.96,.12,.23,.95,.11,[1,1,1,.98],['79849a','6796b6','7d666f','315677']],
+ lofi:[.91,.35,.28,.83,.21,[.99,1,.96,.86],['848fb7','8299a6','7e6978','2b4a79']],
+ orchestral:[1.05,-.48,.24,.94,.17,[1.06,1.1,1.07,.96],['72849b','75906f','70715d','24566e']],
+ winterlake:[.82,.12,.32,.82,.28,[1.04,1.05,1,.87],['cbb8df','8fb8eb','a37e93','2d589c']]
+}
+const stock=new WeakMap()
+// Unwrap the painted side once per plate. Apply atmospheric diffusion once to
+// the entire strip so a translucent edge cannot accumulate at every slice.
+function sideImage(art,track,scene,engine){
+ let cache=stock.get(art)
+ if(!cache)stock.set(art,cache=new Map())
+ if(cache.has(engine))return cache.get(engine)
  const sky=art.railTexture||art.plates[0]
  const s=art.railTexture?828/580:sky.width/580
  const [ox,oy]=!art.railTexture?[0,0]:track===tracks.daily_piano?[450,325]:[75,215]
- const [u,v,b,U,V,B]=first&&track.engine||track.side
- const count=Math.ceil(Math.abs(U-u)/1.4)
+ const [u,v,b,U,V,B]=engine?track.engine:track.side
+ const [,,blur,saturation,haze,light,colors]=grades[scene.style]
+ const hour={morning:0,day:1,twilight:2,night:3}[scene.period]??1
+ const canvas=document.createElement('canvas'),raw=document.createElement('canvas')
+ const w=canvas.width=raw.width=Math.ceil(Math.abs(at(track,.5)[0]-at(track,.5-track.step)[0])*4)
+ const h=canvas.height=raw.height=26
+ const g=raw.getContext('2d')
+ // The red mountain railcar is almost head-on. Repeat its side window bay
+ // instead of stretching a single pair of windows across the entire car.
+ const repeats=track===tracks.guitar?5:1
+ for(let i=0;i<w;i++){
+  const f=((i+.5)*repeats/w)%1
+  const x=u+(U-u)*f,y=v+(V-v)*f
+  g.drawImage(sky,x*s-ox-.5,y*s-oy,1,(b+(B-b)*f-y)*s, i,0,1,h)
+ }
+ const d=canvas.getContext('2d')
+ const wet=art.railTexture&&scene.sky==='rain',snow=art.railTexture&&scene.sky==='snow'
+ const sun=light[hour]*(wet ? .72:snow?1.1:1)
+ d.filter='saturate('+saturation*(wet||snow ? .60:1)+') brightness('+sun+') blur('+blur*4+'px)'
+ d.drawImage(raw,0,0);d.filter='none'
+ d.globalCompositeOperation='source-atop'
+ d.fillStyle='#'+colors[hour];d.globalAlpha=haze;d.fillRect(0,0,w,h)
+ if(wet||snow){
+  d.fillStyle=wet?'#4a6181':hour===3?'#678bb5':'#d4e7fa'
+  d.globalAlpha=hour===3 ? .14:.26;d.fillRect(0,0,w,h)
+ }
+ cache.set(engine,canvas)
+ return canvas
+}
+function carriage(c,art,track,from,to,first,scene){
+ const image=sideImage(art,track,scene,!!(first&&track.engine))
+ const [scale,contact]=grades[scene.style]
+ const count=Math.ceil(image.width/16)
  for(let i=0;i<count;i++){
   const f=i/count,F=(i+1)/count
-  const point=t=>{
-   const [cx,cy,ch]=at(track,from+(to-from)*t)
-   return [cx,cy,ch]
-  }
-  const [X,Y,H]=point(f),[xx,yy,hh]=point(F)
+  const [X,Y,h]=at(track,from+(to-from)*f)
+  const [xx,yy,hh]=at(track,from+(to-from)*F)
   if(Math.abs(xx-X)<.002)continue
-  const sy=v+(V-v)*f,sh=b+(B-b)*f-sy
-  const du=(U-u)/count
   c.save()
-  c.transform(xx-X,yy-Y-hh+H,0,H,X,Y-H)
-  if(du<0){c.translate(1,0);c.scale(-1,1)}
-  c.drawImage(sky,(u+(U-u)*f+Math.min(0,du))*s-ox,sy*s-oy,Math.abs(du)*s,sh*s,0,0,1+.55/Math.max(.55,Math.abs(xx-X)),1)
+  c.transform(xx-X,yy-Y+(h-hh)*scale,0,h*scale,X,Y+contact-h*scale)
+  c.drawImage(image,image.width*f,0,image.width/count,image.height,0,0,1+.22/Math.abs(xx-X),1)
   c.restore()
  }
 }
@@ -190,10 +233,90 @@ export function drawRail(c,art,scene,phase,left,top,width,height){
    const end=head-i*track.step,from=end-track.step
    if(from>=1||end<=0)continue
    c.save();c.globalAlpha*=Math.min(1,end*12,(1-from)*10)
-   carriage(c,art,track,from,end,!i)
+   carriage(c,art,track,from,end,!i,scene)
    c.restore()
   }
   c.restore()
  }
  c.restore()
+}
+
+// Only the track strip needs display-rate updates. Its backing store excludes
+// the rest of the room; weather, lights and the WebGL stage stay at 18 Hz.
+export class RailPass{
+ constructor(fx){
+  this.fx=fx
+  this.frames=0;this.cost=0;this.maxMs=0
+ }
+ clear(){
+  if(this.el){
+   this.el.remove()
+   this.el.width=this.el.height=0
+   this.el=null
+  }
+  this.sample=this.lastPhase=this.lastTick=undefined
+ }
+ phase(t,value){
+  if(this.fx.id!=='fx')return value
+  // Widget receives audio snapshots every ~60 ms. Interpolate only between
+  // observed phases, never extrapolate through pause, stalls or a new pass.
+  const old=this.sample
+  const gap=old?t-old.t:Infinity
+  let phase=value
+  if(old&&gap<180&&value>=old.value&&value-old.value<.012){
+   // Follow the audio clock one packet behind. Correct IPC jitter gradually
+   // and stop on the last received position when the clock stops.
+   const ahead=(value-old.phase)*PASS*1000
+   const speed=Math.min(1.2,Math.max(.8,1+(ahead-48)*.005))
+   phase=Math.min(value,old.phase+speed*gap/(PASS*1000))
+  }
+  this.sample={t,value,phase}
+  return phase
+ }
+ draw(t,scene,art,value,project){
+  const {width:w,height:h}=this.fx,track=tracks[scene.style]
+  if(!track||!w||!h||!art.plates||!Number.isFinite(value)){this.clear();return}
+  const moving=value>0&&value<1
+  const phase=moving?this.phase(t,value):0
+  if(!moving)this.sample=undefined
+  const resized=w!==this.w||h!==this.h
+  if(this.el){
+   const opacity=document.body.dataset.view==='settings'?'0.26':'1'
+   if(this.el.style.opacity!==opacity)this.el.style.opacity=opacity
+   if(!resized&&phase===this.lastPhase)return
+   if(!resized&&moving&&t-this.lastTick<1000/60-.5)return
+  }
+  const start=performance.now()
+  const [left,top]=project(0,0),[right,bottom]=project(1,1)
+  const ys=track.knots.map(p=>p[2])
+  const roof=Math.min(...ys)-((track.engine||scene.style==='guzheng')?40:14)
+  const y0=Math.max(0,Math.floor(top+roof*(bottom-top)/326))
+  const y1=Math.min(h,Math.ceil(top+(Math.max(...ys)+3)*(bottom-top)/326))
+  if(y1<=y0){this.clear();return}
+  if(!this.el){
+   const el=this.el=document.createElement('canvas')
+   el.className='rail-pass'
+   el.style.cssText='position:absolute;left:0;width:100%;pointer-events:none;transition:opacity 1.25s var(--flow,ease)'
+   el.style.opacity=document.body.dataset.view==='settings'?'0.26':'1'
+   this.fx.before(el)
+  }
+  const el=this.el
+  if(resized||el.width!==w||el.height!==y1-y0||this.lastPhase===undefined){
+   this.w=w;this.h=h;el.width=w;el.height=y1-y0
+   el.style.top=(100*y0/h)+'%';el.style.height=(100*(y1-y0)/h)+'%'
+  }
+  const c=el.getContext('2d')
+  c.clearRect(0,0,w,el.height)
+  c.save();c.translate(0,-y0);c.beginPath()
+  scene.opening.forEach(([x,y],i)=>i?c.lineTo(...project(x,y)):c.moveTo(...project(x,y)))
+  c.closePath();c.clip()
+  drawRail(c,art,scene,phase,left,top,right-left,bottom-top)
+  c.globalCompositeOperation='destination-out'
+  c.drawImage(art.occlusion,left,top,right-left,bottom-top);c.restore()
+  this.lastPhase=phase
+  const interval=1000/60
+  this.lastTick=this.lastTick===undefined||t-this.lastTick>2*interval?t:this.lastTick+interval
+  el.dataset.frames=String(++this.frames)
+  const ms=performance.now()-start;this.cost+=ms;this.maxMs=Math.max(this.maxMs,ms)
+ }
 }

@@ -21,7 +21,7 @@ for(const solo of [true,false]){
  for(const file of files){
   const bytes=asar.extractFile(arc,path.normalize(file))
   check(file,bytes)
-  if(file==='package.json')assert.equal(JSON.parse(bytes).version,version)
+  if(file==='package.json'){assert.equal(JSON.parse(bytes).version,version);assert.equal(JSON.parse(bytes).buildNumber,Number(fs.readFileSync('BUILD','utf8')))}
   if(!solo)assert(!/^server\/|^scripts\/|^ui\/|^backend\/|runtime-spec|worker\.py/.test(file),file)
   if(/^desktop\/|^ui\//.test(file))assert(bytes.equals(fs.readFileSync((solo&&!require('./form-files.cjs').includes(file)?'solo/':'')+file)),file)
   if(!solo&&/^web\/.*\.(?:js|html|css)$/.test(file)&&file!=='web/catalog.js')assert(bytes.equals(fs.readFileSync('ui/'+file.slice(4))),file)

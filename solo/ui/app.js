@@ -24,7 +24,7 @@ let preferences={};try{preferences=JSON.parse(localStorage.getItem('room-prefere
 let management;
 const migrated=migrateScene(preferences);
 const followPlace=locationSelector();
-let requested,sceneTimer,layersReady=false;
+let requested,sceneTimer,layersReady=false,sceneAsleep=false;
 initializeFraming(SCENES);
 let state,toastTimer,weatherMode=preferences.weather||'auto',sceneMode=preferences.scene||'auto',sceneToken=0,currentScene;
 const save=()=>localStorage.setItem('room-preferences',JSON.stringify(preferences));
@@ -58,6 +58,23 @@ function renderPlayback(){
 function setLayer(id,value){
  layers.set(id,value);preferences.layers=Object.fromEntries(layers);save();audio.layer(id,value).catch(e=>{if(layers.get(id)!==value)return;layers.set(id,0);preferences.layers=Object.fromEntries(layers);save();toast(e.message);drawLayers();updateScene();});drawLayers();updateScene();
 }
+function releasePainting(art){
+ art.remove();
+ for(const layer of [art,...(art.plates||[]),art.occlusion]){
+  if(layer instanceof HTMLCanvasElement)layer.width=layer.height=0;
+ }
+ if(art instanceof HTMLImageElement)art.removeAttribute('src');
+ art.plates=art.occlusion=art.railTexture=null;
+}
+function sleepScene(sleep){
+ if(sceneAsleep===sleep)return;
+ sceneAsleep=sleep;
+ // Invalidate pending decodes. Selection still follows track, weather and time.
+ ++sceneToken;requested=null;
+ canvas.sleep(sleep);
+ if(sleep)$('wallpaper-stack').querySelectorAll('.wallpaper').forEach(releasePainting);
+ updateScene();
+}
 async function updateScene(force=false){
  if(!layersReady)return;
  const now=Date.now(),hour=new Date(now).getHours();
@@ -69,11 +86,18 @@ async function updateScene(force=false){
  clearTimeout(sceneTimer);
  if(selected.nextAt)sceneTimer=setTimeout(updateScene,Math.max(1,selected.nextAt-now));
  const mode=sceneMode==='auto'?chooseScene({hour,dominant:selected.active,weather:weather(),style,environment,period,manual}):sceneMode;
+ if(sceneAsleep){
+  if(currentScene!==mode){
+   currentScene=mode;
+   audio.railStyle=SCENES[mode].style;audio.layers.get('train')?.source.style?.(audio.railStyle);
+  }
+  return;
+ }
  if(mode===requested)return;
  requested=mode;
  const token=++sceneToken;
  const stack=$('wallpaper-stack');
- if(mode===currentScene){
+ if(mode===currentScene&&stack.querySelector('.wallpaper.selected')){
   requested=null;
   setClock(stack.querySelector('.selected'));
   return;
@@ -84,12 +108,12 @@ async function updateScene(force=false){
   if(token!==sceneToken)return;
   requested=null;
   toast('窗景加载失败，暂时保留当前画面。');
-  if(currentScene)return;
+  if(stack.querySelector('.wallpaper.selected'))return;
   const fallback=chooseScene({hour:12,style,manual:true});
   if(fallback===mode)return;
   try{image=await paintScene(SCENES[fallback]);image.dataset.scene=fallback;}catch{return;}
  }
- if(token!==sceneToken)return;
+ if(token!==sceneToken){releasePainting(image);return;}
  requested=null;
  const actual=image.dataset.scene||mode;
  image.className='wallpaper';image.dataset.scene=actual;image.alt='';
@@ -227,7 +251,7 @@ document.addEventListener('dblclick',e=>{if(e.target.closest('button,input,texta
 
 import {linkForms} from './forms.js';
 linkForms(audio,()=>({
- scene:currentScene,weather:weatherMode,effects:preferences.effects!==false,reduced:canvas.reduced,
+ scene:currentScene,weather:weatherMode,effects:preferences.effects!==false,reduced:canvas.throttled,
  styles:miniStyles.map(({id,name,disabled})=>({id,name,disabled})),
  sounds:(state?.ambience||[]).map(({id,name})=>({id,name:sceneNames[id]?.[0]||name||id,level:layers.get(id)||0}))
 }),(key,id,level)=>{
@@ -235,4 +259,4 @@ linkForms(audio,()=>({
   selectStyle(id);selectors.style?.setValue(id);
  }
  if(key==='layer'&&state?.ambience.some(s=>s.id===id)&&Number.isFinite(level))setLayer(id,Math.max(0,Math.min(1,level)));
-});
+},sleepScene);

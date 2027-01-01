@@ -1,3 +1,5 @@
+import {drawSpectrum} from './spectrum.js'
+import {setupWidget,decorateWidget,widgetTransition} from './widget.js'
 import {switches,icon} from './forms.js'
 import {paintScene,setClock} from './painting.js'
 import {RoomAtmosphere} from './room-atmosphere.js'
@@ -45,25 +47,20 @@ function updateSpeaker(value){
  const key=value<=0?'speakerMute':value<=52?'speakerLow':'speakerHigh'
  if(mode==='island'&&key!==lastSpeaker){
   lastSpeaker=key
-  glyph($('#speaker'),key);glyph(back,key)
+  glyph($('#speaker'),key)
  }
 }
-let bars,previousFrame=0
-const levels=new Float32Array(9)
+const fft=$('#bands canvas'),graph=fft.getContext('2d')
+const daylight=matchMedia('(prefers-color-scheme: light)')
+let levels,previousFrame=0
 function spectrum(now){
- if(data&&!document.hidden&&page==='rest'&&now-previousFrame>=32){
-  const dt=Math.min(.15,(now-previousFrame)/1000)
+ if(data&&!document.hidden&&(mode==='widget'||page==='rest')&&now-previousFrame>=1000/24){
+  const dt=Math.min(.07,(now-previousFrame)/1000)
   previousFrame=now
-  for(let i=0;i<9;i++){
-   const lo=Math.floor(i*22/9),hi=Math.floor((i+1)*22/9)
-   const target=Math.max(...data.bands.slice(lo,hi))**1.35
-   levels[i]+=(target-levels[i])*(1-Math.exp(-dt*(target>levels[i]?9.5:4.8)))
-   bars[i].style.height=(2+19*levels[i])+'px'
-  }
+  drawSpectrum(graph,levels,data.bands,dt,mode==='island'&&daylight.matches)
  }
- requestAnimationFrame(spectrum)
+ if(mode==='widget')requestAnimationFrame(spectrum)
 }
-const createBars=count=>Array.from({length:count},()=>$('#bands').appendChild(document.createElement('i')))
 function button(parent,name,label,fn){
  const b=document.createElement('button')
  b.type='button';b.className='glass'
@@ -80,9 +77,19 @@ button($('#controls'),'style','曲风选择',()=>show('styles'))
 button($('#controls'),'speaker','音乐音量',()=>show('level'))
 const back=button($('#level'),'back','返回播放控制',()=>show('controls'))
 $('#level').prepend(back)
-$('#bands').onclick=()=>show('switches')
-avatar.onclick=()=>{if(!dragged)show(page==='rest'?'controls':'rest');dragged=false}
-const stages={rest:['avatar','bands'],controls:['avatar','controls'],styles:['styles'],level:['level'],switches:['avatar','switches']}
+let leaveTimer
+function recall(){
+ if(mode==='island'&&page==='rest'){trigger=$('#bands');show('switches');trigger=null}
+}
+$('#bands').onpointerenter=recall
+$('#bands').onclick=recall
+root.onpointerenter=()=>clearTimeout(leaveTimer)
+root.onpointerleave=()=>{
+ clearTimeout(leaveTimer)
+ leaveTimer=setTimeout(()=>{if(page==='switches')show('rest')},160)
+}
+avatar.onclick=()=>{if(!dragged)show(page==='rest'||page==='level'?'controls':'rest');dragged=false}
+const stages={rest:['avatar','bands'],controls:['avatar','controls','level'],styles:['styles'],level:['avatar','level'],switches:['avatar','switches']}
 const liquid =
     'linear(0,0.0337,0.0844,0.1419,0.2026,0.2641,0.3251,0.3843,0.4412,0.495,' +
     '0.5457,0.5929,0.6365,0.6767,0.7135,0.7469,0.7772,0.8046,0.8291,0.8511,' +
@@ -91,14 +98,18 @@ const liquid =
 let shrink,cleanup,span=144,trigger
 const quiet=()=>data?.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches
 const center=node=>{const r=node.getBoundingClientRect();return r.left+r.width/2}
-const leaves=el=>el.matches('button')?[el]:Array.from(el.querySelectorAll('button,label'))
+const leaves=el=>el.matches('button,#level')?[el]:Array.from(el.querySelectorAll('button,label'))
 root.addEventListener('click',e=>{
  trigger=e.target.closest('button')
  setTimeout(()=>{trigger=null},0)
 },true)
 function morph(next,ids){
  const animate=next!==page&&!quiet()
+ const recallLayer=next==='switches'||page==='switches'
  const origin=center(trigger||avatar)
+ const volume=$('#level'),slider=volume.querySelector('label'),speaker=$('#speaker')
+ const sliding=page==='level'&&next==='controls'||page==='controls'&&next==='level'
+ const previousWidth=volume.getBoundingClientRect().width
  const old=new Map(),out=[]
  const rail=$('#rail'),railBefore=rail.getBoundingClientRect()
  for(const el of root.children){
@@ -116,6 +127,7 @@ function morph(next,ids){
   el.classList.toggle('present',active)
  }
  page=next;root.dataset.stage=next
+ slider.inert=next!=='level';speaker.inert=next!=='controls'
  const width=root.offsetWidth
  clearTimeout(cleanup)
  cleanup=setTimeout(()=>{
@@ -137,14 +149,29 @@ function morph(next,ids){
   el.classList.add('leaving')
   el.style.left=(r.left-root.offsetLeft)+'px';el.style.width=r.width+'px'
   for(const n of leaves(el)){
+   if(recallLayer){
+    flow(n,[{opacity:1,scale:'1',filter:'blur(0px)'},{opacity:0,scale:'1.32',filter:'blur(7px)'}],700)
+    continue
+   }
    const dx=origin-old.get(n)
    flow(n,[{opacity:1,translate:'0 0',scale:'1'},{opacity:0,translate:dx+'px 0',scale:'.16 .35'}],700,Math.max(0,40-Math.abs(dx)*.12))
   }
  }
  for(const id of ids)for(const n of leaves($('#'+id))){
-  const speaker=n===back?$('#speaker'):n.id==='speaker'?back:null
-  const retained=old.has(n)||old.has(speaker)
-  const dx=(old.get(n)??old.get(speaker)??origin)-center(n)
+  if(n===volume&&sliding){
+   const opening=next==='level'
+   flow(volume,[{width:previousWidth+'px'},{width:volume.offsetWidth+'px'}],opening?920:700)
+   const fade=[{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(4px)'}]
+   flow(opening?speaker:slider,fade,350)
+   flow(opening?slider:speaker,fade.slice().reverse(),550,opening?130:180)
+   continue
+  }
+  const retained=old.has(n)
+  if(recallLayer&&!retained){
+   flow(n,[{opacity:0,scale:'1.36',filter:'blur(8px)'},{opacity:1,scale:'1',filter:'blur(0px)'}],900)
+   continue
+  }
+  const dx=(old.get(n)??origin)-center(n)
   if(retained&&Math.abs(dx)<.1)continue
   flow(n,[{opacity:retained?1:0,translate:dx+'px 0',scale:retained?'1':'.16 .35'},
           {opacity:1,scale:'1.035 .975',offset:.75},{opacity:1,translate:'0 0',scale:'1'}],
@@ -166,25 +193,19 @@ function show(next){
  const ids=mode==='island'?stages[next]:['switches','controls','info','bands',...next==='controls'?[]:[next]]
  if(mode==='island'){
   avatar.setAttribute('aria-expanded',String(next!=='rest'))
-  avatar.setAttribute('aria-label',next==='rest'?'展开播放控制':'收起控制')
+  avatar.setAttribute('aria-label',next==='level'?'返回播放控制':next==='rest'?'展开播放控制':'收起控制')
+  avatar.title=avatar.getAttribute('aria-label')+' · 左右拖动'
   return morph(next,ids)
  }
  const prior=page
  page=next;root.dataset.stage=next
  for(const el of root.children){
   if(el.id==='rail')continue
-  const active=ids.includes(el.id),retained=el.classList.contains('present')
+  const active=ids.includes(el.id)
   el.inert=!active
   el.classList.toggle('present',active)
-  if(active&&!retained&&prior!==next&&!data?.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const nodes=el.matches('button')?[el]:el.querySelectorAll('button,label')
-   nodes.forEach((node,i)=>{
-    node.getAnimations().filter(a=>a.id==='droplet').forEach(a=>a.cancel())
-    node.animate([{opacity:0,scale:'.38 .72',translate:'-8px 0'},{opacity:1,scale:'1.07 .93',translate:'0 0',offset:.58,easing:'cubic-bezier(.3,0,.18,1)'},{scale:'.99 1.015',offset:.82},{scale:'1'}],
-     {id:'droplet',fill:'backwards',duration:345,delay:52+Math.min(i,7)*17,easing:'cubic-bezier(.23,.57,.25,1)'})
-   })
-  }
  }
+ widgetTransition(next,prior)
 }
 function resize(){
  const scale=Math.min(1,1440/innerWidth)
@@ -194,9 +215,12 @@ function setup(type){
  mode=type;document.body.className=type;document.body.hidden=false
  switches($('#switches'),type,v=>control('switch',v))
  for(const b of $('#switches').children)b.classList.add('glass')
- bars=createBars(type==='widget'?22:9)
+ levels=new Float32Array(type==='widget'?22:9)
+ fft.width=type==='widget'?166:66;fft.height=22
+ if(mode==='widget')requestAnimationFrame(spectrum)
  if(type==='widget'){
   button($('#controls'),'mix','环境声',()=>show('ambience'))
+  setupWidget()
   $('#bands').disabled=true
   $('#bands').removeAttribute('title')
   $('#bands').setAttribute('aria-label','频谱')
@@ -212,10 +236,14 @@ function setup(type){
   setInterval(()=>{const art=$('.wallpaper');if(art)setClock(art)},60000)
  }else{
   $('#ambience').remove()
+  back.remove()
+  $('#level').prepend($('#speaker'))
+  $('#speaker').classList.remove('glass')
+  $('#level label').classList.remove('glass')
+  $('#level').classList.add('glass')
   $('#bands').classList.remove('glass')
   $('#style').innerHTML=taskbarIcon('styles')
   $('#next').innerHTML=taskbarIcon('next')
-  requestAnimationFrame(spectrum)
   avatar.onpointerdown=e=>{
    dragged=false;dragX=e.screenX;avatar.setPointerCapture(e.pointerId);control('grab')
   }
@@ -241,11 +269,16 @@ async function changeScene(key,custom){
   fx.before(art)
   room.setScene(custom?{custom:true}:scene,art)
   old?.remove()
- }else{
-  const ctx=face.getContext('2d'),[x,y]=custom?[.5,.5]:scene.focus
-  const size=Math.min(art.width,art.height)*.34
-  ctx.drawImage(art,x*art.width-size/2,y*art.height-size/2,size,size,0,0,112,112)
  }
+}
+let currentPortrait
+function avatarImage(src){
+ const photo=new Image()
+ currentPortrait=photo
+ photo.onload=()=>{
+  if(photo===currentPortrait)face.getContext('2d').drawImage(photo,0,0,112,112)
+ }
+ photo.src=src
 }
 const shortNames={lofi:'咖啡',ambient:'云间',daily_piano:'城市',anime_daily:'放学',orchestral:'庭院',guzheng:'听泉',guitar:'木色',winterlake:'冬湖'}
 function choices(s){
@@ -291,12 +324,13 @@ function choices(s){
 $('#layer').oninput=e=>control('layer',selectedSound,+e.target.value/100)
 $('#volume').oninput=e=>{control('volume',+e.target.value);$('output').value=e.target.value+'%'}
 
-const stamp=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
+const stamp=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')
 function render(s){
  if(room&&s.reduced&&!data?.reduced)room.clear()
  data=s
  const key=s.scene||DEFAULT_SCENE
- if(key!==sceneKey){
+ if(mode==='island'&&s.portrait)avatarImage(s.portrait)
+ if(mode==='widget'&&key!==sceneKey){
   sceneKey=key
   changeScene(key,s.custom).catch(()=>{
    if(key===sceneKey&&key!==DEFAULT_SCENE){
@@ -311,16 +345,26 @@ function render(s){
   if(mode==='island')glyph(play,key);else play.innerHTML=icon(key)
   play.title=s.playing?'暂停':'播放';play.setAttribute('aria-label',play.title)
  }
+ if(mode==='island')spectrum(performance.now())
+ if(mode==='widget'){
  $('#title').textContent=s.title
  $('#status').textContent=s.status
  $('time').textContent=stamp(s.time)+'  /  '+stamp(s.duration)
+ }
  $('#rail div').style.transform='scaleX('+Math.min(1,s.time/(s.duration||1))+')'
  updateSpeaker(+$('#volume').value)
- if(mode==='widget')bars.forEach((b,i)=>b.style.height=(2+Math.round(19*s.bands[i]**1.5))+'px')
  choices(s)
+ if(mode==='widget')decorateWidget(s)
 }
 listen((event,value)=>{
  if(event==='init')setup(value)
+ if(event==='layout'){
+  for(const b of $('#switches').children){
+   const id=b.dataset.form,active=id==='island'?value.island:value.primary===id
+   b.setAttribute('aria-pressed',String(active))
+   if(mode==='island'){b.title=(active?'隐藏':'显示')+(id==='full'?'完整播放器':'悬浮小播放器');b.setAttribute('aria-label',b.title)}
+  }
+ }
  if(event==='frame'&&mode)render(value)
 })
 window.addEventListener('keydown',e=>{

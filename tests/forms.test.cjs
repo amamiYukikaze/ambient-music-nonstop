@@ -49,29 +49,30 @@ test('Right edge is stable through every width after dragging and switching form
  const edge=()=>context.last.bounds.x+context.last.shape[0].x+context.last.shape[0].width
  for(const dx of [65,-8000,8000,-500]){
   const right=Math.max(-1920+414,Math.min(0,edge()+dx))
-  l['forms:control']('grab');cursor.x+=dx;l['forms:control']('move');l['forms:control']('release')
+  l['forms:dock']('grab');cursor.x+=dx;l['forms:dock']('move');l['forms:dock']('release')
   for(const w of [144,224,414,224,242,224,144]){
-   l['forms:control']('width',w)
+   l['forms:dock']('width',w)
    assert.equal(edge(),right);assert.equal(context.last.shape[0].width,w)
   }
-  l['forms:switch']('full');l['forms:switch']('island');await Promise.resolve()
+  l['forms:switch']('island');l['forms:switch']('island');await Promise.resolve()
   assert.equal(edge(),right)
  }
 })
-test('One persistent audio owner, only one remote, horizontal drag, recover from closing or losing remote',async()=>{
+test('One persistent audio owner, independent remotes, horizontal drag, recover from closing or losing remote',async()=>{
  const {owner,listeners:l,context,cursor,actions}=harness()
  l['forms:switch']('widget');await Promise.resolve()
  const first=context.last
  assert(!owner.visible&&first.visible)
  l['forms:control']('switch','island');await Promise.resolve()
  const island=context.last
- assert(first.dead&&island.visible&&!owner.visible)
+ assert(!first.dead&&island.visible&&!owner.visible)
  const before=island.bounds,visibleLeft=before.x+island.shape[0].x
- l['forms:control']('grab');cursor.y-=300;cursor.x+=50;l['forms:control']('move')
+ l['forms:dock']('grab');cursor.y-=300;cursor.x+=50;l['forms:dock']('move')
  assert.equal(island.bounds.y,before.y);assert.equal(island.bounds.x+island.shape[0].x,visibleLeft+50)
  l['forms:control']('logout');assert(!actions.some(a=>a.includes('logout')))
  island.webContents.emit('render-process-gone')
- assert(owner.visible&&island.dead)
+ assert(!owner.visible&&island.dead&&!first.dead)
+ first.destroy();assert(owner.visible)
  l['forms:switch']('island');await Promise.resolve()
  owner.destroy();assert(context.last.dead)
 })
@@ -108,4 +109,18 @@ test('ScreenPad reserves the launcher across work area flips, negative origins a
   screen.emit('display-metrics-changed')
   assert.equal(w.bounds.x,left+40)
  }
+})
+
+test('Dock survives recalls, can stand alone and restores owner on failure',async()=>{
+ const {owner,listeners:l,context}=harness()
+ l['forms:switch']('island');await Promise.resolve()
+ const dock=context.last
+ assert(owner.visible&&dock.visible)
+ l['forms:dock']('switch','full');assert(!owner.visible&&dock.visible)
+ l['forms:dock']('switch','widget');await Promise.resolve()
+ const tile=context.last
+ assert(tile.visible&&!owner.visible&&!dock.dead)
+ l['forms:dock']('switch','full');assert(tile.dead&&owner.visible&&!dock.dead)
+ l['forms:dock']('switch','full');assert(!owner.visible)
+ dock.destroy();assert(owner.visible)
 })

@@ -25,8 +25,15 @@ function dock(display,anchor){
  return {bounds:{x:left,y:top>bottom?b.y:b.y+b.height-height,width,height}}
 }
 function install(owner,ipc,file){
+ if(app.isPackaged){
+  const {version,productName,buildNumber}=require('../package.json')
+  const label=productName+' '+version+' · Build '+buildNumber
+  app.setAboutPanelOptions({applicationName:productName,applicationVersion:version,version:'Build '+buildNumber})
+  owner.on('page-title-updated',event=>{event.preventDefault();owner.setTitle(label)})
+  owner.setTitle(label)
+ }
  const headless=app.commandLine.hasSwitch('headless')
- let mini,form='full',widget,anchor,drag,span=144
+ let tile,dockView,alone=false,widget,anchor,drag,span=144
  const notify=(...args)=>{if(!owner.isDestroyed())owner.webContents.send('forms:action',...args)}
  // Scope native commands to our own windows. Do not seize global shortcuts
  // from another app when Windows has assigned it the active media session.
@@ -44,40 +51,59 @@ function install(owner,ipc,file){
   return hasBar(d)?d:screen.getAllDisplays().find(hasBar)||screen.getPrimaryDisplay()
  }
  function shape(){
-  if(form!=='island'||!mini)return
+  const mini=dockView
+  if(!mini)return
   const {width,height}=mini.getBounds()
   const x=Math.max(0,width-span)
   mini.setShape([{x,y:0,width:Math.min(width,span),height}])
  }
  function position(){
-  if(!mini)return
-  if(form==='widget'){
+  if(tile){
+   const mini=tile
    const r=mini.getBounds(),a=panelArea(screen.getDisplayMatching(r))
    if(a){
     widget=within(r,a)
     if(Object.keys(widget).some(k=>widget[k]!==r[k]))mini.setBounds(widget)
    }
-   return
   }
-  if(form!=='island')return
+  const mini=dockView
+  if(!mini)return
   const pos=dock(taskbar(),anchor)
   anchor=pos.bounds.x+pos.bounds.width
   mini.setBounds(pos.bounds)
   shape()
  }
- function restore(){
-  if(owner.isDestroyed())return
-  if(!headless){owner.show();owner.focus()}
-  notify('form','full')
+ function publish(){
+  const primary=tile?'widget':alone?'hidden':'full'
+  notify('form',primary,!!dockView)
+  for(const view of [tile,dockView])view?.webContents.send('forms:layout',{primary,island:!!dockView})
  }
- function change(next){
-  if(!['widget','island','full'].includes(next)||next===form)return
-  const prior=mini
-  if(form==='widget')widget=prior.getBounds()
-  mini=null;drag=null;form=next
-  prior?.destroy()
-  if(next==='full')return restore()
+ function removeTile(){
+  if(!tile)return
+  widget=tile.getBounds()
+  const old=tile;tile=null;old.destroy()
+ }
+ function full(focus=true){
+  removeTile();alone=false
+  if(!headless&&!owner.isDestroyed()&&focus){
+   if(owner.isMinimized?.())owner.restore()
+   owner.show();owner.focus()
+  }
+  publish()
+ }
+ function change(next,fromDock=false){
+  if(!['widget','island','full'].includes(next))return
   const island=next==='island'
+  if(island&&dockView){dockView.destroy();return}
+  if(!island){
+   if(fromDock&&dockView&&((next==='widget'&&tile)||(next==='full'&&!tile&&!alone&&!owner.isMinimized?.()))){
+    removeTile();alone=true
+    if(!headless)owner.hide()
+    publish();return
+   }
+   if(next==='full')return full()
+   if(tile)return
+  }
   const d=island?taskbar():display(),w=d.workArea
   if(!island){
    if(!widget)widget=screen.getAllDisplays().map(panelArea).find(Boolean)
@@ -86,46 +112,63 @@ function install(owner,ipc,file){
   anchor??=w.x+Math.floor(w.width*.7)
   if(!island&&(!widget||!screen.getAllDisplays().some(({bounds:b})=>widget.x>=b.x&&widget.x<b.x+b.width&&widget.y>=b.y&&widget.y<b.y+b.height)))
    widget={width:460,height:304,x:w.x+w.width-484,y:w.y+w.height-328}
-  const view=mini=new BrowserWindow({...(island?dock(d,anchor).bounds:widget),
+  const view=new BrowserWindow({...(island?dock(d,anchor).bounds:widget),
    title:island?'栖声 · 灵动岛':'栖声 · 悬浮窗',show:false,frame:false,transparent:island,backgroundColor:island?'#00000000':'#19272b',
    resizable:!island,movable:!island,maximizable:false,minimizable:false,fullscreenable:false,
    minWidth:island?1:236,minHeight:island?1:145,hasShadow:!island,skipTaskbar:island,autoHideMenuBar:true,
    webPreferences:{preload:path.join(__dirname,'forms-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,partition:'roostone-mini'}})
+  if(island){dockView=view;span=144}else tile=view
   view.setAlwaysOnTop(true,island?'screen-saver':'floating')
   secureWindow(view,file)
   mediaKeys(view)
-  view.on('closed',()=>{if(view===mini){mini=null;form='full';restore()}})
-  view.webContents.once('render-process-gone',()=>{if(view===mini)view.destroy()})
+  const current=()=>view===(island?dockView:tile)
+  view.on('closed',()=>{
+   if(!current())return
+   if(island){dockView=null;drag=null}
+   else tile=null
+   if(!island||alone)full()
+   else publish()
+  })
+  view.webContents.once('render-process-gone',()=>{if(current())view.destroy()})
   view.loadFile(file).then(()=>{
-   if(mini!==view)return
-   span=144
+   if(!current())return
    view.webContents.send('forms:init',next)
-   position()
-   notify('form',next)
-   if(!headless){owner.hide();view.showInactive()}
-  }).catch(()=>{if(view===mini)view.destroy()})
+   if(!island)alone=false
+   position();publish()
+   if(!headless){if(!island)owner.hide();view.showInactive()}
+  }).catch(()=>{if(current())view.destroy()})
  }
  ipc.on('forms:switch',(_,name)=>change(name))
- ipc.on('forms:state',(_,data)=>mini?.webContents.send('forms:frame',data))
- const external=trustedHandlers(ipcMain,()=>mini,file)
- external.on('forms:control',(_,action,v,level)=>{
-  if(action==='switch')return change(v)
-  if(action==='layer'&&form!=='widget')return
-  if(['play','next','style','layer','volume'].includes(action))return notify(action,v,level)
-  if(form!=='island')return
-  if(action==='width'&&Number.isFinite(v)){span=clamp(Math.ceil(v),144,414);shape()}
-  if(action==='grab')drag={x:screen.getCursorScreenPoint().x,anchor}
-  if(action==='release')drag=null
-  if(action==='move'&&drag){
-   anchor=drag.anchor+screen.getCursorScreenPoint().x-drag.x
-   position()
-  }
+ ipc.on('forms:state',(_,data)=>{
+  for(const view of [tile,dockView])view?.webContents.send('forms:frame',data)
  })
+ // Distinct channels retain the exact sender, main frame and file checks for each window.
+ for(const island of [false,true]){
+  const external=trustedHandlers(ipcMain,()=>island?dockView:tile,file)
+  external.on(island?'forms:dock':'forms:control',(_,action,v,level)=>{
+   if(!(island?dockView:tile))return
+   if(action==='switch')return change(v,island)
+   if(action==='layer'&&island)return
+   if(['play','next','style','layer','volume'].includes(action))return notify(action,v,level)
+   if(!island)return
+   if(action==='width'&&Number.isFinite(v)){span=clamp(Math.ceil(v),144,414);shape()}
+   if(action==='grab')drag={x:screen.getCursorScreenPoint().x,anchor}
+   if(action==='release')drag=null
+   if(action==='move'&&drag){
+    anchor=drag.anchor+screen.getCursorScreenPoint().x-drag.x
+    position()
+   }
+  })
+ }
+ function dispose(){
+  const old=dockView;dockView=null;drag=null;alone=false
+  old?.destroy();removeTile()
+ }
  screen.on('display-metrics-changed',position)
  screen.on('display-removed',position)
- owner.webContents.on('render-process-gone',()=>{if(mini)change('full')})
- owner.on('show',()=>{if(mini)change('full')})
- owner.on('closed',()=>{screen.off('display-metrics-changed',position);screen.off('display-removed',position);const last=mini;mini=null;last?.destroy()})
- owner.webContents.on('did-start-loading',()=>{if(mini)change('full')})
+ owner.webContents.on('render-process-gone',()=>{dispose();full()})
+ owner.on('show',()=>{if(tile||alone)full(false)})
+ owner.on('closed',()=>{screen.off('display-metrics-changed',position);screen.off('display-removed',position);dispose()})
+ owner.webContents.on('did-start-loading',()=>{if(tile||dockView){dispose();full()}})
 }
 module.exports={install,dock,panelArea}
