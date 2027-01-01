@@ -17,6 +17,9 @@ export function setupWidget(){
  const clock=document.createElement('div'),quote=document.createElement('p')
  clock.id='clock';quote.id='room-quote'
  byId('info').prepend(clock,quote)
+ const subtitle=document.createElement('span')
+ subtitle.id='track-info'
+ byId('title').after(subtitle)
  const update=roomClock(clock)
  setInterval(update,1000)
  for(const [id,key] of Object.entries(anchors)){
@@ -29,6 +32,8 @@ export function setupWidget(){
 export function decorateWidget(s){
  const quote=s.quote||SCENES[s.scene]?.quotes?.[0]||SCENES[DEFAULT_SCENE].quotes[0]
  if(byId('room-quote').textContent!==quote)byId('room-quote').textContent=quote
+ const subtitle=s.trackInfo||s.styles.find(style=>style.id===s.style)?.subtitle||''
+ if(byId('track-info').textContent!==subtitle)byId('track-info').textContent=subtitle
  let changed=false
  for(const id of ['styles','sounds']){
   for(const b of byId(id).children){
@@ -47,60 +52,89 @@ export function decorateWidget(s){
  if(changed)layout()
 }
 
-// Anchor above the actual transport, even when it is vertically centred on a second screen.
+// Search the actual space above the transport. Keep full-sized circles
+// where they fit, then short labelled pills, then scroll only the grid.
+export function fitGrid(count,width,height){
+ let columns=1,diameter=0,score=-Infinity
+ for(let c=1;c<=count;c++){
+  const rows=Math.ceil(count/c)
+  const size=Math.floor(Math.min(82,(width+7)/c-7,(height-1)/rows-7))
+  const rank=size-(rows*c-count)*1.5-Math.abs(Math.log((c/rows)/(width/height)))*4
+  if(size>=59&&rank>score){diameter=size;columns=c;score=rank}
+ }
+ if(diameter)return {columns,width:diameter,height:diameter,gap:7,scroll:false}
+ const gap=4
+ const rows=Math.max(1,Math.floor(height/30))
+ const capacity=Math.max(1,Math.floor((width+gap)/70))
+ columns=Math.min(count,capacity,Math.max(Math.ceil(count/rows),Math.floor(width/98)))
+ const scroll=Math.ceil(count/columns)>rows
+ if(scroll)columns=Math.max(1,Math.floor((width-12+gap)/70))
+ return {columns,width:Math.min(97,Math.floor((width-(scroll?12:0)+gap)/columns)-gap),height:26,gap,scroll}
+}
 function layout(){
+ // Read all geometry before touching any animated node.
  const controls=byId('controls').getBoundingClientRect()
- const top=controls.top-8
- const width=Math.min(innerWidth-controls.left*2,600)
- const room=Math.max(32,top-7)
- for(const id of Object.keys(anchors)){
+ const top=controls.top-7
+ const width=Math.floor(innerWidth-controls.left*2)
+ const room=Math.max(30,Math.floor(top-6))
+ const targets=Object.entries(anchors).map(([id,key])=>[id,byId(key).getBoundingClientRect()])
+ for(const [id,trigger] of targets){
   const panel=byId(id)
-  panel.style.bottom=(innerHeight-top)+'px'
-  if(id==='level')continue
-  const grid=id==='styles'?panel:byId('sounds')
-  const n=grid.children.length
-  if(!n)continue
-  const height=room-(id==='styles'?0:40)
-  let columns=1,diameter=0
-  for(let c=1;c<=Math.min(n,id==='styles'?5:8);c++){
-   const rows=Math.ceil(n/c)
-   const size=Math.floor(Math.min(92,(width-8)/c-8,(height-8)/rows-8))
-   if(size>diameter){diameter=size;columns=c}
+  let extent=Math.min(width,310)
+  if(id!=='level'){
+   const grid=id==='styles'?panel:byId('sounds')
+   const n=grid.children.length
+   if(!n)continue
+   const height=Math.max(30,room-(id==='styles'?0:33))
+   const slot=fitGrid(n,width,height)
+   grid.classList.toggle('compact',slot.height===26)
+   grid.classList.toggle('scrollable',slot.scroll)
+   grid.style.gridTemplateColumns='repeat('+slot.columns+', '+slot.width+'px)'
+   grid.style.setProperty('--cell',slot.height+'px')
+   grid.style.gap=slot.gap+'px'
+   grid.style.maxHeight=height+'px'
+   extent=slot.scroll?width:slot.columns*(slot.width+slot.gap)-slot.gap
   }
-  const compact=diameter<59
-  if(compact)columns=Math.max(1,Math.min(n,Math.floor((width-6)/68)))
-  const gap=compact?4:8
-  const item=compact?Math.min(100,Math.floor((width-6)/columns)-gap):diameter
-  grid.classList.toggle('compact',compact)
-  grid.style.gridTemplateColumns='repeat('+columns+', '+item+'px)'
-  grid.style.setProperty('--cell',compact?'27px':item+'px')
-  grid.style.gap=gap+'px'
-  grid.style.maxHeight=height+'px'
-  panel.style.width=Math.min(width,columns*(item+gap)+(compact?6:8))+'px'
-  grid.classList.toggle('scrollable',grid.scrollHeight>grid.clientHeight)
+  const cx=trigger.left+trigger.width/2
+  const left=Math.max(controls.left,Math.min(innerWidth-controls.left-extent,cx-extent/2))
+  panel.style.width=extent+'px'
+  panel.style.left=left+'px'
+  panel.style.bottom=(innerHeight-top)+'px'
+  panel.style.transformOrigin=(cx-left)+'px calc(100% + '+(trigger.top+trigger.height/2-top)+'px)'
  }
 }
 
+// One composited surface instead of measuring and animating 13 moving blur
+// filters. Interrupted transitions reverse in place, never flashing a grid.
+const flights=new WeakMap()
 export function widgetTransition(next,prior){
  for(const [id,key] of Object.entries(anchors)){
   const trigger=byId(key),panel=byId(id),open=id===next
   trigger.setAttribute('aria-expanded',String(open))
   if(id!==prior&&!open||next===prior)continue
-  const buttons=[...panel.querySelectorAll('button:not(#back),label')]
-  for(const b of buttons)for(const a of b.getAnimations())if(a.id==='widget-orbit')a.cancel()
-  if(document.body.classList.contains('reduced')||matchMedia('(prefers-reduced-motion: reduce)').matches)continue
-  const a=trigger.getBoundingClientRect()
-  buttons.forEach((b,i)=>{
-   const r=b.getBoundingClientRect()
-   const dx=a.left+a.width/2-r.left-r.width/2,dy=a.top+a.height/2-r.top-r.height/2
-   const collapsed={opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.45)'}
-   const expanded={opacity:1,transform:'translate(0,0) scale(1)'}
-   b.animate(open?[collapsed,expanded]:[expanded,collapsed],{
-    id:'widget-orbit',duration:open?1050:550,delay:open?Math.min(i,8)*38:Math.max(0,9-i)*18,
-    easing:open?spring:'cubic-bezier(.2,.75,.25,1)',fill:open?'backwards':'both',composite:'replace'
-   })
+  const active=flights.get(panel)
+  if(document.body.classList.contains('reduced')||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   active?.cancel()
+   continue
+  }
+  if(active?.playState==='running'){
+   active.updatePlaybackRate((open?1:-1.6)*(active.effect.getTiming().duration===720?1:-.625))
+   continue
+  }
+  active?.cancel()
+  const collapsed={opacity:0,transform:'scale(.35)'}
+  const expanded={opacity:1,transform:'scale(1)'}
+  const a=panel.animate(open?[collapsed,expanded]:[expanded,collapsed],{
+   id:'widget-orbit',duration:open?720:450,
+   easing:open?spring:'cubic-bezier(.22,.76,.28,1)',fill:'both'
   })
+  flights.set(panel,a)
+  a.onfinish=()=>{
+   if(flights.get(panel)!==a)return
+   if(panel.classList.contains('present')){
+    flights.delete(panel)
+    a.cancel()
+   }
+  }
  }
 }
-
-

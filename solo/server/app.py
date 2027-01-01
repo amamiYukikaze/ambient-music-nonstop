@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ConfigDict
 from .config import DATA, PROJECT, STYLES, STYLE_MAP, safe_path
 from .database import initialize, settings, connection, rows
-from .library import tracks, choose, start_play, ping_play, retire
+from .library import tracks, choose, start_play, ping_play, retire, like_track
 from .queue import Producer, enqueue, refill_plan
 from .models import MODELS
 from .migration import manager as migration
@@ -148,6 +148,17 @@ def play(request:PlayRequest):
 
 @app.post('/plays/{session_id}')
 def ping(session_id:str,request:PingRequest):return ping_play(session_id,**request.model_dump())
+
+
+class LikeRequest(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    liked:bool=Field(strict=True)
+
+
+@app.post('/tracks/{track_id}/like')
+def like(track_id:str,request:LikeRequest):
+    try:return like_track(track_id, request.liked)
+    except ValueError:raise HTTPException(404,'Track unavailable')
 
 
 @app.delete('/tracks/{track_id}')

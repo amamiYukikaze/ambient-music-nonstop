@@ -88,3 +88,14 @@ def cap_sql(table, field):
         return ":cap"
     return f"""COALESCE((SELECT cap FROM pilot_member WHERE tid=t.id),(SELECT cp.play_limit FROM {table} i LEFT JOIN cohort_play_policy cp ON
            i.style=cp.style AND i.pool=cp.pool AND i.{field}=cp.batch WHERE i.tid=t.id),:cap)"""
+
+
+def liked(db, uid, tid):
+    return bool(db.execute(
+        "SELECT 1 FROM listener_likes WHERE uid=? AND tid=?", (uid, tid)
+    ).fetchone())
+
+
+def allowance(db, uid, tid, base):
+    # The immutable cohort stamp is always the base, never an already doubled limit.
+    return base * (1 + int(liked(db, uid, tid)))

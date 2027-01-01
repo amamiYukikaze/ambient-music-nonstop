@@ -37,6 +37,7 @@ def initialize(recover=True):
           path TEXT NOT NULL, duration REAL NOT NULL, bytes INTEGER NOT NULL,
           plays INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'ready',
           created TEXT NOT NULL, metadata TEXT NOT NULL, embedding BLOB, fingerprint BLOB);
+        CREATE TABLE IF NOT EXISTS track_likes(track_id TEXT PRIMARY KEY);
         CREATE INDEX IF NOT EXISTS tracks_pool ON tracks(status,style);
         CREATE INDEX IF NOT EXISTS tracks_created ON tracks(created DESC);
         CREATE INDEX IF NOT EXISTS tracks_sha256 ON tracks(json_extract(metadata,'$.qc.final.sha256'));

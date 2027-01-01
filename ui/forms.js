@@ -117,6 +117,7 @@ export function linkForms(audio,read,action,suspend=()=>{}){
    title:document.getElementById('track-title').textContent,
    status:document.getElementById('play-status').textContent,
    volume:+document.getElementById('music-volume').value,
+   trackInfo:document.getElementById('track-info')?.textContent||'',
    quote:document.getElementById('room-quote')?.textContent||'',bands:sampleBands(audio,bins,widget?64:9)})
  }
  bridge.listen((key,v,n)=>{

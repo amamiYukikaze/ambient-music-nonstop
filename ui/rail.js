@@ -10,6 +10,27 @@ const tracks={
  orchestral:{knots:[[0,349,208,6],[.5,190,209,7],[1,0,210,8]],side:[324,173,191,209,170,194],engine:[205,167,195,140,163,198],cars:3,step:.103},
  winterlake:{knots:[[0,162,167,7],[.5,284,167,6.5],[1,395,167,6]],side:[77,163,179,280,164,180],cars:1,step:.39}
 }
+// Multipliers from each plate's deck, fencing and overhead clearance.
+// Preserve the native side-strip aspect ratio: grow the car along the track
+// as well as upward from its wheels. Speed is measured in rail coordinates,
+// independent of the extra time it takes the longer consist to clear the frame.
+const calibration={
+ //               size, speed
+ ambient:        [1,1],        // distant causeway, matches original painted cars
+ anime_daily:    [1.88,1.96],  // roof below suspended line, poles in front
+ daily_piano:    [1.44,1.65],  // stone parapet
+ guitar:         [1.31,1.85],  // short girder crossing
+ guzheng:        [1.07,1.36],  // arched ravine, painted locomotive
+ lofi:           [2.2,3],      // cafe railing and catenary
+ orchestral:     [1.23,1.48],  // garden ballast and low hedge
+ winterlake:     [1.48,1.75]   // snowy bridge coping
+}
+for(const [style,track] of Object.entries(tracks)){
+ const [size,speed]=calibration[style]
+ track.travel=(1+track.step*track.cars)*speed
+ track.step*=size
+ track.size=size
+}
 function at(track,t){
  const points=track.knots
  let i=1
@@ -29,11 +50,14 @@ function at(track,t){
 export function railPoint(style,phase){
  const track=tracks[style]||tracks.winterlake
  const span=track.step*track.cars
- const head=phase*(1+span)
+ // Place the crossing around the centre of the original recording. Its
+ // approach and receding sound stay pinned to the corresponding rail ends.
+ const head=Math.max(0,Math.min(1+span,(1+span)/2+(phase-.5)*track.travel))
  const center=(Math.max(0,head-span)+Math.min(1,head))*.5
  const [x,y,h]=at(track,center)
  const depth=Math.min(1,h/Math.min(110,Math.max(...track.knots.map(k=>k[3]))))
- return {head,x:x/580,y,height:h,near:depth}
+ const [scale,contact]=grades[style]||grades.winterlake
+ return {head,x:x/580,y:y+contact,height:h*track.size*scale,near:depth,visible:head>0&&head<1+span}
 }
 
 // The same audio clock drives train and painting. Only the wind bed loops.
@@ -151,7 +175,7 @@ function sideImage(art,track,scene,engine){
  const hour={morning:0,day:1,twilight:2,night:3}[scene.period]??1
  const canvas=document.createElement('canvas'),raw=document.createElement('canvas')
  const w=canvas.width=raw.width=Math.ceil(Math.abs(at(track,.5)[0]-at(track,.5-track.step)[0])*4)
- const h=canvas.height=raw.height=26
+ const h=canvas.height=raw.height=Math.round(26*track.size)
  const g=raw.getContext('2d')
  // The red mountain railcar is almost head-on. Repeat its side window bay
  // instead of stretching a single pair of windows across the entire car.
@@ -177,7 +201,8 @@ function sideImage(art,track,scene,engine){
 }
 function carriage(c,art,track,from,to,first,scene){
  const image=sideImage(art,track,scene,!!(first&&track.engine))
- const [scale,contact]=grades[scene.style]
+ const [baseScale,contact]=grades[scene.style]
+ const scale=baseScale*track.size
  const count=Math.ceil(image.width/16)
  for(let i=0;i<count;i++){
   const f=i/count,F=(i+1)/count
@@ -197,7 +222,8 @@ function steam(c,track,head,night){
  for(let j=0;j<24;j++){
   const age=((head*7+j/24)%1),t=head-age*.32
   if(t<0||t>1)continue
-  const [x,y,h]=at(track,t)
+  const [x,y,base]=at(track,t)
+  const h=base*track.size
   const r=h*(.11+age*.57)
   c.save();c.translate(x+h*(.47+.3*age),y-h*(1+age*1.28+.09*Math.sin(37*t)))
   c.scale(1.45,1)
@@ -216,7 +242,8 @@ export function drawRail(c,art,scene,phase,left,top,width,height){
   for(const patch of station(art,style))c.drawImage(patch.canvas,patch.x,patch.y,patch.w,patch.h)
  }else if(!art.railTexture){c.restore();return}
  if(phase>0&&phase<1){
-  const {head}=railPoint(style,phase)
+  const {head,visible}=railPoint(style,phase)
+  if(!visible){c.restore();return}
   const [a,b]=[at(track,0),at(track,1)]
   c.save();c.beginPath()
   c.rect(Math.min(a[0],b[0]),0,Math.abs(a[0]-b[0]),326)
@@ -224,8 +251,8 @@ export function drawRail(c,art,scene,phase,left,top,width,height){
   // Leave foreground poles and the edge of the cafe railing in front.
   if(style==='lofi'||style==='anime_daily'){
    c.beginPath();c.rect(0,0,580,326)
-   if(style==='lofi')c.rect(365,141,5,18)
-   else for(const x of [197,321,468])c.rect(x-1,172,3,16)
+   if(style==='lofi')c.rect(365,136,5,23)
+   else for(const x of [197,321,468])c.rect(x-1,159,3,29)
    c.clip('evenodd')
   }
   if(track.engine||style==='guzheng')steam(c,track,head,scene.period==='night')
@@ -277,7 +304,8 @@ export class RailPass{
   const {width:w,height:h}=this.fx,track=tracks[scene.style]
   if(!track||!w||!h||!art.plates||!Number.isFinite(value)){this.clear();return}
   const moving=value>0&&value<1
-  const phase=moving?this.phase(t,value):0
+  const sample=moving?this.phase(t,value):0
+  const phase=moving&&railPoint(scene.style,sample).visible?sample:0
   if(!moving)this.sample=undefined
   const resized=w!==this.w||h!==this.h
   if(this.el){
@@ -289,7 +317,7 @@ export class RailPass{
   const start=performance.now()
   const [left,top]=project(0,0),[right,bottom]=project(1,1)
   const ys=track.knots.map(p=>p[2])
-  const roof=Math.min(...ys)-((track.engine||scene.style==='guzheng')?40:14)
+  const roof=Math.min(...ys)-((track.engine||scene.style==='guzheng')?40:14)*track.size
   const y0=Math.max(0,Math.floor(top+roof*(bottom-top)/326))
   const y1=Math.min(h,Math.ceil(top+(Math.max(...ys)+3)*(bottom-top)/326))
   if(y1<=y0){this.clear();return}

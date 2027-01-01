@@ -359,6 +359,12 @@ function account(id,body){
  submit();
 }
 async function request(method,path,body){
+ if(method==='POST'&&/^\/tracks\/[a-f0-9]{32}\/like$/.test(path)&&typeof body?.liked==='boolean'){
+  const id=path.split('/')[2],credential=token;
+  const result=await call('like',{id,liked:body.liked},false,credential);
+  if(credential!==token||result?.id!==id||result.liked!==body.liked)throw Error('未确认喜欢状态');
+  return result;
+ }
  if(path==='/configuration/save'){
   if(desktop&&Number.isSafeInteger(body.settings.cacheLimit)&&body.settings.cacheLimit!==cacheLimit)cacheLimit=await desktop.cacheLimit(body.settings.cacheLimit);
   for(const k of all)if(priority.includes(k)!==body.settings.priority.includes(k)){

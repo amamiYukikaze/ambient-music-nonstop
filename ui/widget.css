@@ -1,28 +1,56 @@
 @import url("./typography.css");
 @import url("./room-interactions.css");
 
-/* Follow typography.css and the desktop weights regardless of the compact markup.
-   Leave clock sizing to room-interactions.css, including its short-screen rule. */
-.widget #info{max-width:min(85vw,440px);gap:4px;font-family:var(--room-font);font-weight:400}
-.widget #clock{margin:0 0 5px}
-.widget #room-quote{font-size:clamp(14px,1.4vw,19px);font-weight:300;line-height:1.7;letter-spacing:2px;margin:0 0 12px;text-wrap:balance;text-shadow:0 2px 5px #020b13b3,0 4px 24px #041326a6}
-.widget #status{font-size:8px;font-weight:400;letter-spacing:2px;line-height:1.6}
-.widget #title{font-size:clamp(18px,1.65vw,21px);font-weight:400;letter-spacing:1px;line-height:1.35}
-.widget #info time{font:400 9px var(--room-font);font-variant-numeric:tabular-nums;letter-spacing:normal}
-.widget main{--edge:min(clamp(12px,4vw,66px),8vh)}
+/* The launcher, labels and FFT live in viewport coordinates. Only the artwork
+   has a minimum field of view, smoothly cropped when both axes are small. */
+body.widget{
+ --size:40px;--edge:clamp(8px,min(4vw,7vh,50vw - 110px),52px);
+ --spectrum-height:clamp(16px,5vh,28px);
+ --transport-bottom:calc(3px + var(--spectrum-height) + clamp(6px,2.4vh,14px))
+}
+.widget #wallpaper-stack{
+ --cx:max(0px,min(360px - 100vw,(226px - 100vh)*1.6));
+ --cy:max(0px,min(226px - 100vh,(360px - 100vw)*.625));
+ width:calc(100% + var(--cx));height:calc(100% + var(--cy));
+ left:calc(-.65 * var(--cx));top:calc(-.43 * var(--cy))
+}
+.widget main{justify-content:flex-end;padding:0;gap:0}
+.widget #controls{position:absolute;bottom:var(--transport-bottom);left:var(--edge);gap:clamp(5px,2vw,7px)}
+.widget #controls button.glass,.widget #switches button.glass{width:var(--size);height:var(--size)}
+.widget #switches{top:10px;right:10px}
+.widget main #bands,.widget main:not([data-stage=controls]) #bands{
+ display:block;position:absolute;bottom:3px;left:0;opacity:1;width:100%;height:var(--spectrum-height);
+ border-radius:0;overflow:hidden;pointer-events:none
+}
+.widget #info{
+ position:absolute;bottom:calc(var(--transport-bottom) + var(--size) + clamp(8px,3vh,20px));left:var(--edge);
+ width:min(410px,calc(100% - 2 * var(--edge)));grid-template-columns:minmax(0,1fr);gap:3px;
+ font-family:var(--room-font);font-weight:400;transition:opacity .22s,translate .38s var(--ease)
+}
+.widget main:not([data-stage=controls]) #info{translate:0 -5px}
+.widget #clock{margin:0 0 3px;font-size:clamp(16px,1.2vw,21px)}
+.widget #room-quote{font-size:clamp(12px,1vw,15px);font-weight:300;line-height:1.6;letter-spacing:1.5px;margin:0 0 9px;text-wrap:balance;text-shadow:0 2px 5px #020b13b3,0 4px 24px #041326a6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.widget #status{display:block;font-size:8px;font-weight:400;letter-spacing:2px;line-height:1.5}
+.widget #title{font-size:clamp(14px,1vw,16px);font-weight:400;letter-spacing:1px;line-height:1.35}
+.widget #track-info{font-size:10px;line-height:1.4;color:#fff7e6ec;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.widget #info time{font:400 10px var(--room-font);font-variant-numeric:tabular-nums;letter-spacing:.3px}
 .widget main:not([data-stage=controls]) #switches{visibility:hidden}
 .widget main :is(#styles,#level,#ambience){
- transform:none;opacity:1;visibility:hidden;transition:visibility 0s .72s;
+ transform:none;opacity:1;visibility:hidden;transition:visibility 0s .48s;
  overflow:visible;padding:0;max-height:none;align-items:center
 }
 .widget main :is(#styles,#level,#ambience).present{visibility:visible;transition:none}
-.widget #ambience{grid-template-columns:minmax(0,1fr);gap:5px}
-.widget main :is(#styles,#sounds){justify-content:center;align-content:start;padding:8px 0}
-.widget main :is(#styles,#sounds).compact{padding:3px 0}
-.widget main :is(#styles,#sounds).scrollable{overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+.widget #level label.glass{width:100%;min-width:0}
+.widget #volume{min-width:0;flex:1}
+.widget #ambience{grid-template-columns:minmax(0,1fr);gap:4px}
+.widget main :is(#styles,#sounds){justify-content:center;align-content:start;padding:4px 0}
+.widget main :is(#styles,#sounds).compact{padding:2px 0}
+.widget main :is(#styles,#sounds).scrollable{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .widget :is(#styles,#sounds) button.style-bubble{
- position:relative;width:100%;height:var(--cell);padding:0;gap:4px;
- background-color:transparent;white-space:nowrap;
+ position:relative;width:100%;height:var(--cell);padding:0;gap:3px;
+ white-space:nowrap;animation:none;backdrop-filter:none;
+ background:radial-gradient(circle at 27% 18%,#fbf1d53b,transparent 38%),radial-gradient(circle at 75% 83%,#94b8d030,transparent 56%),linear-gradient(135deg,#354953e0,#25313df0);
+ box-shadow:inset 0 1px 2px #fff4,0 4px 14px #050b153a
 }
 .widget :is(#styles,#sounds) button.style-bubble[aria-pressed=true]{
  background:radial-gradient(circle at 30% 18%,#fff0ca48,transparent 44%),linear-gradient(135deg,#696355dd,#3b454ded);
@@ -30,24 +58,25 @@
 }
 .widget .style-bubble strong{font-size:11px;font-weight:400;letter-spacing:.4px}
 .widget .style-bubble .bubble-symbol{font-size:18px}
-.widget .style-bubble:disabled{opacity:.48;animation:none}
-.widget :is(#styles,#sounds).compact button.style-bubble{
- border-radius:24px;flex-direction:row;gap:3px;animation:none
-}
+.widget .style-bubble:disabled{opacity:.48}
+.widget :is(#styles,#sounds).compact button.style-bubble{border-radius:24px;flex-direction:row}
 .widget .compact .bubble-symbol{font-size:13px}
 .widget .compact strong{font-size:10px;letter-spacing:0}
-.widget #ambience label.glass{min-width:0;width:100%;height:32px}
+.widget #ambience label.glass{min-width:0;width:100%;height:29px}
 .widget #layer-name{white-space:nowrap}
 .widget #layer{min-width:0;flex:1}
-
-@media(max-height:360px){
- .widget #room-quote{display:none}
- .widget main{gap:7px}
+.widget main :is(#level,#ambience) label.glass{backdrop-filter:none;background:linear-gradient(130deg,#354953dc,#25313dec)}
+@media(max-height:310px){
+ .widget #info{gap:2px;width:min(410px,calc(100vw - var(--edge) - 105px))}
+ .widget #room-quote{margin-bottom:4px;-webkit-line-clamp:1}
+ .widget #clock{margin:0}
 }
-@media(max-height:285px){
- .widget #clock{display:none}
+@media(max-height:220px){
+ .widget #clock,.widget #status{display:none}
+ .widget #info{gap:1px}
+ .widget #room-quote{font-size:11px;letter-spacing:.6px;margin:0}
 }
-@media(max-height:205px){
- .widget #info{display:flex;align-items:baseline;gap:8px}
- .widget main{--edge:10px}
+@media(max-height:165px){
+ .widget #title{font-size:13px}
+ .widget #room-quote{font-size:10px}
 }

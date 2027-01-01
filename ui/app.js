@@ -59,7 +59,31 @@ export {audio,navigation,canvas as visualEngine};
 const sceneNames={beach:['沙滩','≈'],ocean:['海洋','≋'],birds:['鸟鸣','♧'],campfire:['篝火','♨'],fireplace:['壁炉','♨'],forest:['森林','♧'],rain:['屋檐大雨','☂'],stream:['溪流','⌁'],fireflies:['萤火虫','✧'],snow:['大雪','❄'],train:['火车','▣'],wind:['风声','〰'],thunder:['雷声','ϟ']};
 let miniStyles=[];
 const selectStyle=value=>{audio.style=value;audio.nextAttempt=audio.waitUntil=0;window.ambient.switchPool(value);preferences.style=value;save();renderPlayback();updateScene(true);if(audio.playing)audio.next(true);};
+// Keep heart state with the issued track. Changing a heart never creates a play.
+let liking=null;
+function renderHeart(track){
+ const b=$('like'),liked=track?.liked===true;
+ const supported=typeof track?.liked==='boolean';
+ b.disabled=!supported||!!liking||!!track?.localPermit;
+ b.setAttribute('aria-pressed',String(liked));
+ b.setAttribute('aria-label',liked?'取消喜欢':'喜欢这首音乐');
+ b.title=!track?'等待播放':track.localPermit?'联网后可调整喜欢':!supported?'请更新栖所后使用喜欢功能':liked?'取消喜欢，恢复原播放额度':'喜欢这首音乐，播放额度加倍';
+}
+$('like').onclick=async()=>{
+ const track=audio.current?.track;
+ if(!track||liking||typeof track.liked!=='boolean'||track.localPermit)return;
+ liking=track;renderHeart(track);
+ try{
+  const result=await api('POST','/tracks/'+track.id+'/like',{liked:!track.liked});
+  if(result?.id!==track.id||typeof result.liked!=='boolean')throw Error();
+  track.liked=result.liked;
+  track.plays=result.plays;
+  track.play_limit=result.play_limit;
+ }catch{toast('未能确认喜欢状态，请检查连接后重试。')}
+ finally{liking=null;renderPlayback();}
+};
 function renderPlayback(){
+ renderHeart(audio.current?.track);
  const track=audio.current?.track;
  const live=Boolean(track&&audio.playing),waiting=audio.playing&&!track;
  $('play').classList.toggle('is-playing',live);

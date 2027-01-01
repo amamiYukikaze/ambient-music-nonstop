@@ -18,6 +18,8 @@ function harness(displays=[display]){
   setBounds(b){this.bounds=b}
   setShape(r){this.shape=r}
   setAlwaysOnTop(){}
+  moveTop(){this.raised=(this.raised||0)+1}
+  isVisible(){return this.visible}
   isDestroyed(){return this.dead}
   async loadFile(){}
   showInactive(){this.visible=true}
@@ -123,4 +125,25 @@ test('Dock survives recalls, can stand alone and restores owner on failure',asyn
  l['forms:dock']('switch','full');assert(tile.dead&&owner.visible&&!dock.dead)
  l['forms:dock']('switch','full');assert(!owner.visible)
  dock.destroy();assert(owner.visible)
+})
+
+test('Owner reload, widget move and desktop recall preserve dock, restore Z order and recover a lost renderer',async()=>{
+ const {owner,listeners:l,context,cursor,screen}=harness()
+ l['forms:switch']('island');await Promise.resolve()
+ const d=context.last
+ const initial=d.raised
+ l['forms:switch']('widget');await Promise.resolve()
+ const t=context.last,b=t.bounds
+ l['forms:control']('grab');cursor.x+=22;cursor.y+=11
+ l['forms:control']('move');l['forms:control']('release')
+ assert.equal(t.bounds.x,b.x+22);assert.equal(t.bounds.y,b.y+11)
+ owner.webContents.emit('did-start-loading');owner.webContents.emit('did-finish-load')
+ assert(!t.dead&&!d.dead&&d.visible)
+ d.hide();screen.emit('display-metrics-changed')
+ assert(d.visible&&d.raised>initial)
+ l['forms:control']('switch','full')
+ assert(t.dead&&owner.visible&&d.visible)
+ d.webContents.emit('render-process-gone');await Promise.resolve()
+ assert(d.dead&&context.last!==d&&context.last.visible)
+ owner.destroy();assert(context.last.dead)
 })

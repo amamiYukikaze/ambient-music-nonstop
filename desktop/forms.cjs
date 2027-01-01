@@ -33,6 +33,7 @@ function install(owner,ipc,file){
   owner.setTitle(label)
  }
  const headless=app.commandLine.hasSwitch('headless')
+ let tileDrag,guard,recoveredAt=0
  let tile,dockView,alone=false,widget,anchor,drag,span=144
  const notify=(...args)=>{if(!owner.isDestroyed())owner.webContents.send('forms:action',...args)}
  // Scope native commands to our own windows. Do not seize global shortcuts
@@ -57,6 +58,18 @@ function install(owner,ipc,file){
   const x=Math.max(0,width-span)
   mini.setShape([{x,y:0,width:Math.min(width,span),height}])
  }
+ // Explorer can raise its taskbar without changing the work area.
+ // Reassert Z order without focus, without rebuilding the dock or its UI.
+ function surface(){
+  const view=dockView
+  if(headless||!view||view.isDestroyed()||!view.dockReady)return
+  if(!view.isAlwaysOnTop?.())view.setAlwaysOnTop(true,'screen-saver')
+  if(!view.isVisible?.())view.showInactive()
+  if(!view.isFocused?.())view.moveTop?.()
+ }
+ function stopGuard(){
+  if(guard){clearInterval(guard);guard=null}
+ }
  function position(){
   if(tile){
    const mini=tile
@@ -71,9 +84,10 @@ function install(owner,ipc,file){
   const pos=dock(taskbar(),anchor)
   anchor=pos.bounds.x+pos.bounds.width
   mini.setBounds(pos.bounds)
-  shape()
+  shape();surface()
  }
  function publish(){
+  surface()
   const primary=tile?'widget':alone?'hidden':'full'
   notify('form',primary,!!dockView)
   for(const view of [tile,dockView])view?.webContents.send('forms:layout',{primary,island:!!dockView})
@@ -81,7 +95,7 @@ function install(owner,ipc,file){
  function removeTile(){
   if(!tile)return
   widget=tile.getBounds()
-  const old=tile;tile=null;old.destroy()
+  const old=tile;tileDrag=null;tile=null;old.destroy()
  }
  function full(focus=true){
   removeTile();alone=false
@@ -124,16 +138,31 @@ function install(owner,ipc,file){
   const current=()=>view===(island?dockView:tile)
   view.on('closed',()=>{
    if(!current())return
-   if(island){dockView=null;drag=null}
+   if(island){stopGuard();dockView=null;drag=null}
    else tile=null
    if(!island||alone)full()
    else publish()
   })
-  view.webContents.once('render-process-gone',()=>{if(current())view.destroy()})
+  view.webContents.once('render-process-gone',()=>{
+   if(!current())return
+   if(island&&Date.now()-recoveredAt>30000&&!owner.isDestroyed()){
+    recoveredAt=Date.now();stopGuard();dockView=null;drag=null
+    view.destroy();change('island');return
+   }
+   view.destroy()
+  })
   view.loadFile(file).then(()=>{
    if(!current())return
    view.webContents.send('forms:init',next)
    if(!island)alone=false
+   else {
+    view.dockReady=true
+    if(!headless&&typeof setInterval==='function'){
+     guard=setInterval(surface,2500)
+     guard.unref?.()
+     view.on('blur',surface)
+    }
+   }
    position();publish()
    if(!headless){if(!island)owner.hide();view.showInactive()}
   }).catch(()=>{if(current())view.destroy()})
@@ -150,7 +179,18 @@ function install(owner,ipc,file){
    if(action==='switch')return change(v,island)
    if(action==='layer'&&island)return
    if(['play','next','style','layer','volume'].includes(action))return notify(action,v,level)
-   if(!island)return
+   if(!island){
+    if(action==='grab')tileDrag={point:{...screen.getCursorScreenPoint()},r:tile.getBounds()}
+    if(action==='release')tileDrag=null
+    if(action==='move'&&tileDrag){
+     const {point,r}=tileDrag,p=screen.getCursorScreenPoint()
+     const b={...r,x:r.x+p.x-point.x,y:r.y+p.y-point.y}
+     const d=screen.getDisplayMatching(b)
+     widget=panelArea(d)?within(b,panelArea(d)):b
+     tile.setBounds(widget)
+    }
+    return
+   }
    if(action==='width'&&Number.isFinite(v)){span=clamp(Math.ceil(v),144,414);shape()}
    if(action==='grab')drag={x:screen.getCursorScreenPoint().x,anchor}
    if(action==='release')drag=null
@@ -161,7 +201,7 @@ function install(owner,ipc,file){
   })
  }
  function dispose(){
-  const old=dockView;dockView=null;drag=null;alone=false
+  stopGuard();const old=dockView;dockView=null;drag=null;alone=false
   old?.destroy();removeTile()
  }
  screen.on('display-metrics-changed',position)
@@ -169,6 +209,11 @@ function install(owner,ipc,file){
  owner.webContents.on('render-process-gone',()=>{dispose();full()})
  owner.on('show',()=>{if(tile||alone)full(false)})
  owner.on('closed',()=>{screen.off('display-metrics-changed',position);screen.off('display-removed',position);dispose()})
- owner.webContents.on('did-start-loading',()=>{if(tile||dockView){dispose();full()}})
+ // A main-frame navigation (including account setup) must not toggle a
+ // user-selected dock. Reconnect it to the new audio owner after load.
+ owner.webContents.on('did-finish-load',()=>{if(tile||dockView)publish()})
+ owner.on('focus',surface)
+ screen.on('display-added',position)
+ owner.once('closed',()=>screen.off('display-added',position))
 }
 module.exports={install,dock,panelArea}

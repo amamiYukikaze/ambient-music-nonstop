@@ -137,6 +137,10 @@ def check(root):
         auth = req(p, "/v2/session/login", user)
         t = auth["token"]
         item = req(p, "/v2/next", choice, t)["track"]
+        assert item["liked"] is False
+        toggle = dict(id=item["id"], liked=True)
+        assert req(p, "/v2/like", toggle, t)["liked"]
+        assert req(p, "/v2/like", dict(toggle, liked=False), t)["plays"] == 0
         url = "/v2/audio/" + item["id"]
         req(p, url, token=t, method="HEAD")
         assert (

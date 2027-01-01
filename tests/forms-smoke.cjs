@@ -118,6 +118,11 @@ module.exports=function formsSmoke({app,solo,shots}){
  for(const [width,height] of [[1728,515],[300,530],[236,145]]){
   await app.evaluate(({BrowserWindow},[x,y])=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('mini.html')).setSize(x,y),[width,height])
   await snap(w,''+width)
+  const dims=await w.evaluate(()=>{
+   const bounds=k=>document.querySelector(k).getBoundingClientRect()
+   return [bounds('#bands canvas').bottom,bounds('#rail').top,bounds('#play').width,bounds('#bands canvas').width,innerWidth,bounds('#controls').bottom,bounds('#bands canvas').top]
+  })
+  console.log('widget fit',dims);assert(Math.abs(dims[0]-dims[1])<.6&&dims[2]>=39&&dims[3]===dims[4]&&dims[5]<dims[6])
  }
  await press(w,'#mix')
  await w.locator('#layer').evaluate(e=>{e.value=22;e.dispatchEvent(new Event('input'))})
@@ -139,7 +144,7 @@ module.exports=function formsSmoke({app,solo,shots}){
  const sample=()=>i.evaluate(()=>{
   const c=document.querySelector('#bands canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data
   const rows=[]
-  for(let y=0;y<c.height;y++)if(d[4*y*c.width+3])rows.push(y)
+  for(let y=0;y<c.height;y++)if(d[4*(y*c.width+3)+3])rows.push(y)
   return [rows.at(-1),rows.length]
  })
  const before=await sample()
@@ -187,7 +192,7 @@ module.exports=function formsSmoke({app,solo,shots}){
  assert.equal(app.windows().length,3)
  await press(mini,'[data-form=island]');await p.waitForTimeout(500)
  assert(i.isClosed()&&!mini.isClosed())
- await press(mini,'[data-form=full]');await p.waitForTimeout(410)
+ await mini.mouse.dblclick(75,34);await p.waitForTimeout(600);assert(mini.isClosed())
  assert.equal(app.windows().length,1);assert.deepEqual(errors,[])
  if(!solo)assert.notEqual((await art())===initialArt,true)
  console.log('returned',await check())

@@ -29,7 +29,7 @@ function offline({home,cache,device,outbox}){
      book.offers.length>=512||book.used.length>=2048||
      book.used.some(x=>x.session===t.session)||book.offers.some(x=>x.session===t.session||x.id===t.id))continue
     const {id,pool,batch,play_limit,title,duration,session,sha256}=t
-    book.offers.push({id,style,pool,batch,play_limit,title,duration,session,sha256,device:installation,until,report})
+    book.offers.push({id,liked:t.liked===true,style,pool,batch,play_limit,title,duration,session,sha256,device:installation,until,report})
    }
   }
   book.last=Math.max(book.last,now)

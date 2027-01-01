@@ -57,7 +57,7 @@ function spectrum(now){
  if(data&&!document.hidden&&(mode==='widget'||page==='rest')&&now-previousFrame>=1000/24){
   const dt=Math.min(.07,(now-previousFrame)/1000)
   previousFrame=now
-  drawSpectrum(graph,levels,data.bands,dt,mode==='island'&&daylight.matches)
+  drawSpectrum(graph,levels,data.bands,dt,mode==='island'&&daylight.matches,true)
  }
  if(mode==='widget')requestAnimationFrame(spectrum)
 }
@@ -208,15 +208,22 @@ function show(next){
  widgetTransition(next,prior)
 }
 function resize(){
- const scale=Math.min(1,1440/innerWidth)
- fx.width=Math.round(innerWidth*scale);fx.height=Math.round(innerHeight*scale)
+ const stack=$('#wallpaper-stack'),w=stack.clientWidth,h=stack.clientHeight
+ const scale=Math.min(1,1440/w)
+ const width=Math.round(w*scale),height=Math.round(h*scale)
+ if(fx.width!==width)fx.width=width
+ if(fx.height!==height)fx.height=height
+ const bar=$('#bands'),n=Math.max(2,Math.floor(bar.clientWidth/10))
+ if(fft.width!==bar.clientWidth)fft.width=bar.clientWidth
+ if(fft.height!==bar.clientHeight)fft.height=bar.clientHeight
+ if(levels.length!==n)levels=Float32Array.from({length:n},(_,i)=>levels[Math.round(i*(levels.length-1)/(n-1))]||0)
 }
 function setup(type){
  mode=type;document.body.className=type;document.body.hidden=false
  switches($('#switches'),type,v=>control('switch',v))
  for(const b of $('#switches').children)b.classList.add('glass')
  levels=new Float32Array(type==='widget'?22:9)
- fft.width=type==='widget'?166:66;fft.height=22
+ fft.width=type==='widget'?166:82;fft.height=22
  if(mode==='widget')requestAnimationFrame(spectrum)
  if(type==='widget'){
   button($('#controls'),'mix','环境声',()=>show('ambience'))
@@ -227,6 +234,20 @@ function setup(type){
   $('#room').id='wallpaper-stack'
   initializeFraming(SCENES)
   room=new RoomAtmosphere(fx,()=>({layers:new Map(data.sounds.map(s=>[s.id,s.level])),trainPosition:data.trainPosition,weather:data.weather,enabled:data.effects}))
+  // A native drag region consumes double clicks. Send drag intent only,
+  // and let the main process use its own cursor position in display units.
+  root.addEventListener('dblclick',e=>{if(e.button===0)control('switch','full')})
+  let held
+  root.onpointerdown=e=>{
+   if(e.button!==0||e.target.closest('button,input,label,.scrollable'))return
+   root.setPointerCapture(e.pointerId)
+   held=[e.screenX,e.screenY];control('grab')
+  }
+  root.onpointermove=e=>{
+   if(held&&root.hasPointerCapture(e.pointerId)&&Math.hypot(e.screenX-held[0],e.screenY-held[1])>3)control('move')
+  }
+  root.onlostpointercapture=()=>{held=null;control('release')}
+  new ResizeObserver(resize).observe($('#bands'))
   resize();window.addEventListener('resize',resize)
   function draw(t){
    if(data&&!data.reduced&&!document.hidden)room.draw(t)

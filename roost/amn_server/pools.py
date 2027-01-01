@@ -61,7 +61,7 @@ def sweep(db, now):
        left join personal_plays p on p.uid=a.uid and p.tid=a.tid
        left join votes v on v.uid=a.uid and v.tid=a.tid
        left join cohort_play_policy cp on cp.style=m.style and cp.pool=m.pool and cp.batch=m.batch
-       where a.tid=t.id and p.reached_at is null and v.tid is null and coalesce(p.n,0)<coalesce(cp.play_limit,6))
+       where a.tid=t.id and p.reached_at is null and v.tid is null and coalesce(p.n,0)<(1+EXISTS(SELECT 1 FROM listener_likes l WHERE l.uid=a.uid AND l.tid=t.id))*coalesce(cp.play_limit,6))
       and not exists(select 1 from pilot_xfer x,json_each(x.items) z where x.expires>:now and json_extract(z.value,'$.id')=t.id)
       and not exists(select 1 from rec_sessions s where s.tid=t.id and ended=0 and issued>:life)
       and not exists(select 1 from pool_devices d where d.style=m.style and d.seen>:active and d.seen<=m.soft)""",
@@ -357,7 +357,7 @@ def install(app, state):
                 x[0]
                 for x in db.execute(
                     f"""select tid from pool_members where style=? and tid in
-              (select tid from personal_plays join tracks t on tid=t.id where uid=? and (n>={policy.cap_sql("pool_members", "batch")} or reached_at is not null) union select tid from votes where uid=?)""",
+              (select pp.tid from personal_plays pp join tracks t on pp.tid=t.id where pp.uid=? and (n>=(1+EXISTS(SELECT 1 FROM listener_likes l WHERE l.uid=pp.uid AND l.tid=t.id))*{policy.cap_sql("pool_members", "batch")} or reached_at is not null) union select tid from votes where uid=?)""",
                     (st, uid, r.limit(db), uid),
                 )
             }

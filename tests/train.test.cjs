@@ -8,7 +8,7 @@ test('eight car projections use real travel direction, depth and curved platform
    const p=railPoint(key,step/100)
    assert(Number.isFinite(p.x)&&p.near>=0&&p.near<=1)
   }
-  for(let j=0;j<=100;j++)assert(railPoint(key,j/100).height<=8)
+  for(let j=0;j<=100;j++)assert(railPoint(key,j/100).height<=14.1)
   assert.equal(end.x>start.x,!['guzheng','orchestral','guitar'].includes(key))
  }
  assert(railPoint('guitar',.31).x<railPoint('guitar',.06).x)
@@ -65,7 +65,7 @@ test('32 time-specific grades, bounded source crops and cached distant projectio
     return {getContext:()=>g}
    }}
    const c=context({transform(dx,dy,k,height,x,y){
-    assert(height>2&&height<9&&Number.isFinite(x+y+dx+dy),style)
+    assert(height>2&&height<16&&Number.isFinite(x+y+dx+dy),style)
     projections++
    }})
    const draw=t=>drawRail(c,art,{style,period,environment:'train'},t,0,0,580,326)
@@ -77,4 +77,23 @@ test('32 time-specific grades, bounded source crops and cached distant projectio
   }
   assert.equal(tones.size,4,style)
  }
+})
+
+test('cafe wheel line, car scale, travel speed and centre of stereo crossing',async()=>{
+ const {railPoint,departure}=await import('../ui/rail.js')
+ const at=t=>railPoint('lofi',t)
+ const mid=at(.5)
+ assert.equal(mid.y,156.35)
+ assert(Math.abs(mid.height-6.5*.91*2.2)<1e-6)
+ assert(Math.abs(mid.head-.5-.175*2.2)<1e-6)
+ assert(Math.abs((at(.55).head-at(.45).head)/.1-3*1.35)<1e-6)
+ assert(!at(.27).visible&&at(.29).visible&&at(.71).visible&&!at(.73).visible)
+ const pan=[]
+ const node=()=>({connect(){},disconnect(){},start(){},stop(){}})
+ const param=()=>({cancelAndHoldAtTime(){},linearRampToValueAtTime(){}})
+ const ctx={currentTime:0,createBufferSource:node,createGain:()=>({...node(),gain:param()}),
+  createStereoPanner:()=>({...node(),pan:{...param(),linearRampToValueAtTime(v){pan.push(v)}}})}
+ const src=departure(ctx,{duration:59},node(),()=>.5,'lofi')
+ for(let j=0;j<=120;j++)assert(Math.abs(pan[j]-1.15*(at(j/120).x-.5))<1e-6)
+ src.stop();src.disconnect()
 })

@@ -242,7 +242,50 @@ def create(state):
                 batch_policy={},
             )
 
+    from . import policy
+    with state.db() as db:
+        db.execute("""CREATE TABLE IF NOT EXISTS listener_likes (
+            uid TEXT NOT NULL, tid TEXT NOT NULL, PRIMARY KEY(uid,tid))""")
     recommend.install(app, state)
+
+    @app.post("/v2/like")
+    def like():
+        body = request.get_json(silent=True)
+        if (type(body) is not dict or set(body) != {"id", "liked"}
+                or type(body["liked"]) is not bool or not isinstance(body["id"], str)
+                or not re.fullmatch("[a-f0-9]{32}", body["id"])):
+            abort(400)
+        uid, tid, desired = request.uid, body["id"], body["liked"]
+        with state.db() as db:
+            # Only a listener who actually received a playback session can
+            # address that song. No caller-supplied user, counter or limit.
+            row = db.execute("""
+                SELECT m.details, coalesce(p.n,0), p.reached_at
+                FROM tracks t JOIN media m USING(id)
+                LEFT JOIN personal_plays p ON p.tid=t.id AND p.uid=:uid
+                WHERE t.id=:tid AND t.approved=1 AND t.state='live'
+                AND EXISTS (SELECT 1 FROM users WHERE id=:uid AND active=1)
+                AND EXISTS (SELECT 1 FROM rec_sessions WHERE uid=:uid AND tid=:tid)
+                AND NOT EXISTS (SELECT 1 FROM votes WHERE uid=:uid AND tid=:tid)
+            """, dict(uid=uid,tid=tid)).fetchone()
+            if not row or not recommend.available(json.loads(row[0])):
+                abort(404)
+            if getattr(state, "batch", False):
+                if not pools.readable(db, uid, tid, time.time()):
+                    abort(404)
+                cap = policy.limit(db, tid)
+            else:
+                cap = recommend.limit(db)
+            if desired:
+                if row[2] is not None or row[1] >= policy.allowance(db, uid, tid, cap):
+                    abort(409)
+                db.execute("INSERT OR IGNORE INTO listener_likes VALUES(?,?)", (uid,tid))
+            else:
+                db.execute("DELETE FROM listener_likes WHERE uid=? AND tid=?", (uid,tid))
+                db.execute("""UPDATE personal_plays SET reached_at=coalesce(reached_at,?)
+                    WHERE uid=? AND tid=? AND n>=?""", (time.time(),uid,tid,cap))
+            return dict(id=tid,liked=desired,play_limit=cap,plays=row[1])
+
 
     @app.post("/v2/tracks/<tid>/discard")
     def discard(tid):

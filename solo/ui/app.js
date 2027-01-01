@@ -44,7 +44,31 @@ export {audio,navigation,canvas as visualEngine};
 const sceneNames={beach:['沙滩','≈'],ocean:['海洋','≋'],birds:['鸟鸣','♧'],campfire:['篝火','♨'],fireplace:['壁炉','♨'],forest:['森林','♧'],rain:['屋檐大雨','☂'],stream:['溪流','⌁'],fireflies:['萤火虫','✧'],snow:['大雪','❄'],train:['火车','▣'],wind:['风声','〰'],thunder:['雷声','ϟ']};
 let miniStyles=[];
 const selectStyle=value=>{audio.style=value;preferences.style=value;save();renderPlayback();updateScene(true);if(audio.playing)audio.next(true);};
+// Keep heart state with the issued track. Changing a heart never creates a play.
+let liking=null;
+function renderHeart(track){
+ const b=$('like'),liked=track?.liked===true;
+ const supported=typeof track?.liked==='boolean';
+ b.disabled=!supported||!!liking||!!track?.localPermit;
+ b.setAttribute('aria-pressed',String(liked));
+ b.setAttribute('aria-label',liked?'取消喜欢':'喜欢这首音乐');
+ b.title=!track?'等待播放':track.localPermit?'联网后可调整喜欢':!supported?'请更新栖所后使用喜欢功能':liked?'取消喜欢，恢复原播放额度':'喜欢这首音乐，播放额度加倍';
+}
+$('like').onclick=async()=>{
+ const track=audio.current?.track;
+ if(!track||liking||typeof track.liked!=='boolean'||track.localPermit)return;
+ liking=track;renderHeart(track);
+ try{
+  const result=await api('POST','/tracks/'+track.id+'/like',{liked:!track.liked});
+  if(result?.id!==track.id||typeof result.liked!=='boolean')throw Error();
+  track.liked=result.liked;
+  track.plays=result.plays;
+  track.play_limit=result.play_limit;
+ }catch{toast('未能确认喜欢状态，请检查连接后重试。')}
+ finally{liking=null;renderPlayback();}
+};
 function renderPlayback(){
+ renderHeart(audio.current?.track);
  if(state){const variant=state.styles.find(s=>s.id===audio.style)?.model_variant;const canGenerate=state.models?.some(m=>m.id===variant&&m.installed&&m.eligible);$('generate').disabled=!canGenerate;$('generate').title=canGenerate?'为当前风格生成三首音乐':'需先通过设备检查并安装对应模型';}
  const track=audio.current?.track,waiting=audio.playing&&!track;
  $('play').classList.toggle('is-playing',Boolean(track&&audio.playing));
@@ -53,7 +77,7 @@ function renderPlayback(){
  text('play-status',track?(audio.playing?'NOW PLAYING · 本地生成':'PAUSED · 稍作停留'):'等待一段新的声音');
  const title=state?.styles.find(s=>s.id===(track?.style||audio.style))?.name||'窗边咖啡';text('track-title',title);text('mini-track',title);
  const tempo=track?.metadata.timesignature_requested==='free'?'散板 · 自由呼吸':`${track?.metadata.bpm_requested} BPM`;
- text('track-info',track?`${track.metadata.model} · ${tempo} · ${track.metadata.qc.final.lufs.toFixed(1)} LUFS · ${track.plays}/${state?.settings.plays_before_retire||4} 次`:`${state?.styles.find(s=>s.id===audio.style)?.subtitle||'本地生成'} · 本地音乐库`);$('delete').disabled=!track;
+ text('track-info',track?`${track.metadata.model} · ${tempo} · ${track.metadata.qc.final.lufs.toFixed(1)} LUFS · ${track.plays}/${(state?.settings.plays_before_retire||4)*(track.liked?2:1)} 次`:`${state?.styles.find(s=>s.id===audio.style)?.subtitle||'本地生成'} · 本地音乐库`);$('delete').disabled=!track;
 }
 function setLayer(id,value){
  layers.set(id,value);preferences.layers=Object.fromEntries(layers);save();audio.layer(id,value).catch(e=>{if(layers.get(id)!==value)return;layers.set(id,0);preferences.layers=Object.fromEntries(layers);save();toast(e.message);drawLayers();updateScene();});drawLayers();updateScene();

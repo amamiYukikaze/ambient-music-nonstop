@@ -165,6 +165,7 @@ def manifest(db, uid, device, style, have, mapping, rows, now):
             batch=batch,
             id=t,
             play_limit=policy.limit(db, t),
+            liked=policy.liked(db, uid, t),
             title=rows[t]["title"],
             duration=duration,
             sha256=cached[0],

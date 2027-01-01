@@ -90,8 +90,13 @@ else app.whenReady().then(async()=>{
   const audio=/^audio\/[a-f0-9]{32}$/.test(route)
   const discard=/^tracks\/[a-f0-9]{32}\/discard$/.test(route)
   if(typeof route!=='string'||typeof token!=='string'||token.length>128||
-    !(method==='GET'&&audio||method==='POST'&&(route==='next'||route==='report'||discard)))throw Error('Unknown action')
+    !(method==='GET'&&audio||method==='POST'&&(route==='next'||route==='report'||route==='like'||discard)))throw Error('Unknown action')
   if(!device.active(token))return {status:401}
+  if(route==='like'){
+   if(typeof body!=='string'||body.length>128)return {status:400}
+   const q=JSON.parse(body)
+   if(typeof q?.id!=='string'||!/^[a-f0-9]{32}$/.test(q.id)||typeof q.liked!=='boolean'||Object.keys(q).length!==2)return {status:400}
+  }
   let choiceBody
   if(route==='next'&&typeof body==='string'){
    const q=choiceBody=JSON.parse(body)
@@ -136,7 +141,7 @@ else app.whenReady().then(async()=>{
    const permit=await stock.offline.take(token,choiceBody)
    if(!permit)return {status:200,data:{track:null,disconnected:true}}
    const {id,style,pool,batch,play_limit,title,duration,session}=permit
-   const track={id,style,pool,batch,play_limit,title,duration,session,localPermit:true}
+   const track={id,style,pool,batch,play_limit,title,duration,session,liked:permit.liked,localPermit:true}
    stock.register(token,track,permit)
    grants.set(id,{token,permit,expires:Math.min(permit.until,Date.now()+60000)})
    return {status:200,data:{track,report_mode:'played60'}}

@@ -51,15 +51,15 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 .island #rail{height:2px;left:8px;width:calc(100% - 16px)}
 .island svg{width:clamp(13px,39vh,15px);height:clamp(13px,39vh,15px);stroke-width:1.5}
 .widget button svg{width:17px;height:17px}
-.island #bands{align-items:flex-end;box-sizing:border-box;padding:0 16px clamp(3px,14vh,7px);width:98px;gap:0;justify-content:space-between;border:0;background:transparent;box-shadow:none;cursor:pointer}
-.island main[data-stage=rest] #bands{height:var(--size)}
+.island #bands{align-items:flex-end;box-sizing:border-box;padding:0 8px 2px;width:98px;gap:0;justify-content:space-between;border:0;background:transparent;box-shadow:none;cursor:pointer}
+.island main[data-stage=rest] #bands{height:100%}
 .widget{--size:40px;--edge:clamp(16px,4vw,66px)}
 .widget #avatar{display:none}
 .widget #wallpaper-stack,.widget .wallpaper,.widget #fx{position:absolute;inset:0;width:100%;height:100%}
 .widget .wallpaper{opacity:1;object-fit:cover;animation:arrive .55s var(--ease)}
 @keyframes arrive{from{opacity:0}}
 .widget main{padding:var(--edge);align-items:flex-start;flex-direction:column;justify-content:flex-end;gap:12px;background:linear-gradient(90deg,#08101b85,transparent 64%),linear-gradient(0deg,#0c17214f,transparent 68%)}
-.widget main:before{content:"";position:absolute;inset:7px;-webkit-app-region:drag}
+
 .widget #switches{position:absolute;right:12px;top:12px}
 .widget #controls,.widget #switches{z-index:4}
 .widget #controls button,.widget #switches button{background-color:#14213228}
@@ -79,14 +79,14 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 .widget #level{flex-wrap:nowrap}
 .widget #back{display:none}
 .widget label.glass{padding:0 14px;gap:10px}
-.widget main:not([data-stage=controls]) :is(#info,#bands){opacity:0}
+.widget main:not([data-stage=controls]) #info{opacity:0}
 @media(min-aspect-ratio:5/2) and (min-height:310px){
  .widget main{justify-content:center;gap:16px}
  .widget :is(#styles,#ambience,#level){bottom:calc(50% - 40px)}
 }
 @media(max-width:320px),(max-height:235px){
  .widget{--size:32px;--edge:12px}
- .widget #bands,.widget small{display:none}
+ .widget small{display:none}
  .widget main{gap:5px}
  .widget #switches{top:8px;right:10px}
  .widget #styles,.widget #sounds{grid-template-columns:repeat(3,1fr);gap:3px}
