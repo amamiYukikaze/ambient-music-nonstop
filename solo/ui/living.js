@@ -118,6 +118,62 @@ function mesh(gl){
   get counts(){return [rig.guides.length,rig.fibres.length];}
  };
 }
+// Render the same wet-glass height field directly into texture unit 3.
+// One dynamic buffer, one instanced draw. No per-bead canvas calls or readback.
+function makeBeads(gl,texture){
+ const program=gl.createProgram();
+ for(const [type,source] of [[gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec2 corner;
+ layout(location=1) in vec4 ellipse;
+ out vec2 uv;
+ void main(){
+  uv=corner;
+  gl_Position=vec4((ellipse.xy+uv*ellipse.zw)/vec2(512.,288.)-1.,0.,1.);
+ }`],[gl.FRAGMENT_SHADER,`#version 300 es
+ precision mediump float;
+ in vec2 uv;
+ out vec4 color;
+ void main(){
+  float r=length(uv);
+  float h=r<.5?1.-.4*r:r<.76?.8-(r-.5)*(.28/.26):r<.92?.52-(r-.76)*(.33/.16):max(0.,(1.-r)*(.19/.08));
+  color=vec4(h);
+ }`]]){
+  const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))return null;
+  gl.attachShader(program,shader);gl.deleteShader(shader);
+ }
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,texture);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1024,576,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ const fb=gl.createFramebuffer();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+ const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ if(!ok)return null;
+ const vao=gl.createVertexArray(),buffer=gl.createBuffer(),data=new Float32Array(1450*8);
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(1,1);
+ gl.bindVertexArray(null);
+ return beads=>{
+  let n=0;
+  for(const d of beads){
+   const r=d.r*Math.min(1,d.age*2),h=r*(1.09+d.v*.005);
+   data[n++]=d.x;data[n++]=d.y;data[n++]=r;data[n++]=h;
+   if(d.v>10){data[n++]=d.x;data[n++]=d.y-1.1*h;data[n++]=.44*r;data[n++]=.9*h;}
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,1024,576);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(program);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,n);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n/4);
+  gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ };
+}
 function makeStage(fx){
  const el=document.createElement('canvas');
  const widget=fx.closest('#wallpaper-stack')&&document.body.classList.contains('widget');
@@ -138,9 +194,11 @@ function makeStage(fx){
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  const surface=mesh(gl);
+ let beadTexture,stamp,viewport;
  for(const [index,name] of ['outside','wood','desk','beads'].entries()){
   gl.uniform1i(gl.getUniformLocation(program,name),index);gl.activeTexture(gl.TEXTURE0+index);
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  const tex=gl.createTexture();if(index===3)beadTexture=tex;
+  gl.bindTexture(gl.TEXTURE_2D,tex);
   for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -165,8 +223,9 @@ function makeStage(fx){
     const k=Math.min(devicePixelRatio,1672/frame.width,1);
     el.width=Math.max(1,Math.round(w*k));el.height=Math.max(1,Math.round(h*k));
     el.style.objectFit='fill';
-    gl.viewport(Math.round(frame.left*k),Math.round((h-frame.top-frame.height)*k),
-                Math.round(frame.width*k),Math.round(frame.height*k));
+    viewport=[Math.round(frame.left*k),Math.round((h-frame.top-frame.height)*k),
+                Math.round(frame.width*k),Math.round(frame.height*k)];
+    gl.viewport(...viewport);
    }
   }
   if(current!==s.id||art!==this.art){
@@ -186,7 +245,12 @@ function makeStage(fx){
    minute=new Date().getMinutes();setClock(art.plates[1]);upload(1,art.plates[1]);
   }
   const wind=layers.get('wind')||0;
-  if(rain){rain.step(dt,layers.get('rain')||0,wind);upload(3,rain.texture());}
+  if(rain){
+   rain.step(dt,layers.get('rain')||0,wind);
+   if(widget&&stamp===undefined)stamp=makeBeads(gl,beadTexture);
+   if(stamp){stamp(rain.beads);gl.viewport(...viewport);gl.useProgram(program);}
+   else upload(3,rain.texture());
+  }
   gl.uniform1f(loc.t,t);gl.uniform1f(loc.amount,amount);
   surface.draw(loc,t,dt,wind);
   el.style.objectPosition=art.style.objectPosition;el.hidden=false;

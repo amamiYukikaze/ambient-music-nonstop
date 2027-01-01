@@ -42,9 +42,9 @@ export class RoomAtmosphere{
  }
  paint(scene,t,opacity,w,h,art,{layers,weather}){
   const foreground=.7;
-  const c=this.ctx,unit=Math.max(w/1672,h/941)*1672,P=(x,y)=>coverPoint(x,y,w,h,1672,941,scene.focus),draw=(key,x,y,rx,ry,a,angle=0)=>{c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=opacity*a;c.drawImage(this.sprites[key],-rx,-ry,rx*2,ry*2);c.restore();};
+  const [left,top]=coverPoint(0,0,w,h,1672,941,scene.focus),[right,bottom]=coverPoint(1,1,w,h,1672,941,scene.focus);
+  const c=this.ctx,unit=right-left,P=(x,y)=>[left+x*unit,top+y*(bottom-top)],draw=(key,x,y,rx,ry,a,angle=0)=>{c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=opacity*a;c.drawImage(this.sprites[key],-rx,-ry,rx*2,ry*2);c.restore();};
   const level=id=>layers.get(id)||0;
-  const [left,top]=P(0,0),[right,bottom]=P(1,1);
   const amount=Math.max(0,Math.min(1,(performance.now()-this.changed-2400)/900));
   this.living.render(art,scene,t,this.step||0,layers,amount);
   const {sky,period,environment:place}=scene;

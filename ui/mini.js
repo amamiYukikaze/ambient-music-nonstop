@@ -383,7 +383,8 @@ function choices(s){
 $('#volume').oninput=e=>{control('volume',+e.target.value);$('output').value=e.target.value+'%'}
 
 const stamp=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')
-let wakeWidget,menuKey,layerLevels=new Map()
+let wakeWidget,menuKey,layerLevels=new Map(),lastProgress=-1
+const progressFill=$('#rail div')
 document.addEventListener('visibilitychange',()=>{
  if(mode)control('visibility',!document.hidden)
 })
@@ -423,7 +424,14 @@ function render(s){
  textIfChanged($('#status'),s.status)
  textIfChanged($('time'),stamp(s.time)+'  /  '+stamp(s.duration))
  }
- $('#rail div').style.transform='scaleX('+Math.min(1,s.time/(s.duration||1))+')'
+ // Do not restart a compositor transition on every audio packet. Only
+ // change the fill when its endpoint has moved by a physical pixel.
+ const units=Math.max(1,Math.round(innerWidth*devicePixelRatio))
+ const progress=Math.round(units*Math.min(1,s.time/(s.duration||1)))/units
+ if(progress!==lastProgress){
+  progressFill.style.transform='scaleX('+progress+')'
+  lastProgress=progress
+ }
  updateSpeaker(+$('#volume').value)
  const menu=JSON.stringify([s.style,s.styles,s.sounds,s.volume,s.quote,s.trackInfo,s.scene])
  if(menu!==menuKey){

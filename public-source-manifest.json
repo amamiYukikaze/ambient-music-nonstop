@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "2.2.0",
-  "build": 106,
+  "build": 107,
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     {
       "path": "BUILD",
       "bytes": 4,
-      "sha256": "79f0cdc11a64b21e76816c25cc0d066a873134770fba891b54e01445c2620c4c"
+      "sha256": "bcea5d7d8b256f1bda5f90a3ede41899e94b89fccb4e4d2786073b5bfaa0002a"
     },
     {
       "path": "LICENSE",
@@ -36,7 +36,7 @@
     {
       "path": "README.md",
       "bytes": 6834,
-      "sha256": "0008b7023262fe1f8f63e539f27d3e01480f8bbc4aa47f6b884a46ef6965238d"
+      "sha256": "0e10eb7820b01a483ab8e363c088ffbae268936fc97db34e2c04d3d01402ff92"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -240,8 +240,8 @@
     },
     {
       "path": "docs/ROOSTONE-2.2.md",
-      "bytes": 5114,
-      "sha256": "9ae160f2b361b524ab1a1a0f15ce798a5b2b5896a1e2a292dc845202bc049201"
+      "bytes": 5265,
+      "sha256": "8d0a13842ca176c9b31bb7a1f74ff01ef82ff0f1f0dc49c2922c057235f5addb"
     },
     {
       "path": "docs/SHA256SUMS-2.1.0.txt",
@@ -251,7 +251,7 @@
     {
       "path": "docs/SHA256SUMS-2.2.0-windows.txt",
       "bytes": 225,
-      "sha256": "a5e79d2ef3f66a037a0ccd51b6ddc1a7daac194cba87b0ef57b04abf1db48de1"
+      "sha256": "c5a366872bb8d1e12b41272ae8c29f92480e272988bb1b15bd65d0ff66f3cb23"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
@@ -1730,8 +1730,8 @@
     },
     {
       "path": "solo/ui/living.js",
-      "bytes": 9548,
-      "sha256": "f6cb2f29beb5ed541de8f2fe2a91e3054d676f56c104f160b145c4e7bf3d4423"
+      "bytes": 12524,
+      "sha256": "d0f7484fbac20a6f994179273456e2dae6ecf14ab8d880f7dc27761f908378dc"
     },
     {
       "path": "solo/ui/mix-editor.js",
@@ -1775,8 +1775,8 @@
     },
     {
       "path": "solo/ui/room-atmosphere.js",
-      "bytes": 7788,
-      "sha256": "dc5d3f4fa83985ce428e67b0f12f942eb0d127b90fb0037337b9188f8fe0e866"
+      "bytes": 7831,
+      "sha256": "2bab2d731ccf63c808a047c92e9f4d9da043b660cc927847b2c925a43fb4735b"
     },
     {
       "path": "solo/ui/room-interactions.css",
@@ -2960,13 +2960,13 @@
     },
     {
       "path": "ui/living.js",
-      "bytes": 9548,
-      "sha256": "f6cb2f29beb5ed541de8f2fe2a91e3054d676f56c104f160b145c4e7bf3d4423"
+      "bytes": 12524,
+      "sha256": "d0f7484fbac20a6f994179273456e2dae6ecf14ab8d880f7dc27761f908378dc"
     },
     {
       "path": "ui/mini.css",
-      "bytes": 8703,
-      "sha256": "06dc9e1b37890897ec5bb7532a77485559868fe29e0fdc01d7f65dc09af78f89"
+      "bytes": 8948,
+      "sha256": "d6338b0f105a8624e9a0e54d6190c06ab392468e5bd01233ed10ef2b229a93d4"
     },
     {
       "path": "ui/mini.html",
@@ -2975,8 +2975,8 @@
     },
     {
       "path": "ui/mini.js",
-      "bytes": 19972,
-      "sha256": "043ed32fa25b6853c9398c5ee66db5a4449ed711f3ab4e42c99e85386ff6a930"
+      "bytes": 20332,
+      "sha256": "6dae34a528f20561238d192909a7e1cc7e001e684fb53f00ec6d9af659a807c2"
     },
     {
       "path": "ui/motion.js",
@@ -3015,8 +3015,8 @@
     },
     {
       "path": "ui/room-atmosphere.js",
-      "bytes": 7788,
-      "sha256": "dc5d3f4fa83985ce428e67b0f12f942eb0d127b90fb0037337b9188f8fe0e866"
+      "bytes": 7831,
+      "sha256": "2bab2d731ccf63c808a047c92e9f4d9da043b660cc927847b2c925a43fb4735b"
     },
     {
       "path": "ui/room-interactions.css",

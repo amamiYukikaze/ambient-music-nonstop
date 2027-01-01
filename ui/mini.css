@@ -11,7 +11,7 @@ button.glass:active{scale:1.04 .9}
 button.glass:disabled:not(#bands){opacity:.58}
 button svg,canvas{pointer-events:none}
 #rail{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#fffbef24;pointer-events:none}
-#rail div{height:100%;background:var(--accent);transform-origin:left;transition:transform .11s linear}
+#rail div{height:100%;background:var(--accent);transform-origin:left}
 #bands.glass{gap:0;justify-content:space-between;padding:0 11px;width:102px}
 #level label{height:var(--size);padding:0 12px;gap:12px}
 output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:right}
@@ -113,3 +113,8 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 .island main #bands.leaving{top:0}
 #controls #like[aria-pressed=true] svg{fill:#ee6376;stroke:#ffc3c9;filter:drop-shadow(0 1px 3px #8b253855)}
 #controls #like:disabled{opacity:.45}
+
+/* Idle glints must not force desktop composition at monitor refresh rate.
+   Hover and transitions still use the original curves. */
+body:is(.widget,.island) .glass:not(:hover)::before{animation-play-state:paused}
+body.widget .clock-colon{animation-timing-function:steps(10)}
