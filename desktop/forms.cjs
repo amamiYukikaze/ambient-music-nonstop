@@ -9,7 +9,7 @@ function panelArea({bounds:b,workArea:w,scaleFactor:k}){
  if(!(k>0)||Math.abs(b.width*k-1920)>=3||Math.abs(b.height*k-515)>=3)return null
  const x=Math.max(b.x+Math.ceil(192/k),w.x),y=Math.max(b.y,w.y)
  const width=Math.min(w.x+w.width,b.x+b.width)-x,height=Math.min(w.y+w.height,b.y+b.height)-y
- return width>=236&&height>=145?{x,y,width,height}:null
+ return width>=360&&height>=280?{x,y,width,height}:null
 }
 function within(r,a){
  const width=Math.min(r.width,a.width),height=Math.min(r.height,a.height)
@@ -135,7 +135,7 @@ function install(owner,ipc,file){
   const view=new BrowserWindow({...(island?dock(d,anchor).bounds:widget),
    title:island?'栖声 · 灵动岛':'栖声 · 悬浮窗',show:false,frame:false,transparent:island,backgroundColor:island?'#00000000':'#19272b',
    resizable:!island,movable:!island,maximizable:false,minimizable:false,fullscreenable:false,
-   minWidth:island?1:236,minHeight:island?1:145,hasShadow:!island,skipTaskbar:island,autoHideMenuBar:true,
+   minWidth:island?1:360,minHeight:island?1:280,hasShadow:!island,skipTaskbar:island,autoHideMenuBar:true,
    webPreferences:{preload:path.join(__dirname,'forms-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,partition:'roostone-mini'}})
   if(island){dockView=view;span=144}else tile=view
   view.setAlwaysOnTop(true,island?'screen-saver':'floating')

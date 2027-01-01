@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "2.2.0",
-  "build": 104,
+  "build": 105,
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     {
       "path": "BUILD",
       "bytes": 4,
-      "sha256": "77a60c200656e08ac5403f38b58657ecec155293323bd5313290399b75cf1c3d"
+      "sha256": "2fcae9c346ff9530cd3b7303a6456e3a296ff1876b18b50c324343638ec2bdf3"
     },
     {
       "path": "LICENSE",
@@ -36,7 +36,7 @@
     {
       "path": "README.md",
       "bytes": 6834,
-      "sha256": "e41e7777d3861f733a26913e5a2cd0bd5ec9f85f8c0e747a5b966cd932cee3e3"
+      "sha256": "f34bab6c04adcca7f93bf9f97c70390597abfa1a8810851e3d5414b6be96cb6e"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -151,7 +151,7 @@
     {
       "path": "desktop/forms.cjs",
       "bytes": 10579,
-      "sha256": "1788f877760a03994828f0f05e13df3f539e96a2deb453f4caedf0850cb8248c"
+      "sha256": "ca1cbe4624e23b7ab644f982510804dcaecc3292382cf1dba2bbca29bd6b280a"
     },
     {
       "path": "desktop/hearts.cjs",
@@ -240,8 +240,8 @@
     },
     {
       "path": "docs/ROOSTONE-2.2.md",
-      "bytes": 4751,
-      "sha256": "3b1412564d2a215e0c0080a18de18b8e3dba3f7fd25a0e392f0b1e3d56a87a61"
+      "bytes": 5008,
+      "sha256": "9b4e375d71a500f5c3bfc0cff6f49105202760376165d82567ad3660ef823a13"
     },
     {
       "path": "docs/SHA256SUMS-2.1.0.txt",
@@ -251,7 +251,7 @@
     {
       "path": "docs/SHA256SUMS-2.2.0-windows.txt",
       "bytes": 225,
-      "sha256": "3922b8f250757648b4ac63e3e4b79c2e6d9e97e37c7b13e487d4e49b3ba47c3b"
+      "sha256": "3960eb3f99cc745164a18b476a5e4bdf3e429f051b5fe44abb1e3c5bcf450e39"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
@@ -465,8 +465,8 @@
     },
     {
       "path": "scripts/form-files.cjs",
-      "bytes": 202,
-      "sha256": "260908ee1497ff23210d1d7f75f71f807e97e12f0197bb67bbdaf17ac2f2f542"
+      "bytes": 223,
+      "sha256": "7d2a73db8d6a93c8309c837a6822a9ecfe8b0d38f09f5419a6f461e2f3ef7617"
     },
     {
       "path": "scripts/freeze-windows.py",
@@ -765,8 +765,8 @@
     },
     {
       "path": "solo/ui/app.js",
-      "bytes": 28060,
-      "sha256": "6090701efb684a964e8de9cd5babb8db9debb6afd4de937880b5f827a666c296"
+      "bytes": 27369,
+      "sha256": "b5ee6e953189e4e4d2a7ae541f2c8fd27ec9ca72888e256487666f401e3c3460"
     },
     {
       "path": "solo/ui/assets/brand.png",
@@ -1975,8 +1975,8 @@
     },
     {
       "path": "ui/app.js",
-      "bytes": 24701,
-      "sha256": "41cbf60795ba433b06ec8253b33baa9f98a9aa49faa6d59e36f72a912b53c54b"
+      "bytes": 24010,
+      "sha256": "cb3a70b5cdbbf50e5d37c061ee3654714d0ce16af982a47c7105b7b389173467"
     },
     {
       "path": "ui/assets/brand.png",
@@ -2950,18 +2950,18 @@
     },
     {
       "path": "ui/mini.css",
-      "bytes": 8723,
-      "sha256": "56ea59e7b96c3a23b67e981f3a2e5af3ebb1e366c144ba6d8ae8b98e77ab664d"
+      "bytes": 8703,
+      "sha256": "06dc9e1b37890897ec5bb7532a77485559868fe29e0fdc01d7f65dc09af78f89"
     },
     {
       "path": "ui/mini.html",
-      "bytes": 1388,
-      "sha256": "2b2c1a3ae94ca2ad7a31f5e9b3c55e1540a9649f261b66952896683993afa80b"
+      "bytes": 1252,
+      "sha256": "71ef117812f07a489b1a2198e8158a72d987d03a8ecbc74ef9abd3623129f64f"
     },
     {
       "path": "ui/mini.js",
-      "bytes": 18311,
-      "sha256": "cb138ff0dbc2ae0509d4f28a25824c321dd7157d3a67e6474fd5f294e71267cf"
+      "bytes": 18580,
+      "sha256": "6ccd82f2c011eaf5824aa0b16add659e61ed4653af8eb07aec8bc4988c798a51"
     },
     {
       "path": "ui/motion.js",
@@ -3039,6 +3039,11 @@
       "sha256": "226c9432eeba5da44f1335ff098714cbc9b8f692f8b32b730a65a6c0af208b5b"
     },
     {
+      "path": "ui/sound-volume.js",
+      "bytes": 1324,
+      "sha256": "95afbabc4a42fb25a26029416b7190df7983a76334faabc8f3d6afe65a9b2b95"
+    },
+    {
       "path": "ui/spectrum.js",
       "bytes": 1107,
       "sha256": "58080f5253f034819482b7e491a77f7892b97b47b454d0a9fb419f504bcc8599"
@@ -3070,13 +3075,13 @@
     },
     {
       "path": "ui/widget.css",
-      "bytes": 6583,
-      "sha256": "1c071009f00020ac125382c189712d41948370844037ed696b5e45014909bbf4"
+      "bytes": 6981,
+      "sha256": "18e926d7d6346e562ad5a286db0c8fded2686916cc0a7beb7cd337c008817ef9"
     },
     {
       "path": "ui/widget.js",
-      "bytes": 6855,
-      "sha256": "f312f5d26f6846f619aaaf01611931e0a72a82db89dee1f2704d1dd6abaf5ef5"
+      "bytes": 6876,
+      "sha256": "26d383a52c8021a49885611b790049af08921a41f994ca2cbae2067eccb15217"
     }
   ]
 }

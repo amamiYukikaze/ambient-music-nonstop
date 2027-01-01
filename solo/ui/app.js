@@ -1,3 +1,4 @@
+import {soundVolume} from './sound-volume.js';
 import {installGlassMotion} from './glass-motion.js';
 import {sharedTransport} from './shared-transport.js';
 import {roomClock} from './clock.js';
@@ -12,7 +13,7 @@ import {initializeFraming} from './framing.js';
 import {RoomAudio} from './audio.js';
 import {OutputDevices} from './output-devices.js';
 import {visuals} from './visuals.js';
-import {morphText,reconcile,select,popover,pages} from './motion.js';
+import {morphText,reconcile,select,pages} from './motion.js';
 import {styleBubbles} from './style-bubbles.js';
 import {SCENES,SCENE_OPTIONS,chooseScene,LOCATIONS,PERIODS,locationSelector,resolveWeather,migrateScene,DEFAULT_SCENE} from './scenes.js';
 import {paintScene,setClock} from './painting.js';
@@ -171,7 +172,7 @@ function drawLayers(){
  text('active-count',active.length?`${active.length} 种声音，轻轻叠加`:'此刻，静谧');
  reconcile($('quick-sounds'),active,x=>x.id,item=>{
   quick.get(item.id)?.pop.destroy();const [name,symbol]=sceneNames[item.id]||[item.name||item.id,item.icon||'♪'],button=make('button',null,'glass sound-pill floating');button.dataset.sound=item.id;button.setAttribute('aria-label',`调节${name}音量`);button.setAttribute('aria-haspopup','dialog');button.style.setProperty('--phase',`${-Math.random()*9}s`);button.append(make('span',symbol,'sound-symbol'),make('span',name));
-  const panel=make('div',null,'volume-popover');panel.dataset.width='260';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',`${name}音量`);const head=make('div',null,'popover-heading'),output=make('output');head.append(make('span',`${symbol}  ${name}`),output);const slider=make('input');slider.type='range';slider.min=0;slider.max=100;slider.dataset.level=item.id;slider.setAttribute('aria-label',`${name}音量`);slider.oninput=()=>setLayer(item.id,+slider.value/100);const off=make('button','关闭这层声音','text-button');panel.append(head,slider,off);const pop=popover(button,panel);button.onclick=()=>{pop.toggle();slider.focus({preventScroll:true});};off.onclick=()=>{pop.close();setLayer(item.id,0);$('ambience-toggle').focus({preventScroll:true});};quick.set(item.id,{pop,output,slider});return button;
+  quick.set(item.id,soundVolume(button,item.id,name,symbol,setLayer,$('ambience-toggle')));return button;
  },(button,item)=>{const q=quick.get(item.id);if(q){q.slider.value=Math.round(layers.get(item.id)*100);q.output.textContent=`${q.slider.value}%`;}});
  for(const [id,q] of quick)if(!(layers.get(id)>0)){q.pop.close();setTimeout(()=>{if(!(layers.get(id)>0)){q.pop.destroy();quick.delete(id);}},650);}
 }

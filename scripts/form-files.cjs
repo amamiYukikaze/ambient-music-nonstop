@@ -1,1 +1,1 @@
-module.exports=['desktop/forms.cjs','desktop/forms-preload.cjs','ui/rail.js','ui/forms.js','ui/mini.js','ui/mini.html','ui/mini.css','ui/widget.js','ui/widget.css','ui/style-order.js','ui/spectrum.js']
+module.exports=['desktop/forms.cjs','desktop/forms-preload.cjs','ui/rail.js','ui/forms.js','ui/sound-volume.js','ui/mini.js','ui/mini.html','ui/mini.css','ui/widget.js','ui/widget.css','ui/style-order.js','ui/spectrum.js']

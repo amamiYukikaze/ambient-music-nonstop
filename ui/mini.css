@@ -16,7 +16,6 @@ button svg,canvas{pointer-events:none}
 #level label{height:var(--size);padding:0 12px;gap:12px}
 output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:right}
 #volume{width:122px}
-#layer{width:100px}
 #face{width:100%;height:100%;object-fit:cover;border-radius:50%}
 #avatar{padding:2px;cursor:ew-resize;touch-action:none}
 #avatar:active{cursor:grabbing}

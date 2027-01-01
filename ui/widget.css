@@ -5,8 +5,10 @@
    has a minimum field of view, smoothly cropped when both axes are small. */
 body.widget{
  --size:40px;--edge:clamp(8px,min(4vw,7vh,50vw - 110px),52px);
+ --fft-gap:clamp(8px,1.8vh,12px);
+ --fft-side:clamp(10px,1.3vw,20px);
  --spectrum-height:clamp(16px,5vh,28px);
- --transport-bottom:calc(3px + var(--spectrum-height) + clamp(6px,2.4vh,14px))
+ --transport-bottom:calc(3px + var(--fft-gap) + var(--spectrum-height) + clamp(6px,2.4vh,14px))
 }
 .widget #wallpaper-stack{
  --cx:max(0px,min(360px - 100vw,(226px - 100vh)*1.6));
@@ -20,7 +22,7 @@ body.widget{
 .widget #switches{top:10px;right:10px}
 .widget #switches #quit:is(:hover,:focus-visible){background-color:#9a384b88;color:white}
 .widget main #bands,.widget main:not([data-stage=controls]) #bands{
- display:block;position:absolute;bottom:3px;left:0;opacity:1;width:100%;height:var(--spectrum-height);
+ display:block;position:absolute;bottom:calc(3px + var(--fft-gap));left:var(--fft-side);opacity:1;width:calc(100% - 2 * var(--fft-side));height:var(--spectrum-height);
  border-radius:0;overflow:hidden;pointer-events:none
 }
 .widget #info{
@@ -63,9 +65,6 @@ body.widget{
 .widget :is(#styles,#sounds).compact button.style-bubble{border-radius:24px;flex-direction:row}
 .widget .compact .bubble-symbol{font-size:13px}
 .widget .compact strong{font-size:10px;letter-spacing:0}
-.widget #ambience label.glass{min-width:0;width:100%;height:29px}
-.widget #layer-name{white-space:nowrap}
-.widget #layer{min-width:0;flex:1}
 .widget main :is(#level,#ambience) label.glass{backdrop-filter:none;background:linear-gradient(130deg,#354953dc,#25313dec)}
 @media(max-height:310px){
  .widget #info{gap:2px;width:min(410px,calc(100vw - var(--edge) - 150px))}
@@ -107,3 +106,12 @@ body.widget{
  .widget #moment #clock{display:none}
 }
 @media(max-height:190px){.widget #moment{display:none}}
+
+.widget .volume-popover{padding:9px 14px;min-height:94px}
+.widget .volume-popover .popover-heading{margin:0 0 3px}
+.widget .volume-popover .text-button{margin:3px 0 0;padding:2px 4px}
+.widget .volume-popover input{width:100%}
+@media(max-height:310px){
+ .widget #info{width:min(410px,calc(100% - 2 * var(--edge)))}
+ .widget #moment #room-quote{white-space:normal;-webkit-line-clamp:2}
+}

@@ -6,6 +6,7 @@ const symbols={
  styles:{lofi:'☕',ambient:'◌',daily_piano:'♧',anime_daily:'✿',orchestral:'♬',guzheng:'🏞️',guitar:'♫',winterlake:'❄'},
  sounds:{beach:'≈',ocean:'≋',birds:'♧',campfire:'♨',fireplace:'♨',forest:'♧',rain:'☂',stream:'⌁',fireflies:'✧',snow:'❄',train:'▣',wind:'〰',thunder:'ϟ'}
 }
+export const soundSymbol=id=>symbols.sounds[id]||'♪'
 const byId=id=>document.getElementById(id)
 const anchors={styles:'style',ambience:'mix',level:'speaker'}
 const spring='linear('+Array.from({length:61},(_,i)=>{
@@ -86,7 +87,7 @@ function layout(){
    const grid=id==='styles'?panel:byId('sounds')
    const n=grid.children.length
    if(!n)continue
-   const height=Math.max(30,room-(id==='styles'?0:33))
+   const height=room
    const slot=fitGrid(n,width,height)
    grid.classList.toggle('compact',slot.height===26)
    grid.classList.toggle('scrollable',slot.scroll)

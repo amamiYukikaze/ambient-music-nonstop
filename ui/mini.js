@@ -1,6 +1,7 @@
+import {soundVolume} from './sound-volume.js'
 import {bind} from './style-order.js'
 import {drawSpectrum} from './spectrum.js'
-import {setupWidget,decorateWidget,widgetTransition} from './widget.js'
+import {soundSymbol,setupWidget,decorateWidget,widgetTransition} from './widget.js'
 import {switches,icon} from './forms.js'
 import {paintScene,setClock} from './painting.js'
 import {RoomAtmosphere} from './room-atmosphere.js'
@@ -12,7 +13,8 @@ const root=$('main'),fx=$('#fx'),face=$('#face'),styles=$('#styles'),sounds=$('#
 let mode,data,room,sceneKey,lastPlaying,lastList
 import {installGlassMotion,bubblePress} from './glass-motion.js'
 installGlassMotion()
-let page='rest',selectedSound,dragX,dragged
+const mixers=new Map()
+let page='rest',dragX,dragged
 const avatar=$('#avatar')
 // The taskbar uses optical sizes and a separate, lighter set of control glyphs.
 const CONTROL_PATHS = {
@@ -152,7 +154,7 @@ function morph(next,ids){
   el.style.left=(r.left-root.offsetLeft)+'px';el.style.width=r.width+'px'
   for(const n of leaves(el)){
    if(recallLayer){
-    flow(n,[{opacity:1,scale:'1',filter:'blur(0px)'},{opacity:0,scale:'1.32',filter:'blur(7px)'}],700)
+    flow(n,[{opacity:1,scale:'1',filter:'blur(0px)'},{opacity:0,scale:n.id==='bands'?'.72':'1.32',filter:'blur(7px)'}],700)
     continue
    }
    const dx=origin-old.get(n)
@@ -170,7 +172,7 @@ function morph(next,ids){
   }
   const retained=old.has(n)
   if(recallLayer&&!retained){
-   flow(n,[{opacity:0,scale:'1.36',filter:'blur(8px)'},{opacity:1,scale:'1',filter:'blur(0px)'}],900)
+   flow(n,[{opacity:0,scale:n.id==='bands'?'.72':'1.36',filter:'blur(8px)'},{opacity:1,scale:'1',filter:'blur(0px)'}],900)
    continue
   }
   const dx=(old.get(n)??origin)-center(n)
@@ -207,6 +209,7 @@ function show(next){
   avatar.title=avatar.getAttribute('aria-label')+' · 左右拖动'
   return morph(next,ids)
  }
+ if(next!=='ambience')for(const {pop} of mixers.values())if(pop.panel.matches(':popover-open'))pop.close()
  const prior=page
  page=next;root.dataset.stage=next
  for(const el of root.children){
@@ -327,16 +330,18 @@ function choices(s){
    b.dataset.id=item.id
   }
   if(mode==='widget'){
+   for(const {pop} of mixers.values())pop.destroy()
+   mixers.clear()
    sounds.replaceChildren()
-   selectedSound??=s.sounds.find(a=>a.level)?.id||s.sounds[0]?.id
    for(const item of s.sounds){
-    const b=button(sounds,'',item.name,()=>{
-     const current=data.sounds.find(x=>x.id===item.id)
-     if(!current)return
-     if(!current.level||selectedSound===item.id)control('layer',item.id,current.level?0:.3)
-     selectedSound=item.id
-    })
+    const b=button(sounds,'',item.name,()=>{})
     b.dataset.id=item.id
+    const mixer=soundVolume(b,item.id,item.name,soundSymbol(item.id),
+     (id,value)=>control('layer',id,value),b)
+    const open=b.onclick
+    b.onclick=()=>{bubblePress(b);open()}
+    for(const type of ['pointerdown','pointermove','keydown','input','wheel'])mixer.pop.panel.addEventListener(type,()=>renew(),true)
+    mixers.set(item.id,mixer)
    }
   }
  }
@@ -347,14 +352,15 @@ function choices(s){
  }
  if(mode==='widget'){
   for(const [i,b] of Array.from(sounds.children).entries())b.setAttribute('aria-pressed',String(s.sounds[i].level>0))
-  const selected=s.sounds.find(item=>item.id===selectedSound)
-  $('#layer-name').textContent=selected?.name||'环境声'
-  if(!$('#layer').matches(':active'))$('#layer').value=Math.round((selected?.level||0)*100)
+  for(const item of s.sounds){
+   const {slider,output}=mixers.get(item.id)
+   if(!slider.matches(':active'))slider.value=Math.round(item.level*100)
+   output.textContent=slider.value+'%'
+  }
  }
  if(!$('#volume').matches(':active'))$('#volume').value=s.volume
  $('output').value=$('#volume').value+'%'
 }
-$('#layer').oninput=e=>control('layer',selectedSound,+e.target.value/100)
 $('#volume').oninput=e=>{control('volume',+e.target.value);$('output').value=e.target.value+'%'}
 
 const stamp=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0')
