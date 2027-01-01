@@ -20,13 +20,13 @@ function dock(display,anchor){
  const top=w.y-b.y,bottom=b.y+b.height-w.y-w.height
  const height=clamp(Math.max(top,bottom),32,48)
  const width=Math.min(b.width,414)
- const x=clamp(anchor,b.x,b.x+b.width-144)
- const left=clamp(x,b.x,b.x+b.width-width)
- return {bounds:{x:left,y:top>bottom?b.y:b.y+b.height-height,width,height},offset:x-left}
+ // Reserve room to open leftwards even when dragged to the left edge.
+ const left=clamp(anchor-width,b.x,b.x+b.width-width)
+ return {bounds:{x:left,y:top>bottom?b.y:b.y+b.height-height,width,height}}
 }
 function install(owner,ipc,file){
  const headless=app.commandLine.hasSwitch('headless')
- let mini,form='full',widget,anchor,drag,offset,span=144
+ let mini,form='full',widget,anchor,drag,span=144
  const notify=(...args)=>{if(!owner.isDestroyed())owner.webContents.send('forms:action',...args)}
  // Scope native commands to our own windows. Do not seize global shortcuts
  // from another app when Windows has assigned it the active media session.
@@ -46,9 +46,8 @@ function install(owner,ipc,file){
  function shape(){
   if(form!=='island'||!mini)return
   const {width,height}=mini.getBounds()
-  const x=Math.max(0,Math.min(width-span,offset))
+  const x=Math.max(0,width-span)
   mini.setShape([{x,y:0,width:Math.min(width,span),height}])
-  mini.webContents.send('forms:left',offset)
  }
  function position(){
   if(!mini)return
@@ -62,7 +61,7 @@ function install(owner,ipc,file){
   }
   if(form!=='island')return
   const pos=dock(taskbar(),anchor)
-  offset=pos.offset
+  anchor=pos.bounds.x+pos.bounds.width
   mini.setBounds(pos.bounds)
   shape()
  }
@@ -115,11 +114,10 @@ function install(owner,ipc,file){
   if(['play','next','style','layer','volume'].includes(action))return notify(action,v,level)
   if(form!=='island')return
   if(action==='width'&&Number.isFinite(v)){span=clamp(Math.ceil(v),144,414);shape()}
-  if(action==='grab')drag={x:screen.getCursorScreenPoint().x,anchor:mini.getBounds().x+offset}
+  if(action==='grab')drag={x:screen.getCursorScreenPoint().x,anchor}
   if(action==='release')drag=null
   if(action==='move'&&drag){
-   const b=taskbar().bounds
-   anchor=clamp(drag.anchor+screen.getCursorScreenPoint().x-drag.x,b.x,b.x+b.width-144)
+   anchor=drag.anchor+screen.getCursorScreenPoint().x-drag.x
    position()
   }
  })

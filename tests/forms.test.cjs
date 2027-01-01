@@ -36,10 +36,26 @@ function harness(displays=[display]){
 test('Island stays inside a top or bottom taskbar at either end of a secondary monitor',()=>{
  const {dock}=harness()
  for(const x of [-3000,-1920,-700,-1,800]){
-  const {bounds:b,offset}=dock(display,x)
+  const {bounds:b}=dock(display,x)
   assert.equal(b.y,675);assert.equal(b.height,40)
-  assert(b.x>=-1920&&b.x+b.width<=0&&offset>=0&&offset+144<=b.width)
+  assert(b.x>=-1920&&b.x+b.width<=0)
+  assert.equal(b.x+b.width,Math.min(0,Math.max(-1920+b.width,x)))
   assert.equal(dock({...display,workArea:{...display.workArea,y:240}},x).bounds.y,200)
+ }
+})
+test('Right edge is stable through every width after dragging and switching forms',async()=>{
+ const {listeners:l,context,cursor}=harness()
+ l['forms:switch']('island');await Promise.resolve()
+ const edge=()=>context.last.bounds.x+context.last.shape[0].x+context.last.shape[0].width
+ for(const dx of [65,-8000,8000,-500]){
+  const right=Math.max(-1920+414,Math.min(0,edge()+dx))
+  l['forms:control']('grab');cursor.x+=dx;l['forms:control']('move');l['forms:control']('release')
+  for(const w of [144,224,414,224,242,224,144]){
+   l['forms:control']('width',w)
+   assert.equal(edge(),right);assert.equal(context.last.shape[0].width,w)
+  }
+  l['forms:switch']('full');l['forms:switch']('island');await Promise.resolve()
+  assert.equal(edge(),right)
  }
 })
 test('One persistent audio owner, only one remote, horizontal drag, recover from closing or losing remote',async()=>{

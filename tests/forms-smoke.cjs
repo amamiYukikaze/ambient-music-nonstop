@@ -99,6 +99,7 @@ module.exports=function formsSmoke({app,solo,shots}){
   await snap(i,name)
   const width={rest:144,controls:224,styles:414,level:242,switches:144}[name]
   await i.waitForFunction(w=>document.querySelector('main').offsetWidth===w,width,{timeout:3500})
+  assert.equal(await i.evaluate(()=>document.querySelector('main').getBoundingClientRect().right),await i.evaluate(()=>innerWidth))
   console.log(name,width)
  }
  assert.equal(await i.locator('select,#ambience,#mix').count(),0)

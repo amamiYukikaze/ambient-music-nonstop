@@ -23,7 +23,7 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 #avatar:active{cursor:grabbing}
 .island{--size:clamp(26px,calc(100vh - 6px),36px)}
 .island #room,.island #info{display:none}
-.island main{inset:0 auto auto 0;height:100vh;width:144px;gap:0;overflow:visible}
+.island main{inset:0 0 auto auto;height:100vh;width:144px;gap:0;overflow:visible}
 .island #rail{transform-origin:left}
 .island main[data-stage=controls]{width:224px}
 .island main[data-stage=styles]{width:min(414px,100vw)}

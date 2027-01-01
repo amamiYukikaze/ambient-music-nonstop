@@ -88,11 +88,10 @@ const liquid =
     '0.5457,0.5929,0.6365,0.6767,0.7135,0.7469,0.7772,0.8046,0.8291,0.8511,' +
     '0.8707,0.8881,0.9035,0.9171,0.9291,0.9397,0.9489,0.957,0.964,0.9701,' +
     '0.9753,0.9799,0.9838,0.9872,0.99,0.9925,0.9945,0.9963,0.9977,0.999,1)'
-let anchor=0,shrink,cleanup,span=144,trigger
+let shrink,cleanup,span=144,trigger
 const quiet=()=>data?.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches
 const center=node=>{const r=node.getBoundingClientRect();return r.left+r.width/2}
 const leaves=el=>el.matches('button')?[el]:Array.from(el.querySelectorAll('button,label'))
-function align(){root.style.left=Math.max(0,Math.min(innerWidth-root.offsetWidth,anchor))+'px'}
 root.addEventListener('click',e=>{
  trigger=e.target.closest('button')
  setTimeout(()=>{trigger=null},0)
@@ -117,7 +116,6 @@ function morph(next,ids){
   el.classList.toggle('present',active)
  }
  page=next;root.dataset.stage=next
- align()
  const width=root.offsetWidth
  clearTimeout(cleanup)
  cleanup=setTimeout(()=>{
@@ -218,7 +216,6 @@ function setup(type){
   $('#style').innerHTML=taskbarIcon('styles')
   $('#next').innerHTML=taskbarIcon('next')
   requestAnimationFrame(spectrum)
-  window.addEventListener('resize',align)
   avatar.onpointerdown=e=>{
    dragged=false;dragX=e.screenX;avatar.setPointerCapture(e.pointerId);control('grab')
   }
@@ -324,7 +321,6 @@ function render(s){
 }
 listen((event,value)=>{
  if(event==='init')setup(value)
- if(event==='left'){anchor=value;align()}
  if(event==='frame'&&mode)render(value)
 })
 window.addEventListener('keydown',e=>{

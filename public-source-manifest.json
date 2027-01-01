@@ -139,13 +139,13 @@
     },
     {
       "path": "desktop/forms-preload.cjs",
-      "bytes": 288,
-      "sha256": "b4c469bccc72a4d23eb0f8d49094238141d55fc6891b5a0e6fc582f71d268f7a"
+      "bytes": 281,
+      "sha256": "50429a19530f7743bca012ca4d8cfdaa939b7c8e712b4f7e3441d56b7273678a"
     },
     {
       "path": "desktop/forms.cjs",
-      "bytes": 6265,
-      "sha256": "32b1dca91a379045c370b4e53a353827706200797722c9840e63efab5fafb5ad"
+      "bytes": 6159,
+      "sha256": "c3a4f2be4cff71d5336ad842ebb3fa81f2c4ae94d3bf853a178b261201c99d96"
     },
     {
       "path": "desktop/icon.ico",
@@ -229,8 +229,8 @@
     },
     {
       "path": "docs/ROOSTONE-2.2.md",
-      "bytes": 2549,
-      "sha256": "5534ec436e7b71e14a540d596c0fe3af143fd8a01201e66659b97545f5d4ce25"
+      "bytes": 2681,
+      "sha256": "616be84492e7f55b4108627ff01a272b0895654daf1ec63cf39b0fe71e567f13"
     },
     {
       "path": "docs/SHA256SUMS-2.1.0.txt",
@@ -240,7 +240,7 @@
     {
       "path": "docs/SHA256SUMS-2.2.0-windows.txt",
       "bytes": 207,
-      "sha256": "5bc7ad11175d406b2d210dd4e8091f189b12c6495ea4eb27429726bb13e2d96c"
+      "sha256": "9eebd051733afddb49007ad302ff3c9e08cf799860d32979f088d1e9a8827ea4"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
@@ -1854,13 +1854,13 @@
     },
     {
       "path": "tests/forms-smoke.cjs",
-      "bytes": 7719,
-      "sha256": "aaecdbe139d156ea60f4407773075026217c292014e443d2f02dd65fd09023b3"
+      "bytes": 7851,
+      "sha256": "cd092e5b48989afc9db9c3d6186ab81faa3e9ea56ca5c1d49ccd198286ab6eec"
     },
     {
       "path": "tests/forms.test.cjs",
-      "bytes": 4687,
-      "sha256": "00dcfc58e079c5dcdef19c19797b8d64d16803f5ef0c9e4de22370b5524df33d"
+      "bytes": 5467,
+      "sha256": "700763e73fc84273efce45e3a164f90af3b748a44fb56f4c73fcb973d8659610"
     },
     {
       "path": "tests/solo-engine.py",
@@ -2925,7 +2925,7 @@
     {
       "path": "ui/mini.css",
       "bytes": 7469,
-      "sha256": "6ad22af4237f08c8cdbe91e5492edd91c97a135344e0b078208018aeab4e9f51"
+      "sha256": "bea8f2aa6464e9a2336b065a3addb7d67300db1fdc7cee6333e887ff77180365"
     },
     {
       "path": "ui/mini.html",
@@ -2934,8 +2934,8 @@
     },
     {
       "path": "ui/mini.js",
-      "bytes": 15178,
-      "sha256": "7c9ab9bab98b9c79b539d8229803b83f23b1e5b78188e735ac1f575a346c8d6c"
+      "bytes": 14980,
+      "sha256": "2e8cb271e0af0ff5539126c5e2a7e120a575804c3bdf0dd59731a9da6be0190c"
     },
     {
       "path": "ui/motion.js",
