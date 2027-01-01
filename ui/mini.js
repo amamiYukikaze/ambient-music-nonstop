@@ -237,6 +237,7 @@ function setup(type){
  if(mode==='widget')requestAnimationFrame(spectrum)
  if(type==='widget'){
   button($('#controls'),'mix','环境声',()=>show('ambience'))
+  button($('#switches'),'quit','退出栖声',()=>control('quit'))
   setupWidget()
   bind(styles,ids=>control('order',ids))
   $('#bands').disabled=true
@@ -247,7 +248,7 @@ function setup(type){
   room=new RoomAtmosphere(fx,()=>({layers:new Map(data.sounds.map(s=>[s.id,s.level])),trainPosition:data.trainPosition,weather:data.weather,enabled:data.effects}))
   // A native drag region consumes double clicks. Send drag intent only,
   // and let the main process use its own cursor position in display units.
-  root.addEventListener('dblclick',e=>{if(e.button===0)control('switch','full')})
+  root.addEventListener('dblclick',e=>{if(e.button===0&&!e.target.closest('#quit'))control('switch','full')})
   let held
   root.onpointerdown=e=>{
    if(e.button!==0||e.target.closest('button,input,label,.scrollable'))return
@@ -395,7 +396,7 @@ function render(s){
 listen((event,value)=>{
  if(event==='init')setup(value)
  if(event==='layout'){
-  for(const b of $('#switches').children){
+  for(const b of $('#switches').querySelectorAll('[data-form]')){
    const id=b.dataset.form,active=id==='island'?value.island:value.primary===id
    b.setAttribute('aria-pressed',String(active))
    if(mode==='island'){b.title=(active?'隐藏':'显示')+(id==='full'?'完整播放器':'悬浮小播放器');b.setAttribute('aria-label',b.title)}

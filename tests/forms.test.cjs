@@ -26,6 +26,11 @@ function harness(displays=[display]){
   show(){this.visible=true;this.emit('show')}
   focus(){}
   hide(){this.visible=false}
+  close(){
+   const event={defaultPrevented:false,preventDefault(){this.defaultPrevented=true}}
+   this.emit('close',event)
+   if(!event.defaultPrevented)this.destroy()
+  }
   destroy(){this.dead=true;this.emit('closed')}
  }
  const owner=new Window({...display.workArea,show:true})
@@ -35,6 +40,24 @@ function harness(displays=[display]){
  context.module.exports.install(owner,ipc,'mini.html')
  return {owner,actions,listeners,cursor,context,screen,dock:context.module.exports.dock}
 }
+test('widget quit closes the room and island together, only via the trusted widget',async()=>{
+ const {owner,listeners:l,context}=harness()
+ l['forms:switch']('widget');await Promise.resolve()
+ const tile=context.last
+ l['forms:switch']('island');await Promise.resolve()
+ const island=context.last
+ l['forms:dock']('quit')
+ assert(!owner.dead&&!tile.dead&&!island.dead)
+ l['forms:control']('quit');await Promise.resolve()
+ assert(owner.dead&&tile.dead&&island.dead)
+})
+test('a prevented close reveals the room to resolve unsaved changes',async()=>{
+ const {owner,listeners:l,context}=harness()
+ owner.close=()=>owner.emit('close',{defaultPrevented:true})
+ l['forms:switch']('widget');await Promise.resolve()
+ l['forms:control']('quit');await Promise.resolve()
+ assert(!owner.dead&&owner.visible&&context.last.dead)
+})
 test('Island stays inside a top or bottom taskbar at either end of a secondary monitor',()=>{
  const {dock}=harness()
  for(const x of [-3000,-1920,-700,-1,800]){
@@ -160,4 +183,16 @@ test('fullscreen suppresses the existing island on its display and restores the 
  assert(island.visible&&!island.dead&&island===context.last)
  l['forms:dock']('switch','widget');await Promise.resolve()
  assert(island.visible)
+})
+
+test('taskbar close does not restore the hidden room or leave the island running',async()=>{
+ const {owner,listeners:l,context}=harness()
+ let shown=0
+ owner.on('show',()=>shown++)
+ l['forms:switch']('widget');await Promise.resolve()
+ const tile=context.last
+ l['forms:switch']('island');await Promise.resolve()
+ tile.close();await Promise.resolve()
+ assert(owner.dead&&tile.dead&&context.last.dead)
+ assert.equal(shown,0)
 })

@@ -18,6 +18,7 @@ body.widget{
 .widget #controls{position:absolute;bottom:var(--transport-bottom);left:var(--edge);gap:clamp(5px,2vw,7px)}
 .widget #controls button.glass,.widget #switches button.glass{width:var(--size);height:var(--size)}
 .widget #switches{top:10px;right:10px}
+.widget #switches #quit:is(:hover,:focus-visible){background-color:#9a384b88;color:white}
 .widget main #bands,.widget main:not([data-stage=controls]) #bands{
  display:block;position:absolute;bottom:3px;left:0;opacity:1;width:100%;height:var(--spectrum-height);
  border-radius:0;overflow:hidden;pointer-events:none
@@ -67,7 +68,7 @@ body.widget{
 .widget #layer{min-width:0;flex:1}
 .widget main :is(#level,#ambience) label.glass{backdrop-filter:none;background:linear-gradient(130deg,#354953dc,#25313dec)}
 @media(max-height:310px){
- .widget #info{gap:2px;width:min(410px,calc(100vw - var(--edge) - 105px))}
+ .widget #info{gap:2px;width:min(410px,calc(100vw - var(--edge) - 150px))}
  .widget #room-quote{margin-bottom:4px;-webkit-line-clamp:1}
  .widget #clock{margin:0}
 }
@@ -97,7 +98,7 @@ body.widget{
 .widget #controls{gap:clamp(4px,calc((100vw - 2 * var(--edge) - 240px)/5),7px)}
 .widget #controls button.glass{width:clamp(32px,calc((100vw - 2 * var(--edge) - 20px)/6),40px);height:clamp(32px,calc((100vw - 2 * var(--edge) - 20px)/6),40px);transition:width .35s var(--ease),height .35s var(--ease),scale .35s var(--ease)}
 @media(max-height:350px){
- .widget #moment{top:calc((100% - var(--transport-bottom) - var(--size) - 67px)/2);width:min(475px,calc(100% - var(--edge) - 105px))}
+ .widget #moment{top:calc((100% - var(--transport-bottom) - var(--size) - 67px)/2);width:min(475px,calc(100% - var(--edge) - 150px))}
  .widget #moment #clock{font-size:20px}
  .widget #moment #room-quote{font-size:12px;-webkit-line-clamp:1}
 }

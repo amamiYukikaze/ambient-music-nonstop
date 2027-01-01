@@ -142,6 +142,14 @@ function install(owner,ipc,file){
   secureWindow(view,file)
   mediaKeys(view)
   const current=()=>view===(island?dockView:tile)
+  // Explorer's Close window and Alt+F4 send WM_CLOSE. Keep the tile
+  // alive until the owner accepts shutdown. destroy() for a switch/crash
+  // skips close, so only genuine loss falls through to the recovery path.
+  if(!island)view.on('close',event=>{
+   if(!current()||owner.isDestroyed())return
+   event.preventDefault()
+   Promise.resolve().then(()=>{if(current()&&!owner.isDestroyed())owner.close()})
+  })
   view.on('closed',()=>{
    if(!current())return
    if(island){stopGuard();dockView=null;drag=null}
@@ -182,6 +190,9 @@ function install(owner,ipc,file){
   const external=trustedHandlers(ipcMain,()=>island?dockView:tile,file)
   external.on(island?'forms:dock':'forms:control',(_,action,v,level)=>{
    if(!(island?dockView:tile))return
+   // Closing just the tile would restore the room. Use the owner's normal
+   // close guards so unsaved settings and Solo migrations are respected.
+   if(action==='quit'&&!island&&!owner.isDestroyed())return tile.close()
    if(action==='switch')return change(v,island)
    if(action==='layer'&&island)return
    if(action==='order'&&!island&&Array.isArray(v)&&v.length<=32&&v.every(id=>typeof id==='string'&&id.length<=64))return notify('order',v)
@@ -214,6 +225,7 @@ function install(owner,ipc,file){
  screen.on('display-metrics-changed',position)
  screen.on('display-removed',position)
  owner.webContents.on('render-process-gone',()=>{dispose();full()})
+ owner.on('close',event=>{if(tile&&event.defaultPrevented)full()})
  owner.on('show',()=>{if(tile||alone)full(false)})
  owner.on('closed',()=>{screen.off('display-metrics-changed',position);screen.off('display-removed',position);dispose()})
  // A main-frame navigation (including account setup) must not toggle a

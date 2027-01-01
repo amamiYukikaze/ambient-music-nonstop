@@ -23,6 +23,7 @@ async function portrait(style,key){
  return [{src:c.toDataURL('image/png'),sizes:'320x320',type:'image/png'}]
 }
 const glyphs={
+ quit:'M12 3v9M7.3 5.8a8.2 8.2 0 1 0 9.4 0',
  like:'M12 20.2 4 12.3C-1 6.8 6 0 12 6.6 18 0 25 6.8 20 12.3Z',
  full:'M3 4h18v16H3z M3 9h18',
  widget:'M3 5h18v14H3z M12 11h6v5h-6z',
