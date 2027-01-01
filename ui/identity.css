@@ -1,0 +1,16 @@
+@keyframes roost-ink {
+  0% { opacity:0; clip-path:inset(0 75% 0 0); transform:translateY(3px) }
+  20% { opacity:1; clip-path:inset(0 75% 0 0); transform:translateY(0) }
+  100% { opacity:1; clip-path:inset(0) }
+}
+.home-header .brand.floating { display:grid; gap:4px; justify-items:start; align-content:start }
+.home-header .brand img.brand-mark, .setup-intro img[src$="Roostone.svg"] {
+  display:block; width:clamp(148px,14vw,198px); height:auto; object-fit:contain;
+  filter:brightness(0) invert(1) drop-shadow(0 1px 5px #17263640);
+  animation:roost-ink 1.12s cubic-bezier(.19,.75,.25,1) both;
+}
+.home-header .brand.floating small { margin:0 0 0 26%; font-size:10px; letter-spacing:.16em; line-height:1.25; white-space:nowrap }
+.setup-intro img[src$="Roostone.svg"] { width:min(66vw,288px); animation-duration:.74s }
+@media(prefers-reduced-motion:reduce) {
+  .home-header .brand img.brand-mark, .setup-intro img[src$="Roostone.svg"] { animation:none }
+}

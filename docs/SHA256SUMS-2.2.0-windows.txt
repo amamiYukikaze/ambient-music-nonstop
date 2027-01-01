@@ -1,2 +1,2 @@
-6ddf24c7462ed31ed4ec653cdba82fa5a2aba9312c990946c5f28cfced16cfbb  Roostone-Wing-Window-2.2.0-Build105-win32-x64.zip
-7487087344bb393bf48a87346432aaff7b8a42ea073bdd37ca4437a1fabe6ca6  Roostone-Solo-2.2.0-Build105-win32-x64.zip
+25378653f963de27bee615e6e29a1e90ba1b7c855e5577f74d190b734db1d95e  Roostone-Wing-Window-2.2.0-Build106-win32-x64.zip
+4967f76771df085f669871fa42fe7f00196ec814b51234be3b253c13443dc4ea  Roostone-Solo-2.2.0-Build106-win32-x64.zip

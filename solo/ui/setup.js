@@ -15,7 +15,7 @@ export async function ensureSetup(api){
  function button(text,action){const b=document.createElement('button');b.className='glass';b.textContent=text;b.onclick=async()=>{b.disabled=true;message.textContent='';try{await action();}catch(e){error(e);}finally{b.disabled=false;}};return b;}
  let release;const finished=new Promise(r=>release=r);
  function firstProgress(){
-  stage(3);content.innerHTML='<div class="setup-listening"><div class="transfer-orbit"><img class="brand-emblem" src="assets/brand.svg" alt=""></div><h3>一段声音，正在成为这个房间的一部分。</h3><p id="first-job-status">正在生成第一首音乐…</p><p class="fine">通过完整性、响度和重复检查后才能进入。失败会保留原因，可重试或返回调整。</p></div>';
+  stage(3);content.innerHTML='<div class="setup-listening"><img class="first-wordmark" src="assets/Roostone.svg" alt="Roostone"><h3>一段声音，正在成为这个房间的一部分。</h3><p id="first-job-status">正在生成第一首音乐…</p><p class="fine">通过完整性、响度和重复检查后才能进入。失败会保留原因，可重试或返回调整。</p></div>';
   const progress=progressPanel(content,{label:'首曲准备状态'});let alive=true;
   (async()=>{while(alive){try{status=await api('GET','/setup');const job=status.first_job;
    const summary=status.setup.complete?'第一首音乐已入库，自动补库已开启。':job?.status==='processing'?'正在检查音频、统一响度与建立曲库…':job?.status==='queued'?'首曲任务已排队，即将开始…':'正在生成第一首音乐…';

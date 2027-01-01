@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "2.2.0",
-  "build": 105,
+  "build": 106,
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     {
       "path": "BUILD",
       "bytes": 4,
-      "sha256": "2fcae9c346ff9530cd3b7303a6456e3a296ff1876b18b50c324343638ec2bdf3"
+      "sha256": "79f0cdc11a64b21e76816c25cc0d066a873134770fba891b54e01445c2620c4c"
     },
     {
       "path": "LICENSE",
@@ -36,7 +36,7 @@
     {
       "path": "README.md",
       "bytes": 6834,
-      "sha256": "f34bab6c04adcca7f93bf9f97c70390597abfa1a8810851e3d5414b6be96cb6e"
+      "sha256": "0008b7023262fe1f8f63e539f27d3e01480f8bbc4aa47f6b884a46ef6965238d"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -160,8 +160,8 @@
     },
     {
       "path": "desktop/icon.ico",
-      "bytes": 48059,
-      "sha256": "5844272e968d5a47e6c3cc5ef051d1a75c9a2febb30bbb855d4203dea74edde2"
+      "bytes": 37321,
+      "sha256": "5fffdff4468a62f8664580a7e3b5877e6df3ae0ae2f97e6b4316f10435162391"
     },
     {
       "path": "desktop/listener.cjs",
@@ -240,8 +240,8 @@
     },
     {
       "path": "docs/ROOSTONE-2.2.md",
-      "bytes": 5008,
-      "sha256": "9b4e375d71a500f5c3bfc0cff6f49105202760376165d82567ad3660ef823a13"
+      "bytes": 5114,
+      "sha256": "9ae160f2b361b524ab1a1a0f15ce798a5b2b5896a1e2a292dc845202bc049201"
     },
     {
       "path": "docs/SHA256SUMS-2.1.0.txt",
@@ -251,7 +251,7 @@
     {
       "path": "docs/SHA256SUMS-2.2.0-windows.txt",
       "bytes": 225,
-      "sha256": "3960eb3f99cc745164a18b476a5e4bdf3e429f051b5fe44abb1e3c5bcf450e39"
+      "sha256": "a5e79d2ef3f66a037a0ccd51b6ddc1a7daac194cba87b0ef57b04abf1db48de1"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
@@ -465,8 +465,8 @@
     },
     {
       "path": "scripts/form-files.cjs",
-      "bytes": 223,
-      "sha256": "7d2a73db8d6a93c8309c837a6822a9ecfe8b0d38f09f5419a6f461e2f3ef7617"
+      "bytes": 241,
+      "sha256": "a554678929c640c661b0860d89f01590ecd4a565e10ca82aac0484245caa90e8"
     },
     {
       "path": "scripts/freeze-windows.py",
@@ -520,13 +520,13 @@
     },
     {
       "path": "solo/desktop/icon.ico",
-      "bytes": 48059,
-      "sha256": "5844272e968d5a47e6c3cc5ef051d1a75c9a2febb30bbb855d4203dea74edde2"
+      "bytes": 37321,
+      "sha256": "5fffdff4468a62f8664580a7e3b5877e6df3ae0ae2f97e6b4316f10435162391"
     },
     {
       "path": "solo/desktop/icon.png",
-      "bytes": 24400,
-      "sha256": "2a7846bc58bf09c6ff84114a106e6e6f498bb2b1ab69707eb3c6e00230a6462e"
+      "bytes": 14484,
+      "sha256": "9ad21bf0ff5a6c29e62fd575a0b145550c9e30e13486c17db5c17b3a9f999b65"
     },
     {
       "path": "solo/desktop/main.cjs",
@@ -765,18 +765,23 @@
     },
     {
       "path": "solo/ui/app.js",
-      "bytes": 27369,
-      "sha256": "b5ee6e953189e4e4d2a7ae541f2c8fd27ec9ca72888e256487666f401e3c3460"
+      "bytes": 27400,
+      "sha256": "ab1c763c174f72bf074d7234d6259f764f8162056623ba52b49981158a6c97da"
+    },
+    {
+      "path": "solo/ui/assets/Roostone.svg",
+      "bytes": 5084,
+      "sha256": "36cd45a82e1312a517861c8937b8868084a5d44fd9b1544842715e97e8aae0c5"
     },
     {
       "path": "solo/ui/assets/brand.png",
-      "bytes": 43204,
-      "sha256": "ab72f3a78bad72aa2e0c44d64d42add00a41864c5d9a1a2abb13402fec38bfdc"
+      "bytes": 14484,
+      "sha256": "9ad21bf0ff5a6c29e62fd575a0b145550c9e30e13486c17db5c17b3a9f999b65"
     },
     {
       "path": "solo/ui/assets/brand.svg",
-      "bytes": 1097,
-      "sha256": "aa9364a851a37edeff6a30855045107439091cd5b178942a72d6e30facaf98bb"
+      "bytes": 1095,
+      "sha256": "6a7367159bc7e2b404e60a13f59fe5665e8ddb7ddcc7d93937603f8453c2a79f"
     },
     {
       "path": "solo/ui/assets/fonts/COPYING.txt",
@@ -1715,8 +1720,8 @@
     },
     {
       "path": "solo/ui/index.html",
-      "bytes": 10819,
-      "sha256": "d311e98dae52ff3ec94a7ab1fa571de2205414e72cc408c27d95d019d08fc04e"
+      "bytes": 10856,
+      "sha256": "cb5ca60d7e9906d7cb6f9f2df7c43d5a4bd57609cce5e00856b887440b38fd8d"
     },
     {
       "path": "solo/ui/library-settings.js",
@@ -1740,13 +1745,13 @@
     },
     {
       "path": "solo/ui/onboarding.css",
-      "bytes": 4954,
-      "sha256": "b59d8dbfa58b2fb410ba88660a070b01e0c1cc06f7dd571c3d46155f82630bfc"
+      "bytes": 5232,
+      "sha256": "8e226e1ba6971962b44e39ae1925219d437bb93522cf64351f7159af5d582c4d"
     },
     {
       "path": "solo/ui/onboarding.js",
-      "bytes": 5558,
-      "sha256": "3a467562436b3422d0e4a80b7c5ceb8782719b7dd712a59ecf01c006fa7b4973"
+      "bytes": 5561,
+      "sha256": "99b2ab50c4917f53e243f59b615292bb18d77f66160f937169bd3d07f68f5a41"
     },
     {
       "path": "solo/ui/output-devices.js",
@@ -1815,8 +1820,8 @@
     },
     {
       "path": "solo/ui/setup.js",
-      "bytes": 10962,
-      "sha256": "b744b8c840624fc67a1a29d3327317d2edccccc2d6934c5faf2d4011c788cfcc"
+      "bytes": 10941,
+      "sha256": "816133aba9016dd7886a66fba2bc87f7248ea00cc924a5c09d1e7bf1b770a4d4"
     },
     {
       "path": "solo/ui/shared-transport.js",
@@ -1830,13 +1835,13 @@
     },
     {
       "path": "solo/ui/startup.css",
-      "bytes": 796,
-      "sha256": "2739989c504de381488d7b91ab9133803479b33032d86e3de9c810c1b81c3c09"
+      "bytes": 1188,
+      "sha256": "41a4967af905a0667ea97ec33de346f80dff450194f642150fed87c12dc64937"
     },
     {
       "path": "solo/ui/startup.html",
-      "bytes": 799,
-      "sha256": "3b7a276a595f13de78cf1dd7333b36dd929b3900abc4acb04237c752c23ecbeb"
+      "bytes": 852,
+      "sha256": "f21f78ad9ce8fa1f8dff9cf897962cc2886210e873e51c7225e2a4ccdb397cee"
     },
     {
       "path": "solo/ui/startup.js",
@@ -1895,8 +1900,8 @@
     },
     {
       "path": "tests/train.test.cjs",
-      "bytes": 4831,
-      "sha256": "03b0d6ec7d625cf09ce1599b3fabd04fc8de484cac5dec48fde9082d0784ed0a"
+      "bytes": 7001,
+      "sha256": "3e428a90f919109158f6a631ddb03db0e6e62322d07c9b81613805af2ac5bc11"
     },
     {
       "path": "tests/v2-cache.test.cjs",
@@ -1975,18 +1980,23 @@
     },
     {
       "path": "ui/app.js",
-      "bytes": 24010,
-      "sha256": "cb3a70b5cdbbf50e5d37c061ee3654714d0ce16af982a47c7105b7b389173467"
+      "bytes": 24041,
+      "sha256": "08e481b9d3b68b12f16f01788026bc8d21b70e13dddd5604e3809e0e62350fa8"
+    },
+    {
+      "path": "ui/assets/Roostone.svg",
+      "bytes": 5084,
+      "sha256": "36cd45a82e1312a517861c8937b8868084a5d44fd9b1544842715e97e8aae0c5"
     },
     {
       "path": "ui/assets/brand.png",
-      "bytes": 43204,
-      "sha256": "ab72f3a78bad72aa2e0c44d64d42add00a41864c5d9a1a2abb13402fec38bfdc"
+      "bytes": 14484,
+      "sha256": "9ad21bf0ff5a6c29e62fd575a0b145550c9e30e13486c17db5c17b3a9f999b65"
     },
     {
       "path": "ui/assets/brand.svg",
-      "bytes": 1097,
-      "sha256": "aa9364a851a37edeff6a30855045107439091cd5b178942a72d6e30facaf98bb"
+      "bytes": 1095,
+      "sha256": "6a7367159bc7e2b404e60a13f59fe5665e8ddb7ddcc7d93937603f8453c2a79f"
     },
     {
       "path": "ui/assets/fonts/COPYING.txt",
@@ -2890,13 +2900,13 @@
     },
     {
       "path": "ui/first-visit.js",
-      "bytes": 8484,
-      "sha256": "e013a02c6870d818f570933b9ea924c467c26b7e69473b5f0921a19be91a96ae"
+      "bytes": 8487,
+      "sha256": "44978cb6fd9df1c08706ed780eecfd6ea944a842e650172262d0e82a839b31f1"
     },
     {
       "path": "ui/forms.js",
-      "bytes": 7035,
-      "sha256": "39f618c41c40947216288e3fa8f006a852e9f1df450edd83cbb5647efad5da68"
+      "bytes": 7066,
+      "sha256": "a47dd7113da8d676ac36dc5e692354065e65b778d16234b268c307817456f824"
     },
     {
       "path": "ui/framing.js",
@@ -2934,9 +2944,14 @@
       "sha256": "ea142abae484b26e1702841d18ac1f0e546f600888638d4b201dea880d5faf84"
     },
     {
+      "path": "ui/identity.css",
+      "bytes": 956,
+      "sha256": "1665298c4c41d2d63457535acfa9ac2f44c5adfb5018fc8b55cfee1594aa11b2"
+    },
+    {
       "path": "ui/index.html",
-      "bytes": 9799,
-      "sha256": "4906a371a1c6229c41c562f076f04d8aacc51c08a5e1654b9f3c904728d61f5a"
+      "bytes": 9893,
+      "sha256": "c0d28de5ab40d977e0edf857620fca47ca48fd1c84a8ff5071d7fe93a8b62b94"
     },
     {
       "path": "ui/library-settings.js",
@@ -2990,8 +3005,8 @@
     },
     {
       "path": "ui/rail.js",
-      "bytes": 15795,
-      "sha256": "60764754c503aad34faa2292dfe5f322e2ebf3ab339973c668b3c045f6aec779"
+      "bytes": 17918,
+      "sha256": "e23b0b171ed53f60e088fd5902aff408186e9dcb9fa8f66b29b1b3e3b574ed71"
     },
     {
       "path": "ui/remote.js",

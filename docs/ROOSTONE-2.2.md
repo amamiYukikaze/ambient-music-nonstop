@@ -1,11 +1,11 @@
-# 栖声 · Roostone 2.2.0 · Build 105
+# 栖声 · Roostone 2.2.0 · Build 106
 
 ## Windows 播放器
 
 2.2.0 的两个附件均为 Windows x64 播放器。分翼版后端继续使用 [`Roostone-Wing-Roost-2.1.0.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.1.0/Roostone-Wing-Roost-2.1.0.zip)，已部署 Roost 2.1.0 的用户可直接沿用现有服务。
 
-- 独享版 [`Roostone-Solo-2.2.0-Build105-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build105-win32-x64.zip) 在本机运行生成和播放。
-- 分翼版窗景 [`Roostone-Wing-Window-2.2.0-Build105-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build105-win32-x64.zip) 连接自建栖所，无需在听众电脑上运行模型。
+- 独享版 [`Roostone-Solo-2.2.0-Build106-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build106-win32-x64.zip) 在本机运行生成和播放。
+- 分翼版窗景 [`Roostone-Wing-Window-2.2.0-Build106-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build106-win32-x64.zip) 连接自建栖所，无需在听众电脑上运行模型。
 
 在新的可写文件夹完整解压，打开对应的 `Roostone-Solo.exe` 或 `Roostone-Wing-Window.exe`。Windows 程序未签名。核对来源与 SHA-256，遇系统拦截请停止，保留系统安全保护。升级前退出旧程序并备份数据目录。用户自己的曲库、模型与账号无需随安装包转移。
 
@@ -44,5 +44,6 @@
 | 2.2.0 | 103 | Solo、Wing Window（三窗收藏、贴片排序与宽频谱柱、浮层闲置 30 秒收起、同屏全屏时隐藏灵动岛） |
 | 2.2.0 | 104 | Solo、Wing Window（贴片退出按钮及任务栏关闭修复） |
 | 2.2.0 | 105 | Solo、Wing Window（贴片频谱留白与最小尺寸、逐层环境声音量、灵动岛频谱缩小退场） |
+| 2.2.0 | 106 | Solo、Wing Window（鹤标、启动字标、列车双向通行与昼夜发车间隔） |
 
-窗口标题显示版本和构建号，Windows 的文件版本为 2.2.0.105。构建号独立递增，升级比较仍使用正式版本。制作下一组新成品前先将根目录 `BUILD` 加一，两端共用同一编号。用 `node scripts/audit-windows.cjs <目录>` 核对两端内容和编号后，再用 `python scripts/archive-windows.py <目录>` 归档并逐文件回读核对。已审核包沿用原字节及编号。
+窗口标题显示版本和构建号，Windows 的文件版本为 2.2.0.106。构建号独立递增，升级比较仍使用正式版本。制作下一组新成品前先将根目录 `BUILD` 加一，两端共用同一编号。用 `node scripts/audit-windows.cjs <目录>` 核对两端内容和编号后，再用 `python scripts/archive-windows.py <目录>` 归档并逐文件回读核对。已审核包沿用原字节及编号。

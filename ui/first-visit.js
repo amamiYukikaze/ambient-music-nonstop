@@ -4,7 +4,7 @@ export function playSetupIntro(host){
  if(host.dataset.introPlayed)return;
  host.dataset.introPlayed='true';host.classList.add('setup-enter');
  const light=document.createElement('div');light.className='setup-intro';light.setAttribute('aria-hidden','true');
- light.innerHTML='<div class="intro-halo"></div><img src="assets/brand.svg" alt="">';host.append(light);
+ light.innerHTML='<div class="intro-halo"></div><img src="assets/Roostone.svg" alt="">';host.append(light);
  setTimeout(()=>{light.remove();host.classList.remove('setup-enter');},1100);
 }
 const pathStep='room-path-confirmed-v2';

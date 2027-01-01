@@ -1,17 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
-  <title id="title">栖声 · 立鹤</title>
-  <defs>
-    <clipPath id="night"><path d="M101 512a411 411 0 0 1 822 0Z"/></clipPath>
-    <g id="crane">
-      <path d="M757 252 638 238C623 208 583 196 554 213 515 235 507 278 529 321L564 386C582 417 559 435 532 433 509 415 475 403 438 407 376 407 329 435 299 467L252 507C286 503 316 491 338 477 352 515 386 539 429 544 462 548 492 533 514 518 549 499 589 478 605 444 625 404 599 370 578 339 557 307 549 279 565 263 578 249 597 250 608 264L637 270Z"/>
-      <g fill="none" stroke="currentColor" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m445 535-10 219 27 47m-27-47-30 47m30-47 1 51"/>
-        <path d="m490 531 59 112-53 72"/>
-      </g>
-    </g>
-  </defs>
-  <circle cx="512" cy="512" r="444" fill="#f5f3ee"/>
-  <path d="M101 512a411 411 0 0 1 822 0Z" fill="#182329"/>
-  <use href="#crane" fill="#182329" color="#182329"/>
-  <use href="#crane" fill="#f5f3ee" color="#f5f3ee" clip-path="url(#night)"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="-24 -24 288 288"><circle cx="120" cy="120" r="132" fill="#253c46" stroke="#fff2d9" stroke-width="16"/><g id="crane" fill="#fff2d9">
+    <path id="standing-leg" d="M107 136V194C107 210 114 219 130 223C124 215 123 207 123 194V136Z"/>
+    <path id="lifted-leg" d="M84 137L70 156Q62 166.857 74 171.857L132 196.024C147 202.274 160 203 174 199C160 196 153 187.441 137 180.774L87.7 160.232L104.82 137Z"/>
+    <path id="neck" fill="none" stroke="#fff2d9" stroke-width="16" stroke-linecap="round"
+          d="M112 55C112 74 155 74 155 99C155 123 134 132 103 136"/>
+    <path id="head" fill-rule="evenodd"
+          d="M104 55C104 41 112 35.5 123.5 31C128 29.239 126 27 121 27C112 27 105 34 101 43C103 16 138 10 156 26C159 28.667 161 29.605 164 30.5L212 44.82C192 44.82 169 41 150 41C130 41 120 43 120 55Z M152.5 30.5A3.5 3.5 0 1 0 145.5 30.5A3.5 3.5 0 1 0 152.5 30.5Z"/>
+    <path id="wing" d="M101.976 128.066C85 130.256 73 130 58 133C78 116 111 115 119 85C103 96 56 92 23 168C43 150 68 148.583 104.024 143.934Z"/>
+  </g>
 </svg>

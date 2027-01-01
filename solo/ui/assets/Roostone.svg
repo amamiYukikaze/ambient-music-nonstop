@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="949" height="240" viewBox="0 0 949 240" role="img" aria-labelledby="title description">
+  <title id="title">Roostone</title>
+  <desc id="description">AMBIENT MUSIC NONSTOP · A standing crane, an open infinity ligature for the two o’s and a musical note in the n.</desc>
+  <!-- Square app mark: export #crane on a 0 0 240 240 canvas. -->
+  <g id="crane" fill="#000">
+    <path id="standing-leg" d="M107 136V194C107 210 114 219 130 223C124 215 123 207 123 194V136Z"/>
+    <path id="lifted-leg" d="M84 137L70 156Q62 166.857 74 171.857L132 196.024C147 202.274 160 203 174 199C160 196 153 187.441 137 180.774L87.7 160.232L104.82 137Z"/>
+    <path id="neck" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round"
+          d="M112 55C112 74 155 74 155 99C155 123 134 132 103 136"/>
+    <path id="head" fill-rule="evenodd"
+          d="M104 55C104 41 112 35.5 123.5 31C128 29.239 126 27 121 27C112 27 105 34 101 43C103 16 138 10 156 26C159 28.667 161 29.605 164 30.5L212 44.82C192 44.82 169 41 150 41C130 41 120 43 120 55Z M152.5 30.5A3.5 3.5 0 1 0 145.5 30.5A3.5 3.5 0 1 0 152.5 30.5Z"/>
+    <path id="wing" d="M101.976 128.066C85 130.256 73 130 58 133C78 116 111 115 119 85C103 96 56 92 23 168C43 150 68 148.583 104.024 143.934Z"/>
+  </g>
+  <g id="wordmark" transform="translate(249 20)">
+    <g id="roostone" fill="none" stroke="#000" stroke-width="22">
+      <g id="R">
+        <path d="M11 144V11H47C67 11 81 21 81 40S67 69 47 69H11"/>
+        <path fill="#000" stroke="none" d="M34.702 69H59.298L96.798 144H72.202Z"/>
+      </g>
+      <path id="oo-infinity" transform="translate(90 0)" d="M64.747 125.652A32.5 32.5 0 1 1 68.149 80.914L101.851 122.086A32.5 32.5 0 1 0 105.253 77.348"/>
+      <path id="s" transform="translate(268 0)" d="M61 79C54 72 45 68 34 68C20.3 68 10.5 74.6 10.5 84C10.5 105.8 60 95.7 60 118.4C60 128.3 49 135 34 135C22.2 135 12.6 131 5.8 123"/>
+      <path id="t" transform="translate(345 0)" d="M11 18V114C11 127.5 18 134.5 29.5 134.5C41 134.5 48 127.5 48 114 M11 69H50"/>
+      <path id="o" transform="translate(411 0)" d="M41.5 68.5C59.5 68.5 72 82.2 72 101.5S59.5 134.5 41.5 134.5S11 120.8 11 101.5S23.5 68.5 41.5 68.5Z"/>
+      <g id="n-note" transform="translate(498 0)">
+        <path id="note" fill="#000" stroke="none" fill-rule="evenodd" d="M20 57.5H36C52.1 57.5 63.3 55.05 71.7 41.75A42.28267 42.28267 0 0 1 42 79.5V123.5C42 135.2 29 145.5 16.7 145.5C6.8 145.5 0 139.6 0 130.8C0 119.2 10.8 109.9 20 109.5Z M28 125.4C28 122.01 24.2 121.35 20 122.9C15.8 124.45 13.5 127.2 13.5 130.4C13.5 133.79 17.3 134.45 21.5 132.9C25.7 131.35 28 128.6 28 125.4Z"/>
+        <path id="n-shoulder" fill="#000" stroke="none" d="M58.16666 80.4179A50.28267 50.28267 0 0 0 73.39733 63.63013A37 37 0 0 1 90 94.5V144H68V94.5A15 15 0 0 0 58.16666 80.4179Z"/>
+      </g>
+      <path id="e" transform="translate(596 0)" d="M11 100.5H70C70 81.5 58.5 68 41.5 68C23.5 68 11 82 11 101.5C11 121.5 24.5 135 44 135C55.1 135 64 130.2 70.4 123.2"/>
+    </g>
+    <g id="ambient-music-nonstop" fill="none" stroke="#000" stroke-width="6" transform="translate(0 176)">
+      <g id="ambient">
+        <path fill="#000" stroke="none" d="M0 27L11.45 0H17.55L29 27H22.3L14.5 7.73L6.7 27Z M7 22V16.9H22V22Z"/>
+        <path transform="translate(37.25 0)" d="M3 27V3H4.9L15 17.2L25.1 3H27V27"/>
+        <path transform="translate(77 0)" d="M3 13.15H13.5C22.2 13.15 22.2 3 13.5 3H3V24H14.1C23.4 24 23.4 13.15 14.1 13.15H3"/>
+        <path transform="translate(111 0)" d="M3 0V27"/>
+        <path transform="translate(127.25 0)" d="M22 3H3V24H22 M3 13.45H19.7"/>
+        <path transform="translate(159 0)" d="M3 27V3H4.1L21.9 24H23V0"/>
+        <path transform="translate(194.25 0)" d="M0 3H24 M12 2V27"/>
+      </g>
+      <g id="music" transform="translate(257.5 0)">
+        <path d="M3 27V3H4.9L15 17.2L25.1 3H27V27"/>
+        <path transform="translate(39.75 0)" d="M3 0V14.5C3 20.9 6.6 24.5 13 24.5S23 20.9 23 14.5V0"/>
+        <path transform="translate(75.25 0)" d="M20.1 5.9C17.95 3.8 15.2 2.45 10.95 2.45C6.4 2.45 3.7 4.3 3.7 7.5C3.7 15.5 19.55 11.2 19.55 19C19.55 22.45 16.55 24.5 11.2 24.5Q5.9 24.5 2.2 20.5"/>
+        <path transform="translate(108 0)" d="M3 0V27"/>
+        <path transform="translate(123.25 0)" d="M23.2 6.3A11.1 11.1 0 1 0 23.2 20.7"/>
+      </g>
+      <g id="nonstop" transform="translate(446 0)">
+        <path d="M3 27V3H4.1L21.9 24H23V0"/>
+        <path transform="translate(35.5 0)" d="M25 13.5A11 11 0 1 0 3 13.5A11 11 0 1 0 25 13.5Z"/>
+        <path transform="translate(73 0)" d="M3 27V3H4.1L21.9 24H23V0"/>
+        <path transform="translate(108.25 0)" d="M20.1 5.9C17.95 3.8 15.2 2.45 10.95 2.45C6.4 2.45 3.7 4.3 3.7 7.5C3.7 15.5 19.55 11.2 19.55 19C19.55 22.45 16.55 24.5 11.2 24.5Q5.9 24.5 2.2 20.5"/>
+        <path transform="translate(139.5 0)" d="M0 3H24 M12 2V27"/>
+        <path transform="translate(170.5 0)" d="M25 13.5A11 11 0 1 0 3 13.5A11 11 0 1 0 25 13.5Z"/>
+        <path transform="translate(208 0)" d="M3 27V3H12.2C22.6 3 22.6 16.6 12.2 16.6H3"/>
+      </g>
+    </g>
+  </g>
+</svg>
