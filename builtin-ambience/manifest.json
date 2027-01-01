@@ -182,7 +182,7 @@
   {
     "id": "train",
     "file": "train.opus",
-    "sha256": "e5995b9b36223fd8890288787e126ca9a5253f4daee46f869efae017cb3f84fd",
+    "sha256": "eeae4c69a5acf2affe9977eab27a73822cc9f865305ae8bba573638d9a783c4d",
     "sources": [
       {
         "url": "https://freesound.org/people/SDLx/sounds/259988/",
@@ -192,7 +192,7 @@
         "source_id": "freesound-259988"
       }
     ],
-    "processing": "62s excerpt or repeated source, 2s linear seam crossfade, normalized -24 LUFS, lowpass; snow is wind, fireflies are night insects"
+    "processing": "SDLx stereo rail recording decoded at native 24 kHz. Eight varied passes, 100 ms equal-power overlaps, rumble cut and gentle rail body emphasis, 4 ms softened loop join. 60 s stereo Opus, -24.6 LUFS."
   },
   {
     "id": "wind",
