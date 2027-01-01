@@ -144,8 +144,8 @@
     },
     {
       "path": "desktop/forms.cjs",
-      "bytes": 6260,
-      "sha256": "455671ede4965340562b13d67ab7196fed2df8326789f6558dee9f7c232e7b82"
+      "bytes": 6265,
+      "sha256": "32b1dca91a379045c370b4e53a353827706200797722c9840e63efab5fafb5ad"
     },
     {
       "path": "desktop/icon.ico",
@@ -1854,8 +1854,8 @@
     },
     {
       "path": "tests/forms-smoke.cjs",
-      "bytes": 6400,
-      "sha256": "0e5c4101cd1cbbbd5a277dbd7dcea0fcff68d77e41783aed32ad78036876369d"
+      "bytes": 7719,
+      "sha256": "aaecdbe139d156ea60f4407773075026217c292014e443d2f02dd65fd09023b3"
     },
     {
       "path": "tests/forms.test.cjs",
@@ -2924,8 +2924,8 @@
     },
     {
       "path": "ui/mini.css",
-      "bytes": 6655,
-      "sha256": "7e45d5f8ff35fb15dfd969a8a4ebfbd592bfbdbca975b678c9d56e0681910933"
+      "bytes": 7469,
+      "sha256": "6ad22af4237f08c8cdbe91e5492edd91c97a135344e0b078208018aeab4e9f51"
     },
     {
       "path": "ui/mini.html",
@@ -2934,8 +2934,8 @@
     },
     {
       "path": "ui/mini.js",
-      "bytes": 8239,
-      "sha256": "d4a1b54e3eb269f9d013e2201e57ff9e688178bff7fae9e59e0bfe6d46c87d19"
+      "bytes": 15178,
+      "sha256": "7c9ab9bab98b9c79b539d8229803b83f23b1e5b78188e735ac1f575a346c8d6c"
     },
     {
       "path": "ui/motion.js",

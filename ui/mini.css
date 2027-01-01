@@ -13,7 +13,7 @@ button svg,canvas{pointer-events:none}
 #rail{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#fffbef24;pointer-events:none}
 #rail div{height:100%;background:var(--accent);transform-origin:left;transition:transform .11s linear}
 #bands.glass{gap:0;justify-content:space-between;padding:0 11px;width:102px}
-#bands i{width:2px;border-radius:3px;background:linear-gradient(#fffef4,#e2c7a2);transition:height .13s linear}
+#bands i{width:2px;border-radius:3px;background:linear-gradient(#fffef4,#e2c7a2);transform-origin:50% 100%;transition:height .115s cubic-bezier(.21,.62,.28,1)}
 #level label{height:var(--size);padding:0 12px;gap:12px}
 output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:right}
 #volume{width:122px}
@@ -21,14 +21,16 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 #face{width:100%;height:100%;object-fit:cover;border-radius:50%}
 #avatar{padding:2px;cursor:ew-resize;touch-action:none}
 #avatar:active{cursor:grabbing}
-.island{--size:clamp(26px,calc(100vh - 6px),40px)}
+.island{--size:clamp(26px,calc(100vh - 6px),36px)}
 .island #room,.island #info{display:none}
-.island main{inset:0 auto auto 0;height:100vh;width:144px;gap:0;overflow:hidden;transition:width .44s cubic-bezier(.2,.86,.25,1)}
+.island main{inset:0 auto auto 0;height:100vh;width:144px;gap:0;overflow:visible}
+.island #rail{transform-origin:left}
 .island main[data-stage=controls]{width:224px}
 .island main[data-stage=styles]{width:min(414px,100vw)}
 .island main[data-stage=level]{width:242px}
-.island main> :not(#rail){transition:opacity .18s ease,transform .33s var(--ease);position:absolute;opacity:0;transform:scale(.44,.68);pointer-events:none}
-.island main>.present:not(#rail){opacity:1;transform:none;position:relative;pointer-events:auto}
+.island main> :not(#rail){position:absolute;visibility:hidden;pointer-events:none}
+.island main>.leaving:not(#rail){visibility:visible;pointer-events:none;z-index:-1}
+.island main>.present:not(#rail){visibility:visible;transform:none;position:relative;pointer-events:auto}
 .island button.glass,.island label.glass{background-color:rgba(22,34,44,.72);box-shadow:inset 0 1px 2px #ffffff3b,inset 0 -3px 8px #9cc9da19,0 2px 5px #030c1633;text-shadow:0 1px 3px #101829}
 .island button.glass:hover{background-color:#465767e0}
 .island button.glass[aria-pressed=true]{background-color:#6e6254ee}
@@ -37,10 +39,10 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 .island #styles{width:100%;gap:4px;padding:0 2px}
 .island #styles button{width:auto;flex:1;min-width:0;font-size:clamp(10px,3vw,12px);letter-spacing:.025em}
 .island #rail{height:2px;left:8px;width:calc(100% - 16px)}
-.island svg{width:clamp(13px,39vh,16px);height:clamp(13px,39vh,16px);stroke-width:1.6}
+.island svg{width:clamp(13px,39vh,15px);height:clamp(13px,39vh,15px);stroke-width:1.5}
 .widget button svg{width:17px;height:17px}
-.island #bands{padding:0 6px;width:98px;gap:0;justify-content:space-between;border:0;background:transparent;box-shadow:none;cursor:pointer}
-.island #bands i{box-shadow:0 1px 3px #10182897}
+.island #bands{align-items:flex-end;box-sizing:border-box;padding:0 16px clamp(3px,14vh,7px);width:98px;gap:0;justify-content:space-between;border:0;background:transparent;box-shadow:none;cursor:pointer}
+.island #bands i{flex:0 0 2.2px;max-height:100%;transition:none;background:linear-gradient(to top,#d7dfdc9e,#fff3da);box-shadow:0 1px 4px #040b1473}
 .island #bands:hover i{background:#ffe0af}
 .island main[data-stage=rest] #bands{height:var(--size)}
 .widget{--size:40px;--edge:clamp(16px,4vw,66px)}
@@ -86,3 +88,12 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 }
 .reduced *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.island :is(button,label).glass{backdrop-filter:blur(18px) saturate(155%)}
+@media(prefers-color-scheme:light){
+ .island button.glass,.island label.glass{color:#1e2d39;background-color:#f7f3eacc;border-color:#ffffffe0;text-shadow:none;box-shadow:inset 0 1px 2px #fff,inset 0 -2px 5px #73899a36,0 1px 4px #14202c40}
+ .island button.glass:hover{background-color:#fffaf2ee}
+ .island button.glass[aria-pressed=true]{background-color:#f6d49cef}
+ .island #bands i{background:linear-gradient(to top,#22344294,#14222ee6);box-shadow:0 1px 2.5px #ffffffc7}
+ .island #bands:hover i{background:#192f40}
+}

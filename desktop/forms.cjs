@@ -48,7 +48,7 @@ function install(owner,ipc,file){
   const {width,height}=mini.getBounds()
   const x=Math.max(0,Math.min(width-span,offset))
   mini.setShape([{x,y:0,width:Math.min(width,span),height}])
-  mini.webContents.send('forms:left',x)
+  mini.webContents.send('forms:left',offset)
  }
  function position(){
   if(!mini)return

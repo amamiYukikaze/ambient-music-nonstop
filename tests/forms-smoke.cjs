@@ -36,7 +36,8 @@ module.exports=function formsSmoke({app,solo,shots}){
  })
  const check=async()=>p.evaluate(()=>({t:testVoice.elapsed(),playing:testVoice.playing,same:testVoice.current===original}))
  async function press(page,selector){
-  await page.waitForTimeout(650)
+  await page.waitForTimeout(150)
+  await page.waitForFunction(()=>!document.getAnimations().some(a=>a.id==='flow'&&a.playState==='running'),null,{timeout:6000})
   const coords=await page.locator(selector).evaluate(e=>{
    const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2
    if(!e.contains(document.elementFromPoint(x,y)))throw Error('covered: '+e.id+' '+JSON.stringify(r))
@@ -45,7 +46,8 @@ module.exports=function formsSmoke({app,solo,shots}){
   await page.mouse.click(...coords)
  }
  const snap=async(q,label)=>{
-  await q.waitForTimeout(780)
+  await q.waitForTimeout(250)
+  await q.waitForFunction(()=>!document.getAnimations().some(a=>a.id==='flow'&&a.playState==='running'),null,{timeout:6000})
   if(shots)await q.screenshot({path:require('node:path').join(shots,'glass-'+label)+'.png',timeout:8000})
  }
  await p.waitForTimeout(1150)
@@ -102,11 +104,29 @@ module.exports=function formsSmoke({app,solo,shots}){
  assert.equal(await i.locator('select,#ambience,#mix').count(),0)
  await stage('rest')
  assert.equal(await i.locator('#bands.glass').count(),0)
+ const sample=async()=>i.locator('#bands i').evaluateAll(bars=>bars.map(b=>{
+  const {bottom,height}=b.getBoundingClientRect()
+  return [bottom,height]
+ }))
+ const before=await sample()
+ assert.equal(before.length,9)
+ await p.evaluate(()=>{testVoice.analyser.getByteFrequencyData=b=>{for(let n=0;n<b.length;n++)b[n]=n%3?200:250}})
+ await i.waitForFunction(h=>document.querySelector("#bands i").getBoundingClientRect().height>h+2,before[0][1],{timeout:5500})
+ const after=await sample()
+ await p.evaluate(()=>{delete testVoice.analyser.getByteFrequencyData})
+ const bottoms=[...before,...after].map(b=>b[0])
+ const drift=Math.max(...bottoms)-Math.min(...bottoms)
+ console.log('baseline',drift,'height',before[0][1],after[0][1])
+ assert(drift<.1&&after[0][1]>before[0][1]+2)
  console.log('train on island',await p.evaluate(()=>testVoice.trainPosition()))
  assert((await check()).same)
 
  await press(i,'#avatar');await stage('controls')
- await press(i,'#style');await stage('styles')
+ await press(i,'#style')
+ const timing=await i.evaluate(()=>document.getAnimations().filter(a=>a.id==='flow').map(a=>[a.effect.getTiming().duration,a.effect.getTiming().easing.includes('0.9035')]))
+ console.log('paired flows',timing.length)
+ assert(timing.some(([d,c])=>d===960&&c)&&timing.some(([d,c])=>d===700&&c))
+ await stage('styles')
  assert.deepEqual(await i.locator('#styles button').allTextContents(),['咖啡','云间','城市','放学','庭院','听泉','木色','冬湖'])
  await press(i,'#styles [aria-pressed=true]')
  await i.waitForSelector('main[data-stage=controls]');assert((await check()).same)
