@@ -60,9 +60,15 @@ function install(owner,ipc,file){
  }
  // Explorer can raise its taskbar without changing the work area.
  // Reassert Z order without focus, without rebuilding the dock or its UI.
+ function covered(){
+  return !tile&&!alone&&!owner.isDestroyed()&&owner.isVisible()&&!owner.isMinimized?.()&&
+   (owner.isFullScreen?.()||owner.isKiosk?.())&&dockView&&
+   screen.getDisplayMatching(owner.getBounds()).id===screen.getDisplayMatching(dockView.getBounds()).id
+ }
  function surface(){
   const view=dockView
   if(headless||!view||view.isDestroyed()||!view.dockReady)return
+  if(covered()){if(view.isVisible())view.hide();return}
   if(!view.isAlwaysOnTop?.())view.setAlwaysOnTop(true,'screen-saver')
   if(!view.isVisible?.())view.showInactive()
   if(!view.isFocused?.())view.moveTop?.()
@@ -164,7 +170,7 @@ function install(owner,ipc,file){
     }
    }
    position();publish()
-   if(!headless){if(!island)owner.hide();view.showInactive()}
+   if(!headless&&!island){owner.hide();view.showInactive();surface()}
   }).catch(()=>{if(current())view.destroy()})
  }
  ipc.on('forms:switch',(_,name)=>change(name))
@@ -178,7 +184,8 @@ function install(owner,ipc,file){
    if(!(island?dockView:tile))return
    if(action==='switch')return change(v,island)
    if(action==='layer'&&island)return
-   if(['play','next','style','layer','volume'].includes(action))return notify(action,v,level)
+   if(action==='order'&&!island&&Array.isArray(v)&&v.length<=32&&v.every(id=>typeof id==='string'&&id.length<=64))return notify('order',v)
+   if(['play','next','like','style','layer','volume'].includes(action))return notify(action,v,level)
    if(!island){
     if(action==='grab')tileDrag={point:{...screen.getCursorScreenPoint()},r:tile.getBounds()}
     if(action==='release')tileDrag=null
@@ -212,7 +219,7 @@ function install(owner,ipc,file){
  // A main-frame navigation (including account setup) must not toggle a
  // user-selected dock. Reconnect it to the new audio owner after load.
  owner.webContents.on('did-finish-load',()=>{if(tile||dockView)publish()})
- owner.on('focus',surface)
+ for(const event of ['focus','enter-full-screen','leave-full-screen','resize','move','minimize','restore','hide','show'])owner.on(event,surface)
  screen.on('display-added',position)
  owner.once('closed',()=>screen.off('display-added',position))
 }

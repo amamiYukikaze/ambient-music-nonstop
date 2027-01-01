@@ -147,3 +147,17 @@ test('Owner reload, widget move and desktop recall preserve dock, restore Z orde
  assert(d.dead&&context.last!==d&&context.last.visible)
  owner.destroy();assert(context.last.dead)
 })
+test('fullscreen suppresses the existing island on its display and restores the same instance',async()=>{
+ const {owner,listeners:l,context}=harness()
+ let full=false
+ owner.isFullScreen=()=>full
+ l['forms:switch']('island');await Promise.resolve()
+ const island=context.last
+ assert(island.visible)
+ full=true;owner.emit('enter-full-screen');owner.emit('focus')
+ assert(!island.visible&&!island.dead)
+ full=false;owner.emit('leave-full-screen')
+ assert(island.visible&&!island.dead&&island===context.last)
+ l['forms:dock']('switch','widget');await Promise.resolve()
+ assert(island.visible)
+})

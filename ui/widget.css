@@ -80,3 +80,29 @@ body.widget{
  .widget #title{font-size:13px}
  .widget #room-quote{font-size:10px}
 }
+/* Wall clock and the room's sentence share one optical centre.
+   The transport is a separate group anchored above the progress line. */
+.widget #moment{
+ position:absolute;top:min(50%,calc(100% - var(--transport-bottom) - var(--size) - 132px));
+ left:var(--edge);width:min(475px,calc(100% - 2 * var(--edge)));pointer-events:none;
+ font-family:var(--room-font);text-shadow:0 2px 12px #101b1f99;translate:0 -50%;
+ transition:opacity .28s,translate .4s var(--ease)
+}
+.widget main:not([data-stage=controls]) #moment{opacity:0;translate:0 -60%}
+.widget #moment #clock{font-size:clamp(23px,min(5vw,6.6vh),34px);font-variant-numeric:tabular-nums;margin:0 0 5px}
+.widget #moment #room-quote{font-size:clamp(14px,min(2vw,3.4vh),18px);line-height:1.55;margin:0}
+.widget #title:empty{display:none}
+.widget #track-info{font-size:clamp(12px,1vw,15px)}
+.widget #styles button{touch-action:none;user-select:none}
+.widget #controls{gap:clamp(4px,calc((100vw - 2 * var(--edge) - 240px)/5),7px)}
+.widget #controls button.glass{width:clamp(32px,calc((100vw - 2 * var(--edge) - 20px)/6),40px);height:clamp(32px,calc((100vw - 2 * var(--edge) - 20px)/6),40px);transition:width .35s var(--ease),height .35s var(--ease),scale .35s var(--ease)}
+@media(max-height:350px){
+ .widget #moment{top:calc((100% - var(--transport-bottom) - var(--size) - 67px)/2);width:min(475px,calc(100% - var(--edge) - 105px))}
+ .widget #moment #clock{font-size:20px}
+ .widget #moment #room-quote{font-size:12px;-webkit-line-clamp:1}
+}
+@media(max-height:248px){
+ .widget #moment{top:8px;translate:none}
+ .widget #moment #clock{display:none}
+}
+@media(max-height:190px){.widget #moment{display:none}}

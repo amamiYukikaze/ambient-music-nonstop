@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "2.2.0",
-  "build": 102,
+  "build": 103,
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     {
       "path": "BUILD",
       "bytes": 4,
-      "sha256": "496ecdb854d49463f8655b210ddf17d3395d26b20a6f297b07cf99834c6336f0"
+      "sha256": "45080860abd6d79b808dbd71836bf29e41918f1bf1f05f7ce732ada7674cc816"
     },
     {
       "path": "LICENSE",
@@ -36,7 +36,7 @@
     {
       "path": "README.md",
       "bytes": 6834,
-      "sha256": "7ec6b175c07952539ff07367ef5a4862178b2fb0470859c86db19b9e01627a9f"
+      "sha256": "8dd9a1a62987fe445974013b9f79cf750e7a2ed9c9ed407e9654a38884fff4ff"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -150,8 +150,13 @@
     },
     {
       "path": "desktop/forms.cjs",
-      "bytes": 9271,
-      "sha256": "0a02255c540938f5d869aee92769e1b5b9c6a3e496ed1e5ea1282ebb9379fbd0"
+      "bytes": 9876,
+      "sha256": "12703e66d8b6606fe73d401b8a16a9242f5046b546c28a7f5b27c5b368912c0d"
+    },
+    {
+      "path": "desktop/hearts.cjs",
+      "bytes": 2844,
+      "sha256": "b22de6036e90c6d9387fe069f5137c3d9976b97cc7836e683c27b295685a7378"
     },
     {
       "path": "desktop/icon.ico",
@@ -160,8 +165,8 @@
     },
     {
       "path": "desktop/listener.cjs",
-      "bytes": 9305,
-      "sha256": "28ffdd79855ea5d4a063cdf474cc35fd17d625fcccb7a8eff2c8ff05103489de"
+      "bytes": 9342,
+      "sha256": "1e566fd66ceb390130c4cde187b44533621cc1124236c6e9dc88500989b05917"
     },
     {
       "path": "desktop/local-folders.cjs",
@@ -170,18 +175,18 @@
     },
     {
       "path": "desktop/offline.cjs",
-      "bytes": 3269,
-      "sha256": "56c33ef4ccd61d0dd1473bb533620b3766581abb13663c79f1449123306e7115"
+      "bytes": 3248,
+      "sha256": "9153592394d0bf5abff8c46840def21f432e71bccda4f4564f2c393a214e1bbb"
     },
     {
       "path": "desktop/outbox.cjs",
-      "bytes": 3172,
-      "sha256": "c8f951c24a9454c2e6ff731293a8cde6b2b5bac134d49390766c005cec615b72"
+      "bytes": 3304,
+      "sha256": "df57821f674d43934ef8132ac019729bd254a5b4e266ddfbbd85c06b105af4fe"
     },
     {
       "path": "desktop/pilot.cjs",
-      "bytes": 4975,
-      "sha256": "62e0504112278db43f9d0bb43f74a87d7f0d5b9e5be1c8b0852c49836bef72fd"
+      "bytes": 7954,
+      "sha256": "6af386bd2748eebac82264113d6c0816f06fb8bb78efcf640cf08e571a5fd563"
     },
     {
       "path": "desktop/player-preload.cjs",
@@ -190,13 +195,13 @@
     },
     {
       "path": "desktop/player.cjs",
-      "bytes": 10302,
-      "sha256": "4526739e30cf5525881c597952aae3692d76f17206ebd1dc94d95da71cfb92b6"
+      "bytes": 10943,
+      "sha256": "a2eb39b2153591b159f1da6e4bb47beb63eb4816e6878995a8d1fbd3c30996e9"
     },
     {
       "path": "desktop/pools.cjs",
-      "bytes": 15496,
-      "sha256": "7733d0d5bdbbccde429c051445a305e3e2fe91c507b5111d78516f41a01ae191"
+      "bytes": 15761,
+      "sha256": "fde686632893bb360786355d3b02451076d946ce9697a7aa71256b1ffe7c7659"
     },
     {
       "path": "desktop/protocol.cjs",
@@ -235,8 +240,8 @@
     },
     {
       "path": "docs/ROOSTONE-2.2.md",
-      "bytes": 4204,
-      "sha256": "41f61de64b062c424c3b0182fefefc07f9b6b84169f00dbfb4d4d540e810a3f9"
+      "bytes": 4514,
+      "sha256": "e79d9654ab48dc9fa39e1b61daf476089b2fb02210f1494e64e7905c92973c77"
     },
     {
       "path": "docs/SHA256SUMS-2.1.0.txt",
@@ -246,7 +251,7 @@
     {
       "path": "docs/SHA256SUMS-2.2.0-windows.txt",
       "bytes": 225,
-      "sha256": "27318ab478c8e49711111c00b37d08c6ae7767d17ed5dcda255606083b1c57cd"
+      "sha256": "222c16ba6273056ba0959bb26324c2b71e75e1f1354ff8d53768e823c0e279be"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
@@ -330,8 +335,8 @@
     },
     {
       "path": "roost/amn_server/core.py",
-      "bytes": 14568,
-      "sha256": "3fa4046e4a05e7fc49099ee0aeb2af331d26769cdc0087ff5e416d1a9ddc593a"
+      "bytes": 12279,
+      "sha256": "56cd024e39c501fee393fc3076f56eb3c3dfbba83bf846cba07c8ca8ba77aa77"
     },
     {
       "path": "roost/amn_server/invites.py",
@@ -340,18 +345,18 @@
     },
     {
       "path": "roost/amn_server/legacy.py",
-      "bytes": 19776,
-      "sha256": "055496710dc27ba4f68b6d7d868d03faacba8b95d9581652acd89b94d17767dd"
+      "bytes": 19492,
+      "sha256": "6d62a77ef377b125c0a4cb071001aecad6a0d6df1a1b40b5cb1104834c0ec01f"
     },
     {
       "path": "roost/amn_server/mixed.py",
-      "bytes": 7630,
-      "sha256": "509e6841d1391e03aaa58dbf3f27bff8d766571d7f668cb784ba47dbf2eaee99"
+      "bytes": 7480,
+      "sha256": "1213f54d999448a4637f22834a61af18b16f8ecb1bb7e4e14556d1fc2f366ab9"
     },
     {
       "path": "roost/amn_server/offline.py",
-      "bytes": 7629,
-      "sha256": "d599be7b55b47868607ded92f0e18513e99837aa3bca40dc8e7ea209c1a1e726"
+      "bytes": 7585,
+      "sha256": "1755abdaa5e5781f2fb94e6e439d03b40d19fcce1d3259be5fba23f9b2445d8b"
     },
     {
       "path": "roost/amn_server/password_kdf.py",
@@ -365,23 +370,23 @@
     },
     {
       "path": "roost/amn_server/pilot.py",
-      "bytes": 16556,
-      "sha256": "d9140ca2d43d7c9e83758d5c73d0aeb4af2d8440ff48a4d39d059e7a3eb439dd"
+      "bytes": 16406,
+      "sha256": "43f719971d4e9c81878755c2592e1f6b60044d1f9856d406e7088df922811ad2"
     },
     {
       "path": "roost/amn_server/policy.py",
-      "bytes": 3435,
-      "sha256": "3c5b803aab99329f800eb2bc7c6068745a7f210c8dec2de2ce4eb2ce8c21c168"
+      "bytes": 3118,
+      "sha256": "4bd0c6e75fbb92032a5d2bec681e1d65d7caf743665333bb577ce47dc552d536"
     },
     {
       "path": "roost/amn_server/pools.py",
-      "bytes": 22292,
-      "sha256": "2880a7b0537e12ff69f59382570d60135e723746a70d1546a9c90ac938550953"
+      "bytes": 22127,
+      "sha256": "e0f06ef4434ab1451bd83f6fd0f5f2973040c3187662f679cd3e5bd64db19ddd"
     },
     {
       "path": "roost/amn_server/recommend.py",
-      "bytes": 21364,
-      "sha256": "03d725547388e98031baada148eb61005a52f5fb4476ed4d079561292d78f74a"
+      "bytes": 21101,
+      "sha256": "68347d41361e36f19781f32ca726f1e552d8d2f639935721e90aa0bec482fcf9"
     },
     {
       "path": "roost/amn_server/resume.py",
@@ -395,8 +400,8 @@
     },
     {
       "path": "roost/amn_server/sessions.py",
-      "bytes": 6909,
-      "sha256": "55f982901c69e789b6e0be556945fc4df626460797c223efe6e15aaeefa3d301"
+      "bytes": 6904,
+      "sha256": "39aae40221ff140e6267d6a41b2021c8fbe6245475d1e3d872bb749b8f5f7259"
     },
     {
       "path": "roost/amn_server/source.py",
@@ -435,13 +440,13 @@
     },
     {
       "path": "roost/test_roost.py",
-      "bytes": 8586,
-      "sha256": "9be3c98152b647e82cbd49c0547a2fa5feb93d0965abfa48df17759b50417d6a"
+      "bytes": 6857,
+      "sha256": "2068b2590e81644adf8a1c1f5d805f34b452b1f07e81793b0a1be476c7550fce"
     },
     {
       "path": "roost/test_server.py",
-      "bytes": 6397,
-      "sha256": "01d9314685dddc8852a5819b26feae3903410df1d527a66f8c4d4f86be70c558"
+      "bytes": 6178,
+      "sha256": "6ffd7d26002628eacedd4f35d0572d2aba9eae25537810772a42805637ff27a1"
     },
     {
       "path": "scripts/archive-windows.py",
@@ -455,8 +460,8 @@
     },
     {
       "path": "scripts/build-v2.cjs",
-      "bytes": 2398,
-      "sha256": "647c68e8e93f9227e49c6987552484c466a90d6feb45997a8dbc0e4124b9992b"
+      "bytes": 2411,
+      "sha256": "8dd88e9ff24c0f5e2b9290ea8c04123089ecba725fdddcfbb663d42be47e6c81"
     },
     {
       "path": "scripts/form-files.cjs",
@@ -1870,8 +1875,8 @@
     },
     {
       "path": "tests/forms.test.cjs",
-      "bytes": 7221,
-      "sha256": "a25ea56346511c69d7e2207417c2cc68a0737f79f8d0b7ff07a82c599326241e"
+      "bytes": 7815,
+      "sha256": "812774430a29a44888e4f0344e1639a2bc9b3c10a17e91fb2911942345c77eea"
     },
     {
       "path": "tests/solo-engine.py",
@@ -1902,6 +1907,11 @@
       "path": "tests/v2-diagnostics.test.cjs",
       "bytes": 5850,
       "sha256": "0756fc2d089622baaaaf1bc26081d89546e86b70a43014b9b69ff5256a9bb228"
+    },
+    {
+      "path": "tests/v2-hearts.test.cjs",
+      "bytes": 6688,
+      "sha256": "78336885e295ed1bf05b75eb8228a3fb8e7781bb7f5f3b9dcc7e1a5e1d4e7cdd"
     },
     {
       "path": "tests/v2-listener.test.cjs",
@@ -1965,8 +1975,8 @@
     },
     {
       "path": "ui/app.js",
-      "bytes": 24669,
-      "sha256": "0c37222913b12e7580b101efcc0c9bd901a583bad4c01c10cb945f3619f80feb"
+      "bytes": 24701,
+      "sha256": "41cbf60795ba433b06ec8253b33baa9f98a9aa49faa6d59e36f72a912b53c54b"
     },
     {
       "path": "ui/assets/brand.png",
@@ -2885,8 +2895,8 @@
     },
     {
       "path": "ui/forms.js",
-      "bytes": 6219,
-      "sha256": "550f3c8c59ae5ebcfc92dd2bd9448bfb85e7fd7be77534f8fef8c4ac329059ae"
+      "bytes": 6990,
+      "sha256": "940182f318a6ca3a14aefc3cda85e1aba304a7ec8cd6dc55791978adce6d7c9c"
     },
     {
       "path": "ui/framing.js",
@@ -2940,8 +2950,8 @@
     },
     {
       "path": "ui/mini.css",
-      "bytes": 8284,
-      "sha256": "13ac0f4a4d58c66b8c8a56d8b733ba36af07fdbae6a9502e432c63d92f89d866"
+      "bytes": 8723,
+      "sha256": "56ea59e7b96c3a23b67e981f3a2e5af3ebb1e366c144ba6d8ae8b98e77ab664d"
     },
     {
       "path": "ui/mini.html",
@@ -2950,8 +2960,8 @@
     },
     {
       "path": "ui/mini.js",
-      "bytes": 17494,
-      "sha256": "c8b65cffc2af9090976f9504b302ef635ee8ca09d0135b0bc46729d3c1e41f02"
+      "bytes": 18193,
+      "sha256": "75ca9fb08817b8f99abbc70c09192241d38de79804760b7f21459045b351f937"
     },
     {
       "path": "ui/motion.js",
@@ -2985,8 +2995,8 @@
     },
     {
       "path": "ui/remote.js",
-      "bytes": 24058,
-      "sha256": "182c96378458b7c828530a63f3202a16145dc10d24c5b291412bada0d3bb1b01"
+      "bytes": 24318,
+      "sha256": "7c42180fa2b6644188c08f109a63b25941d142c2f913c71fb0ce35be7bfdc297"
     },
     {
       "path": "ui/room-atmosphere.js",
@@ -3030,8 +3040,8 @@
     },
     {
       "path": "ui/spectrum.js",
-      "bytes": 1073,
-      "sha256": "56c3f0c27ab2d3ca6221230c556a8951abb7b5815830ef3a1fd23f93960ed2a0"
+      "bytes": 1107,
+      "sha256": "58080f5253f034819482b7e491a77f7892b97b47b454d0a9fb419f504bcc8599"
     },
     {
       "path": "ui/style-bubbles.js",
@@ -3040,8 +3050,8 @@
     },
     {
       "path": "ui/style-order.js",
-      "bytes": 6176,
-      "sha256": "7bbe866fb88e881da66682b5091e7fbeed3af9afea335073788886106e126038"
+      "bytes": 6941,
+      "sha256": "4d4631421f138e8c229bb2c7f6afc4a739731dec809817e6fdc7987a4fcdd691"
     },
     {
       "path": "ui/style.css",
@@ -3060,13 +3070,13 @@
     },
     {
       "path": "ui/widget.css",
-      "bytes": 4840,
-      "sha256": "8c2c89dda7f70dc13bddf4aca43860e263510d0e781029ecc4f731ceae5ab100"
+      "bytes": 6493,
+      "sha256": "ec912034bae09d06f7beccc2912b6a9da7dc164152d70498cd0ca3476ff54f33"
     },
     {
       "path": "ui/widget.js",
-      "bytes": 6000,
-      "sha256": "da8670f01fe5a42136353eeac96a475e12e001c03a8e889397cd61a31b374908"
+      "bytes": 6855,
+      "sha256": "f312f5d26f6846f619aaaf01611931e0a72a82db89dee1f2704d1dd6abaf5ef5"
     }
   ]
 }

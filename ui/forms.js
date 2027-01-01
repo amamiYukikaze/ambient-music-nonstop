@@ -1,5 +1,5 @@
 import {sampleBands} from './spectrum.js'
-import {installStyleOrder,orderStyles} from './style-order.js'
+import {installStyleOrder,orderStyles,applyOrder} from './style-order.js'
 import {SCENES} from './scenes.js'
 
 // Only use bundled artwork. A personal wallpaper must never appear in system metadata.
@@ -23,6 +23,7 @@ async function portrait(style,key){
  return [{src:c.toDataURL('image/png'),sizes:'320x320',type:'image/png'}]
 }
 const glyphs={
+ like:'M12 20.2 4 12.3C-1 6.8 6 0 12 6.6 18 0 25 6.8 20 12.3Z',
  full:'M3 4h18v16H3z M3 9h18',
  widget:'M3 5h18v14H3z M12 11h6v5h-6z',
  island:'M7 9h10a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6Z',
@@ -48,6 +49,17 @@ export function switches(parent,mode,go){
 export function linkForms(audio,read,action,suspend=()=>{}){
  let cover,lastCover,widget=false
  installStyleOrder()
+ // Only dismiss transient controls, never an unsaved settings dialog.
+ const timers=new WeakMap()
+ function idle(e){
+  const panel=e.target.closest?.('[popover]')
+  if(!panel)return
+  clearTimeout(timers.get(panel))
+  if(panel.matches(':popover-open'))timers.set(panel,setTimeout(()=>{
+   if(panel.isConnected&&panel.matches(':popover-open'))panel.hidePopover()
+  },30000))
+ }
+ for(const type of ['toggle','input','pointerdown','keydown','wheel','pointermove'])document.addEventListener(type,idle,true)
  const media=navigator.mediaSession
  let lastNext=-Infinity
  function transport(command){
@@ -112,7 +124,8 @@ export function linkForms(audio,read,action,suspend=()=>{}){
    }
   }
 
-  bridge.frame({...s,trainPosition:widget?audio.trainPosition():null,style:audio.style,playing:audio.playing,live:!!audio.current,
+  const like=document.getElementById('like')
+  bridge.frame({...s,liked:like?.getAttribute('aria-pressed')==='true',canLike:!!like&&!like.disabled,trainPosition:widget?audio.trainPosition():null,style:audio.style,playing:audio.playing,live:!!audio.current,
    duration:audio.current?.buffer.duration||0,time:audio.elapsed(),
    title:document.getElementById('track-title').textContent,
    status:document.getElementById('play-status').textContent,
@@ -130,7 +143,8 @@ export function linkForms(audio,read,action,suspend=()=>{}){
    suspend(v==='hidden')
    document.querySelector('[data-form=island]')?.setAttribute('aria-pressed',String(!!n))
    if(v==='widget'||n){update();timer=setInterval(update,widget?60:80)}
-  }else if(key==='play'||key==='next')document.getElementById(key).click()
+  }else if(key==='order')applyOrder(v,read().styles)
+  else if(key==='play'||key==='next'||key==='like')document.getElementById(key).click()
   else if(key==='volume'&&Number.isFinite(v)){
    const el=document.getElementById('music-volume');el.value=v;el.dispatchEvent(new Event('input'))
   }else action(key,v,n)

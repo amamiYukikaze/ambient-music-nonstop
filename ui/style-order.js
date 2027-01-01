@@ -22,17 +22,29 @@ function move(items, from, to) {
  return next
 }
 
-function bind(panel) {
- const slots = [...panel.querySelectorAll(':scope > .bubble-orbit')]
- const id = button => button.dataset.value
- let buttons = sorted(slots.map(slot => slot.querySelector('.style-bubble')), id)
+let applyFromWidget
+export function applyOrder(ids,styles){
+ const valid=styles.map(s=>s.id)
+ if(!Array.isArray(ids)||ids.length!==valid.length||new Set(ids).size!==ids.length||!ids.every(id=>valid.includes(id)))return
+ order=ids.concat(order.filter(id=>!ids.includes(id)))
+ try{localStorage.setItem(key,JSON.stringify(order))}catch{}
+ applyFromWidget?.()
+}
+export function bind(panel,send) {
+ let slots = send?[...panel.children]:[...panel.querySelectorAll(':scope > .bubble-orbit')]
+ const id = button => send?button.dataset.id:button.dataset.value
+ let buttons = send?[...slots]:sorted(slots.map(slot => slot.querySelector('.style-bubble')), id)
  const caption = panel.querySelector('.bubble-caption')
- caption.textContent += ' · 拖动排序'
+ if(caption)caption.textContent += ' · 拖动排序'
  const motion = () => !document.body.classList.contains('reduced') && !matchMedia('(prefers-reduced-motion: reduce)').matches
  let drag, suppress = false
 
  function place(next, focus, save = true) {
   buttons = next
+  if(send){
+   if(save)send(buttons.map(id))
+   return
+  }
   slots.forEach((slot, i) => {
    if (slot.firstElementChild !== buttons[i]) slot.replaceChildren(buttons[i])
   })
@@ -42,11 +54,12 @@ function bind(panel) {
   order = current.concat(order.filter(value => !current.includes(value)))
   try { localStorage.setItem(key, JSON.stringify(order)) } catch {}
  }
+ if(!send)applyFromWidget=()=>place(sorted(buttons,id),null,false)
  place(buttons, null, false)
  for (const b of buttons) {
   b.style.touchAction = 'none'
   b.style.userSelect = 'none'
-  if (!b.disabled) b.title = [b.title, '拖动排序 · Alt + 方向键调整位置'].filter(Boolean).join(' · ')
+  if (!send&&!b.disabled) b.title = [b.title, '拖动排序 · Alt + 方向键调整位置'].filter(Boolean).join(' · ')
  }
  const center = slot => [slot.offsetLeft + slot.offsetWidth / 2, slot.offsetTop + slot.offsetHeight / 2]
  function preview() {
@@ -71,7 +84,7 @@ function bind(panel) {
   slots.forEach(slot => { slot.style.transition = slot.style.translate = '' })
   const previous = buttons
   if (commit && from !== to) place(move(buttons, from, to), button)
-  if (motion() && panel.matches(':popover-open')) {
+  if (!send && motion() && panel.matches(':popover-open')) {
    const after = previous.map(b => b.getBoundingClientRect())
    previous.forEach((b, i) => {
     const x = before[i].left - after[i].left, y = before[i].top - after[i].top
@@ -85,6 +98,7 @@ function bind(panel) {
   suppress = false
   const button = e.target.closest('.style-bubble')
   if (!button || button.disabled) return
+  if(send)buttons=slots=[...panel.children]
   const from = buttons.indexOf(button)
   button.setPointerCapture(e.pointerId)
   drag = {button, from, to: from, pointerId: e.pointerId, x: e.clientX, y: e.clientY, points: slots.map(center)}
@@ -130,7 +144,8 @@ function bind(panel) {
    finish(false)
    return
   }
-  const step = {ArrowRight: 1, ArrowLeft: -1, ArrowDown: 5, ArrowUp: -5}[e.key]
+  if(send)buttons=slots=[...panel.children]
+  const step = {ArrowRight: 1, ArrowLeft: -1, ArrowDown: send?panel.style.getPropertyValue('--cols')*1:5, ArrowUp: send?-panel.style.getPropertyValue('--cols'): -5}[e.key]
   if (!step && !['Home', 'End'].includes(e.key)) return
   e.preventDefault()
   e.stopImmediatePropagation()

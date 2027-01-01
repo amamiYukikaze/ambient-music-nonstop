@@ -1,3 +1,4 @@
+import {bind} from './style-order.js'
 import {drawSpectrum} from './spectrum.js'
 import {setupWidget,decorateWidget,widgetTransition} from './widget.js'
 import {switches,icon} from './forms.js'
@@ -57,7 +58,7 @@ function spectrum(now){
  if(data&&!document.hidden&&(mode==='widget'||page==='rest')&&now-previousFrame>=1000/24){
   const dt=Math.min(.07,(now-previousFrame)/1000)
   previousFrame=now
-  drawSpectrum(graph,levels,data.bands,dt,mode==='island'&&daylight.matches,true)
+  drawSpectrum(graph,levels,data.bands,dt,mode==='island'&&daylight.matches,mode==='widget'?'widget':'island')
  }
  if(mode==='widget')requestAnimationFrame(spectrum)
 }
@@ -72,6 +73,7 @@ function button(parent,name,label,fn){
  return b
 }
 const play=button($('#controls'),'play','播放',()=>control('play'))
+const heart=button($('#controls'),'like','喜欢这首音乐',()=>control('like'))
 button($('#controls'),'next','下一首',()=>control('next'))
 button($('#controls'),'style','曲风选择',()=>show('styles'))
 button($('#controls'),'speaker','音乐音量',()=>show('level'))
@@ -188,9 +190,17 @@ function glyph(button,key){
   button.lastElementChild.animate([{opacity:0,scale:'.45'},{opacity:1,scale:'1'}],{duration:540,easing:liquid})
  }else button.innerHTML=taskbarIcon(key)
 }
+let dismiss
+function renew(next=page){
+ clearTimeout(dismiss)
+ const base=mode==='island'?'rest':'controls'
+ if(mode&&next!==base)dismiss=setTimeout(()=>show(base),30000)
+}
+for(const type of ['pointerdown','pointermove','keydown','input','wheel'])root.addEventListener(type,()=>renew(),true)
 function show(next){
  if(mode==='widget'&&page===next&&next!=='controls')next='controls'
- const ids=mode==='island'?stages[next]:['switches','controls','info','bands',...next==='controls'?[]:[next]]
+ renew(next)
+ const ids=mode==='island'?stages[next]:['switches','controls','info','moment','bands',...next==='controls'?[]:[next]]
  if(mode==='island'){
   avatar.setAttribute('aria-expanded',String(next!=='rest'))
   avatar.setAttribute('aria-label',next==='level'?'返回播放控制':next==='rest'?'展开播放控制':'收起控制')
@@ -213,7 +223,7 @@ function resize(){
  const width=Math.round(w*scale),height=Math.round(h*scale)
  if(fx.width!==width)fx.width=width
  if(fx.height!==height)fx.height=height
- const bar=$('#bands'),n=Math.max(2,Math.floor(bar.clientWidth/10))
+ const bar=$('#bands'),n=Math.max(2,Math.round(bar.clientWidth/26))
  if(fft.width!==bar.clientWidth)fft.width=bar.clientWidth
  if(fft.height!==bar.clientHeight)fft.height=bar.clientHeight
  if(levels.length!==n)levels=Float32Array.from({length:n},(_,i)=>levels[Math.round(i*(levels.length-1)/(n-1))]||0)
@@ -228,6 +238,7 @@ function setup(type){
  if(type==='widget'){
   button($('#controls'),'mix','环境声',()=>show('ambience'))
   setupWidget()
+  bind(styles,ids=>control('order',ids))
   $('#bands').disabled=true
   $('#bands').removeAttribute('title')
   $('#bands').setAttribute('aria-label','频谱')
@@ -366,9 +377,13 @@ function render(s){
   if(mode==='island')glyph(play,key);else play.innerHTML=icon(key)
   play.title=s.playing?'暂停':'播放';play.setAttribute('aria-label',play.title)
  }
+ heart.disabled=!s.canLike
+ heart.setAttribute('aria-pressed',String(!!s.liked))
+ heart.title=s.liked?'取消喜欢':'喜欢这首音乐'
+ heart.setAttribute('aria-label',heart.title)
  if(mode==='island')spectrum(performance.now())
  if(mode==='widget'){
- $('#title').textContent=s.title
+ $('#title').textContent=s.live?'':s.title
  $('#status').textContent=s.status
  $('time').textContent=stamp(s.time)+'  /  '+stamp(s.duration)
  }

@@ -108,3 +108,9 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 .island #bands{backdrop-filter:none}
 .island #bands::before,.island #bands::after{display:none}
 [data-form][aria-pressed=true]{box-shadow:inset 0 0 0 1px #ffe3afaa,inset 0 -4px 12px #fcb76933}
+/* Both hover layers keep the same vertical reference through the whole exit. */
+.island main[data-stage=controls]{width:262px}
+.island main #bands{height:100%;top:0;margin:0;align-self:center;padding:0 8px clamp(5px,16vh,8px);transform:none;translate:none}
+.island main #bands.leaving{top:0}
+#controls #like[aria-pressed=true] svg{fill:#ee6376;stroke:#ffc3c9;filter:drop-shadow(0 1px 3px #8b253855)}
+#controls #like:disabled{opacity:.45}

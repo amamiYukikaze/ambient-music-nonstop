@@ -16,7 +16,8 @@ const spring='linear('+Array.from({length:61},(_,i)=>{
 export function setupWidget(){
  const clock=document.createElement('div'),quote=document.createElement('p')
  clock.id='clock';quote.id='room-quote'
- byId('info').prepend(clock,quote)
+ const moment=document.createElement('section')
+ moment.id='moment';moment.append(clock,quote);byId('info').before(moment)
  const subtitle=document.createElement('span')
  subtitle.id='track-info'
  byId('title').after(subtitle)
@@ -89,6 +90,7 @@ function layout(){
    const slot=fitGrid(n,width,height)
    grid.classList.toggle('compact',slot.height===26)
    grid.classList.toggle('scrollable',slot.scroll)
+   grid.style.setProperty('--cols',slot.columns)
    grid.style.gridTemplateColumns='repeat('+slot.columns+', '+slot.width+'px)'
    grid.style.setProperty('--cell',slot.height+'px')
    grid.style.gap=slot.gap+'px'
@@ -113,9 +115,21 @@ export function widgetTransition(next,prior){
   trigger.setAttribute('aria-expanded',String(open))
   if(id!==prior&&!open||next===prior)continue
   const active=flights.get(panel)
+  const bubbles=[...panel.querySelectorAll('.style-bubble')]
+  for(const b of bubbles)for(const a of b.getAnimations())if(a.id==='bloom')a.cancel()
   if(document.body.classList.contains('reduced')||matchMedia('(prefers-reduced-motion: reduce)').matches){
    active?.cancel()
    continue
+  }
+  if(bubbles.length){
+   const cols=Number(bubbles[0].parentNode.style.getPropertyValue('--cols'))||1
+   bubbles.forEach((b,i)=>{
+    const step=i%cols+Math.floor(i/cols)
+    const k=step/Math.max(1,cols+Math.ceil(bubbles.length/cols)-2)
+    const frames=[{opacity:0,transform:'translateY(12px) scale(.63)'},{opacity:1,transform:'translateY(0) scale(1)'}]
+    b.animate(open?frames:frames.reverse(),{id:'bloom',fill:open?'backwards':'both',duration:open?560:285,delay:open?k*195:(1-k)*125,easing:open?spring:'cubic-bezier(.3,0,.65,1)'})
+    b.style.opacity=''
+   })
   }
   if(active?.playState==='running'){
    active.updatePlaybackRate((open?1:-1.6)*(active.effect.getTiming().duration===720?1:-.625))
