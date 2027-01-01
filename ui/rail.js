@@ -2,12 +2,12 @@
 // decks only. Small changes in depth determine scale and the spatial mix.
 const tracks={
  ambient:{knots:[[0,23,177,4],[1,534,177,5]],side:[76,173,177,179,172,177],cars:1,step:.22},
- anime_daily:{knots:[[0,21,146,5],[.5,205,146.5,6],[1,423,147,7]],side:[141,169,190,222,157,195],cars:3,step:.078},
+ anime_daily:{knots:[[0,137,186,6],[.5,348,186,7],[1,581,186,7.5]],side:[141,169,190,222,157,195],cars:3,step:.078},
  daily_piano:{knots:[[0,98,170,6],[.5,268,170,7],[1,462,170,8]],side:[327,235,242,466,280,294],cars:1,step:.29},
- guitar:{knots:[[0,415,182,6],[.5,262,181,7],[1,108,181,6]],side:[257,171,195,245,179,192],cars:3,step:.09},
+ guitar:{knots:[[0,290,170,6],[.5,221,170,7],[1,143,170,6]],side:[257,171,195,245,179,192],cars:2,step:.176},
  guzheng:{knots:[[0,366,153,5],[1,244,153,6]],side:[356,147,153,284,146,153],cars:1,step:.59},
- lofi:{knots:[[0,213,162,7],[.5,344,162,6.5],[1,465,162,6]],side:[158,159,185,292,164,187],cars:2,step:.175},
- orchestral:{knots:[[0,442,133,5],[.5,304,133,6],[1,149,133,7]],side:[324,173,191,209,170,194],engine:[205,167,195,140,163,198],cars:3,step:.103},
+ lofi:{knots:[[0,199,156,7],[.5,310,156,6.5],[1,408,156,6]],side:[158,159,185,292,164,187],cars:2,step:.175},
+ orchestral:{knots:[[0,349,208,6],[.5,190,209,7],[1,0,210,8]],side:[324,173,191,209,170,194],engine:[205,167,195,140,163,198],cars:3,step:.103},
  winterlake:{knots:[[0,162,167,7],[.5,284,167,6.5],[1,395,167,6]],side:[77,163,179,280,164,180],cars:1,step:.39}
 }
 function at(track,t){
@@ -178,6 +178,13 @@ export function drawRail(c,art,scene,phase,left,top,width,height){
   c.save();c.beginPath()
   c.rect(Math.min(a[0],b[0]),0,Math.abs(a[0]-b[0]),326)
   c.clip()
+  // Leave foreground poles and the edge of the cafe railing in front.
+  if(style==='lofi'||style==='anime_daily'){
+   c.beginPath();c.rect(0,0,580,326)
+   if(style==='lofi')c.rect(365,141,5,18)
+   else for(const x of [197,321,468])c.rect(x-1,172,3,16)
+   c.clip('evenodd')
+  }
   if(track.engine||style==='guzheng')steam(c,track,head,scene.period==='night')
   for(let i=track.cars-1;i>=0;i--){
    const end=head-i*track.step,from=end-track.step
