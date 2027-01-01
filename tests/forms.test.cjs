@@ -31,7 +31,7 @@ function harness(displays=[display]){
  const context={module:{},__dirname:__dirname,require:n=>n==='electron'?{BrowserWindow:Window,app:{commandLine:{hasSwitch:()=>false}},screen}:n==='./security.cjs'?{secureWindow:w=>context.last=w,trustedHandlers:()=>ipc}:require(n)}
  vm.runInNewContext(fs.readFileSync(require.resolve('../desktop/forms.cjs'),'utf8'),context)
  context.module.exports.install(owner,ipc,'mini.html')
- return {owner,actions,listeners,cursor,context,dock:context.module.exports.dock}
+ return {owner,actions,listeners,cursor,context,screen,dock:context.module.exports.dock}
 }
 test('Island stays inside a top or bottom taskbar at either end of a secondary monitor',()=>{
  const {dock}=harness()
@@ -69,4 +69,27 @@ test('ScreenPad uses its whole work area once and the island returns to the prim
  l['forms:control']('switch','island');await Promise.resolve()
  assert.equal(context.last.bounds.y,0)
  assert.equal(context.last.bounds.height,40)
+})
+
+test('ScreenPad reserves the launcher across work area flips, negative origins and 125% DPI',async()=>{
+ for(const k of [1,1.25]){
+  const b={x:-1920/k,y:1080,width:1920/k,height:515/k}
+  const panel={bounds:b,workArea:{...b},scaleFactor:k}
+  const {listeners:l,context,screen}=harness([panel])
+  l['forms:switch']('widget');await Promise.resolve()
+  const w=context.last
+  const left=b.x+Math.ceil(192/k)
+  assert.equal(w.bounds.x,left)
+  assert.equal(w.bounds.width,-left)
+  panel.workArea={...b,x:left,width:-left}
+  screen.emit('display-metrics-changed')
+  assert.equal(w.bounds.width,-left)
+  panel.workArea={...b}
+  screen.emit('display-metrics-changed')
+  assert.equal(w.bounds.x,left)
+  assert.equal(w.bounds.width,-left)
+  panel.workArea={...b,x:left+40,width:-left-40}
+  screen.emit('display-metrics-changed')
+  assert.equal(w.bounds.x,left+40)
+ }
 })

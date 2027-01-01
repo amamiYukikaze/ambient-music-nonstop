@@ -1,7 +1,7 @@
 {
   "name": "ambient-music-nonstop",
   "productName": "Roostone Wing Window",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "栖声 / Roostone · 无尽生长的背景音乐，Ambient Music Nonstop",
   "private": true,
   "main": "desktop/player.cjs",

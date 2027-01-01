@@ -75,6 +75,9 @@ export async function paintScene(scene,customImage,resolve=file=>file){
  }
  const [bg,frame,desk]=await Promise.all([scene.asset,scene.frame,scene.overlay].map(file=>decode(resolve('assets/'+file+'.webp'))));
  const art=bitmap(),ctx=art.getContext('2d',{alpha:false});
+ if(scene.environment==='train'&&!['ambient','guzheng'].includes(scene.style)){
+  art.railTexture=await decode(resolve('assets/'+scene.asset+'-side.webp'));
+ }
  exterior(ctx,bg,scene);
  const sky=bitmap();sky.getContext('2d').drawImage(art,0,0);art.plates=[sky];
  art.lights=scene.period==='night'||scene.period==='twilight'?sparkleMap(ctx):[];

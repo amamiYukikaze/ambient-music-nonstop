@@ -78,6 +78,7 @@ function setup(type){
   setInterval(()=>{const art=$('.wallpaper');if(art)setClock(art)},60000)
  }else{
   $('#ambience').remove()
+  $('#bands').classList.remove('glass')
   new ResizeObserver(()=>control('width',root.getBoundingClientRect().width)).observe(root)
   avatar.onpointerdown=e=>{
    dragged=false;dragX=e.screenX;avatar.setPointerCapture(e.pointerId);control('grab')
@@ -110,6 +111,7 @@ async function changeScene(key,custom){
   ctx.drawImage(art,x*art.width-size/2,y*art.height-size/2,size,size,0,0,112,112)
  }
 }
+const shortNames={lofi:'咖啡',ambient:'云间',daily_piano:'城市',anime_daily:'放学',orchestral:'庭院',guzheng:'听泉',guitar:'木色',winterlake:'冬湖'}
 function choices(s){
  const list=JSON.stringify([s.styles,mode==='widget'&&s.sounds.map(x=>[x.id,x.name])])
  if(list!==lastList){
@@ -119,6 +121,7 @@ function choices(s){
     if(item.id!==data.style&&!item.disabled)control('style',item.id)
     show('controls')
    })
+   if(mode==='island')b.textContent=shortNames[item.id]||item.name
    b.dataset.id=item.id
   }
   if(mode==='widget'){

@@ -36,7 +36,7 @@ Crickets Chirping At Night by Lisa Redfern. Source: https://soundbible.com/2083-
 
 ## freesound-259988
 
-Trains of the Yamanote Line by SDLx. Source: https://freesound.org/people/SDLx/sounds/259988/ License: CC-BY-3.0 (https://creativecommons.org/licenses/by/3.0/). Modified: looping, filtering, mixing where applicable, level normalization and Opus encoding; per-layer details are in manifest.json.
+Trains of the Yamanote Line by SDLx. Source: https://freesound.org/people/SDLx/sounds/259988/ License: CC-BY-3.0 (https://creativecommons.org/licenses/by/3.0/). Modified: excerpted, speed adjusted, distance filtered, level normalized, spatially panned and Opus encoded. Each train pass plays once for 18 seconds. Only the separate wind bed loops (19–59 seconds), sourced from felix.blume, edited by Porrumentzio, https://freesound.org/people/felix.blume/sounds/217506/ (CC0-1.0).
 
 ## freesound-41739
 

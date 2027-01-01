@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -14,8 +14,8 @@
     },
     {
       "path": "AMBIENCE_ATTRIBUTION.md",
-      "bytes": 4281,
-      "sha256": "dc0d68e0de1c01afe0ad2af6ec6842fb3164a1911d8d79bc87e4ce5947cc616e"
+      "bytes": 4468,
+      "sha256": "41b9b304b0d1ca352b698836a0f00b89064967ff82adefbeef2f4bea55c6f768"
     },
     {
       "path": "LICENSE",
@@ -40,7 +40,7 @@
     {
       "path": "VERSION",
       "bytes": 6,
-      "sha256": "c89b87c262e9d5ffd20e73aac74a1772adcc9f5a21682cc33adcf5086e5fef5c"
+      "sha256": "c4a2383a03bdb6739d16a0e24058e4b9c7da4e63d203e0be2f448868cc03c530"
     },
     {
       "path": "builtin-ambience/beach.opus",
@@ -144,8 +144,8 @@
     },
     {
       "path": "desktop/forms.cjs",
-      "bytes": 5430,
-      "sha256": "a0d2d79b193b90ed8a1d165bc1e62cfdc4f6c0ee4230c46578e83c82b6539c11"
+      "bytes": 6260,
+      "sha256": "455671ede4965340562b13d67ab7196fed2df8326789f6558dee9f7c232e7b82"
     },
     {
       "path": "desktop/icon.ico",
@@ -228,9 +228,19 @@
       "sha256": "5a2e613ff9cd053b342b8c84f244b166d69adcfe926fc6f07b16aec2f228e841"
     },
     {
+      "path": "docs/ROOSTONE-2.2.md",
+      "bytes": 1768,
+      "sha256": "5726a94c5e1d5bbb0416b1c6a0d16ffad31e9895121b554015f5f216c0e48db8"
+    },
+    {
       "path": "docs/SHA256SUMS-2.1.0.txt",
       "bytes": 303,
       "sha256": "24927bbb8fafc4ad3a3f270d47b1b2ed0b25aa96b41304e39462de81a8f175db"
+    },
+    {
+      "path": "docs/SHA256SUMS-2.2.0-windows.txt",
+      "bytes": 207,
+      "sha256": "e4b1488b6ac5be255cddbfab658a5d9c9d19aae8e1d7aaed3cfe5977cb2533e7"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
@@ -250,12 +260,12 @@
     {
       "path": "package-lock.json",
       "bytes": 26985,
-      "sha256": "f1a143911a16b366aef4ebedcdfa0e5bbe318b632cb83d06c0158caa52880c8d"
+      "sha256": "19cfeec3d545971ab825189d3c2b044f2bccae57748e105df1b887e338c8bc5f"
     },
     {
       "path": "package.json",
       "bytes": 910,
-      "sha256": "589aca6c24d68ca76cea710e62ab192db8f58a9f4d219ea43616233965beab54"
+      "sha256": "8255f478bb1349c3e72a567ef786e79a94cd739050220f6d8bc699c26b246920"
     },
     {
       "path": "roost/.dockerignore",
@@ -285,12 +295,12 @@
     {
       "path": "roost/NOTICE.md",
       "bytes": 1209,
-      "sha256": "848282853b13984e8c49dea1d899f265648dc253d7ed5cea99c399c7e07022f0"
+      "sha256": "379bdcb7aebf37a626a12ef965a514d9b6e44b620525a494171d89e96bb73e8e"
     },
     {
       "path": "roost/VERSION",
       "bytes": 6,
-      "sha256": "c89b87c262e9d5ffd20e73aac74a1772adcc9f5a21682cc33adcf5086e5fef5c"
+      "sha256": "c4a2383a03bdb6739d16a0e24058e4b9c7da4e63d203e0be2f448868cc03c530"
     },
     {
       "path": "roost/amn_server/__init__.py",
@@ -405,12 +415,12 @@
     {
       "path": "roost/package-lock.json",
       "bytes": 286,
-      "sha256": "9721b11935abbe0674e9e3fc898dd39dec008cb837d75173f3014372605458a7"
+      "sha256": "11f78a3d08b7f2cea62028dc3fec02244da10378ac59a4ea125a6e00b86ea14e"
     },
     {
       "path": "roost/package.json",
       "bytes": 250,
-      "sha256": "cfc372b43e2982b240a789466c72d3173538e9e5f0accbc0822ab29badd2fef2"
+      "sha256": "32e09f8c4d0c2448f22335d93a62a366fa61f4a66195dbc81e121b97358293b9"
     },
     {
       "path": "roost/requirements.txt",
@@ -928,24 +938,44 @@
       "sha256": "9d6e81917e5e797dd7c39d83ea887225d27c20deba6e33e043512f5131eb4b90"
     },
     {
+      "path": "solo/ui/assets/landscapes/anime_daily-train-day-side.webp",
+      "bytes": 20154,
+      "sha256": "8b0318dcd05e6b2976733732e7142c149929b5dca8dd29a4d8413e979a2bec92"
+    },
+    {
       "path": "solo/ui/assets/landscapes/anime_daily-train-day.webp",
-      "bytes": 192350,
-      "sha256": "c606547be99aa510a3ae0d7d403bcba5a5324eab0e5c0ba388d45440725c8cdd"
+      "bytes": 214208,
+      "sha256": "fe4a183af36650cd98009a0b450932ebf50e1415dea83fc47d9a5345a4f93e8c"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/anime_daily-train-morning-side.webp",
+      "bytes": 18602,
+      "sha256": "ee0336fdac884798910938a9b5a355e3fd8145c396a69a9e064c60500487300f"
     },
     {
       "path": "solo/ui/assets/landscapes/anime_daily-train-morning.webp",
-      "bytes": 172812,
-      "sha256": "d6fd756b9318eae2bc692b655425009b90b8c5fea221245e6f055758c36c04f9"
+      "bytes": 186130,
+      "sha256": "f343078173beccf349cfa07761fb607984b207a2befee457211a271123141b31"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/anime_daily-train-night-side.webp",
+      "bytes": 18130,
+      "sha256": "5ac098bc334859e854e328679a2dbaf585e87f36e83d3a104a29514c2910a677"
     },
     {
       "path": "solo/ui/assets/landscapes/anime_daily-train-night.webp",
-      "bytes": 153484,
-      "sha256": "6a51ca214b3004314b0c23728b4699795e12d57bc4b75752061bb1691bf7d684"
+      "bytes": 176588,
+      "sha256": "0b10efce35915aefcc891f7c994f3d8d630d2dbf05136122cb093cd5b6f750cf"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/anime_daily-train-twilight-side.webp",
+      "bytes": 18712,
+      "sha256": "b6f5c27acf0048679bee539998257d2a13ffe184b27c13e6e19267eba47fed56"
     },
     {
       "path": "solo/ui/assets/landscapes/anime_daily-train-twilight.webp",
-      "bytes": 171734,
-      "sha256": "a856e3e59d61150874a975af0b0bd7ffd2cab4be55067a40cdc3cd4cc38a54d7"
+      "bytes": 187192,
+      "sha256": "c9249da74e0167f4eb486e63a122ed64c298f44eb29750007eb856855eabb502"
     },
     {
       "path": "solo/ui/assets/landscapes/daily_piano-city-day.webp",
@@ -1008,24 +1038,44 @@
       "sha256": "8a8ab3b974bc7d69a7925231fd6dc619999111c7c6d2a1f737de62e74fe75b21"
     },
     {
+      "path": "solo/ui/assets/landscapes/daily_piano-train-day-side.webp",
+      "bytes": 18570,
+      "sha256": "1a777c4e3bc85e94755030a5b71387eb1570394b0c6058a2cf70ddb1fc135082"
+    },
+    {
       "path": "solo/ui/assets/landscapes/daily_piano-train-day.webp",
-      "bytes": 222556,
-      "sha256": "442c7388fc4efd3d9775312981cd00f34fb582cd0042a3e5c4c832e61c90cbb0"
+      "bytes": 181266,
+      "sha256": "1218f911ff4af9933ece8da8ede213bac26919f32a760445a040a736623c3e85"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/daily_piano-train-morning-side.webp",
+      "bytes": 17872,
+      "sha256": "74abe21f07255f4333257506485892b76ec0879ba8c640132ab6f7a913bacb5d"
     },
     {
       "path": "solo/ui/assets/landscapes/daily_piano-train-morning.webp",
-      "bytes": 201232,
-      "sha256": "77e27acf0cb43dcfcda183e0c55fe90d893236839c336c5e6f842fb2408f6bbd"
+      "bytes": 160426,
+      "sha256": "d32dca4d6b346aec29730d21a64ede0eaf2846a51efcb3d79ed07972d49ca3aa"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/daily_piano-train-night-side.webp",
+      "bytes": 17610,
+      "sha256": "507fb4dca199ee000213e543448576b74bd71cd7e722b6ef8b75490435df9e9a"
     },
     {
       "path": "solo/ui/assets/landscapes/daily_piano-train-night.webp",
-      "bytes": 189466,
-      "sha256": "12808b08333e763ad959439d240b6fb421a7bfc6f8f65c3baef480cb3b06f3be"
+      "bytes": 174352,
+      "sha256": "6b56981e99a0679da353525d7b5b3becd818a24c8f4c09137546f98cb161d3e3"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/daily_piano-train-twilight-side.webp",
+      "bytes": 17520,
+      "sha256": "cbf55dcb3a9366eb424a38f8a93abf2b21cba6ababf2324a40d5e763a5fdd333"
     },
     {
       "path": "solo/ui/assets/landscapes/daily_piano-train-twilight.webp",
-      "bytes": 209420,
-      "sha256": "531ce132d8c636872918bf8ccc72793b4376fff45d042402f9742161e752d0ee"
+      "bytes": 178616,
+      "sha256": "34a67165630a5f6ced537dbbdae7530bb24573a4b07d3f3d25053c77538ce47f"
     },
     {
       "path": "solo/ui/assets/landscapes/guitar-city-day.webp",
@@ -1088,24 +1138,44 @@
       "sha256": "bb6555b3dd2ce17782a9f8f7c74a905cef33c2862b6ebc031a7bd54afa96479d"
     },
     {
+      "path": "solo/ui/assets/landscapes/guitar-train-day-side.webp",
+      "bytes": 23006,
+      "sha256": "5fec50cf9df9c109de30ddbf512a68aa164a8efc6ad079b07763c1a4b544b052"
+    },
+    {
       "path": "solo/ui/assets/landscapes/guitar-train-day.webp",
-      "bytes": 233890,
-      "sha256": "12dde52a0e239ef7ee6774acc1232eaa218f3f6e75c6c6d83fc665f1960a548d"
+      "bytes": 194072,
+      "sha256": "0e701abf8b7c55b4e64ce186146eb699e091a44ee219e5c7caa22f6f982691f1"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/guitar-train-morning-side.webp",
+      "bytes": 21364,
+      "sha256": "85f235e6d7dfba31fed63181941bfe2ff3a6a7f287b5c129b15e8c8a938b8ed4"
     },
     {
       "path": "solo/ui/assets/landscapes/guitar-train-morning.webp",
-      "bytes": 224604,
-      "sha256": "10220fb780e95a8d847d0c9b561c75b6eaf16e4129ae53f53a968b31dee52e6e"
+      "bytes": 171734,
+      "sha256": "fc70ad78f1afbab73930c987a3bcaba82d145a1930c76650dc25e7bc51da46a7"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/guitar-train-night-side.webp",
+      "bytes": 17984,
+      "sha256": "f3365881e68c02ea3da2370079fd464320a9a6265d7c06018c453bed4708a9f6"
     },
     {
       "path": "solo/ui/assets/landscapes/guitar-train-night.webp",
-      "bytes": 188126,
-      "sha256": "e47f57720ba8bbf49ecfff70618ef319f5495298e72c61569a35ca9ef70c4654"
+      "bytes": 161708,
+      "sha256": "d8efdd35f61606754bf14ff398f63b94317ebf6e6082d7c1483c803f5e6bc8c8"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/guitar-train-twilight-side.webp",
+      "bytes": 19538,
+      "sha256": "76a9dc50e1a4cd56d8a2b6b41a96cbb0792061eaa9892fe968279de36695a778"
     },
     {
       "path": "solo/ui/assets/landscapes/guitar-train-twilight.webp",
-      "bytes": 213256,
-      "sha256": "0f61ad00f900f5ed638ae41bd1a159378a05b6a2fd1482f76734bfece17a0505"
+      "bytes": 171856,
+      "sha256": "7e2b97f92addc2ff30905d01136b2fbd17629a761b2ec538dd58fe473ad343ba"
     },
     {
       "path": "solo/ui/assets/landscapes/guzheng-city-day.webp",
@@ -1248,24 +1318,44 @@
       "sha256": "848be2bf192b0e3433b9cd542b254fca25c752e876574d3499ac1708185e36b5"
     },
     {
+      "path": "solo/ui/assets/landscapes/lofi-train-day-side.webp",
+      "bytes": 21632,
+      "sha256": "e4a773e88d0493c3a1bffa162d2660ad520b203fcad9cd5b773790fd62e99101"
+    },
+    {
       "path": "solo/ui/assets/landscapes/lofi-train-day.webp",
-      "bytes": 203730,
-      "sha256": "0e9026287ca039e7d77476a5af73c50b189370bbdc26b9e33bcd88b6c02c55fe"
+      "bytes": 224474,
+      "sha256": "be595904cd0490cfdc8c753321afb5f2df8a65b7deaec93d7afff2990e4787b4"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/lofi-train-morning-side.webp",
+      "bytes": 20300,
+      "sha256": "68051778bf69c000b625fa39c4a9107c85221fbf4b98057f84e2178545164e97"
     },
     {
       "path": "solo/ui/assets/landscapes/lofi-train-morning.webp",
-      "bytes": 194872,
-      "sha256": "6707b0274d0014b3a73a071bc95a5b2f64c93c61bb1761bec201dd2003623b51"
+      "bytes": 199802,
+      "sha256": "93d89639c3d6c9077a75ec6b57a0937aeb02228a86397a696c62a2540dee470c"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/lofi-train-night-side.webp",
+      "bytes": 19004,
+      "sha256": "601b041e646dd9522c3f7c4f9e41c3b68259757e61866196edbe620c1fa2461c"
     },
     {
       "path": "solo/ui/assets/landscapes/lofi-train-night.webp",
-      "bytes": 161888,
-      "sha256": "684fb57c1245977576d0db1f64c90faca5d49c2a6080a3b2331d7f06931c7174"
+      "bytes": 191796,
+      "sha256": "d7a42c6f3a97ac3ee0518060667cfbb6100d67cc62a1bf08be834f91f7570f15"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/lofi-train-twilight-side.webp",
+      "bytes": 20406,
+      "sha256": "2d2de8410b079cb1b4af2c25e15f8faf768aa4e10c4993bf61216578361f0f79"
     },
     {
       "path": "solo/ui/assets/landscapes/lofi-train-twilight.webp",
-      "bytes": 191328,
-      "sha256": "55886d042c5853108d3b0847f10af9df9d3646be67107a6fa04051ef9bff83d9"
+      "bytes": 196098,
+      "sha256": "c3d1a12158be9577a88a3900b2af3aef1fd1efde7f642ebcf022be51a43d3d96"
     },
     {
       "path": "solo/ui/assets/landscapes/orchestral-city-day.webp",
@@ -1328,24 +1418,44 @@
       "sha256": "6fe40d00e0048e13e8ac7c2e9f6c3a7fbbeea57de4efcdd1e435d62f4efeef1d"
     },
     {
+      "path": "solo/ui/assets/landscapes/orchestral-train-day-side.webp",
+      "bytes": 22062,
+      "sha256": "e223aa8a1cfb551ba722cdcd2c7a868a5881b808639c126a34b94389c805050a"
+    },
+    {
       "path": "solo/ui/assets/landscapes/orchestral-train-day.webp",
-      "bytes": 207420,
-      "sha256": "3e7988086f7d9efe585e0a04652e78a290509d1379f36a4033e5565795fd555d"
+      "bytes": 200804,
+      "sha256": "a9e8543f443b3cc2c0bcad128d9eacdd6f1c7d828933c2fe63b1d06f74ac8b3b"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/orchestral-train-morning-side.webp",
+      "bytes": 20548,
+      "sha256": "8afbc67ff348ea304e8101d5211628e88efb2b5b3074d27630acbf9656b4510c"
     },
     {
       "path": "solo/ui/assets/landscapes/orchestral-train-morning.webp",
-      "bytes": 190798,
-      "sha256": "e69fc45dbbe1d04d72d9221ec9a5a0bfe06406203207770f5b6081b400d78984"
+      "bytes": 192252,
+      "sha256": "bc4bf5c51d00cbd4940c9afd5dec9a023209c22f9887c52c47cd7f33240d49b8"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/orchestral-train-night-side.webp",
+      "bytes": 18988,
+      "sha256": "eac10c2689245c1da62ed6b9829b905d54f437d8ae96f4e5dab354e708580eb0"
     },
     {
       "path": "solo/ui/assets/landscapes/orchestral-train-night.webp",
-      "bytes": 179476,
-      "sha256": "b2fd0ff263304b63a94a43562ce08ed00d853af68a996e933a6491cebe5d0217"
+      "bytes": 180180,
+      "sha256": "c6f8b90e4aae65de38aca301c9425c22fb0c3fc8200099e096a9c651d9b07eb7"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/orchestral-train-twilight-side.webp",
+      "bytes": 19744,
+      "sha256": "b2f162f66bcd42910d66366689e4f6babd72ac58d6918b9d70d0668bd2d75f97"
     },
     {
       "path": "solo/ui/assets/landscapes/orchestral-train-twilight.webp",
-      "bytes": 187932,
-      "sha256": "933631b72f44d794ba38cabfe716190d46102dcbb1be8d701be66b28a79350ea"
+      "bytes": 196134,
+      "sha256": "8475426432943e8f7471be30a37b0017311702e2ebfa707f86f71a0fcc79027d"
     },
     {
       "path": "solo/ui/assets/landscapes/winterlake-city-day.webp",
@@ -1408,24 +1518,44 @@
       "sha256": "ab5b2947f906a281e62eefefa4791693a37f3c2d64bb619a5790a7836ad45f83"
     },
     {
+      "path": "solo/ui/assets/landscapes/winterlake-train-day-side.webp",
+      "bytes": 21004,
+      "sha256": "d4da0cc3ffee9b5e38d75ada4e785c90a61d0438ed6bd702a79bb9fc5533ef52"
+    },
+    {
       "path": "solo/ui/assets/landscapes/winterlake-train-day.webp",
-      "bytes": 183898,
-      "sha256": "e078cf006c6d1595e053b363035334848f6b23c92c80cde673130c02e70da858"
+      "bytes": 184308,
+      "sha256": "519bfec67cb17a21205b1d4da08666eda95c7cd808dcd9971fc4034be8a77d0a"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/winterlake-train-morning-side.webp",
+      "bytes": 18980,
+      "sha256": "d6619ca660adfd87fb5cd4b1ef58f50f0ade467cb929d99efcb892c7fdd3727a"
     },
     {
       "path": "solo/ui/assets/landscapes/winterlake-train-morning.webp",
-      "bytes": 166730,
-      "sha256": "18b1dd63eebdd5f970150bdf8ada4737ee9515551408ec5c16f58ebbf7bae603"
+      "bytes": 167078,
+      "sha256": "746685077ac3efb40eae5d92860557366febba52a2c5c4c7f9dbcc508dc76568"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/winterlake-train-night-side.webp",
+      "bytes": 17248,
+      "sha256": "825de90ca8596d12691fa57845deac161aeef202457eabeb06eccfbdb16c0340"
     },
     {
       "path": "solo/ui/assets/landscapes/winterlake-train-night.webp",
-      "bytes": 163490,
-      "sha256": "59a0d41e2051484820b6d4397857fbb0904c7952552d778c07ea4553d2bb23f0"
+      "bytes": 178524,
+      "sha256": "257d398935bad6e287f05ae9ba052e841dce1c3374ddfda074c793b3c3b286d6"
+    },
+    {
+      "path": "solo/ui/assets/landscapes/winterlake-train-twilight-side.webp",
+      "bytes": 18534,
+      "sha256": "e34b588b3ba34a6d1d88559960ccdd9c8d7d6afd02578dceca7eda075e184d63"
     },
     {
       "path": "solo/ui/assets/landscapes/winterlake-train-twilight.webp",
-      "bytes": 163260,
-      "sha256": "6fa3054f5f7398f81c226343c3f1760b2995c6ffcb0ed754e2878f6b2a6d30db"
+      "bytes": 172370,
+      "sha256": "b6d5890c2e4d9fffe0bf1e846c70bb17c972b758eae2356052c7c2b32dd05312"
     },
     {
       "path": "solo/ui/assets/rooms.js",
@@ -1609,8 +1739,8 @@
     },
     {
       "path": "solo/ui/painting.js",
-      "bytes": 4149,
-      "sha256": "76d21d8c2b9ab0d15bb9ca408fe80c413eddf5055cba54d79d3b09d24f3843ad"
+      "bytes": 4309,
+      "sha256": "4c4e5d2e1de79c1c259978b784a11c8129589b8b5f39203e57218bbac2e20b47"
     },
     {
       "path": "solo/ui/pool-chart.js",
@@ -1724,13 +1854,13 @@
     },
     {
       "path": "tests/forms-smoke.cjs",
-      "bytes": 6257,
-      "sha256": "c206dc6f8fb9f2e5c0fc7af3b71fb2f65dde756ed45a5a1e6098e39b83955342"
+      "bytes": 6400,
+      "sha256": "0e5c4101cd1cbbbd5a277dbd7dcea0fcff68d77e41783aed32ad78036876369d"
     },
     {
       "path": "tests/forms.test.cjs",
-      "bytes": 3818,
-      "sha256": "d05331904218eac826c6f321dfb188b018e8b88b7c953066008f4bdee9fafacb"
+      "bytes": 4687,
+      "sha256": "00dcfc58e079c5dcdef19c19797b8d64d16803f5ef0c9e4de22370b5524df33d"
     },
     {
       "path": "tests/solo-engine.py",
@@ -1744,8 +1874,8 @@
     },
     {
       "path": "tests/train.test.cjs",
-      "bytes": 2082,
-      "sha256": "68fbd858348e307ff5c73f6b700062380c52abae8f124d113ac750b4713d0f68"
+      "bytes": 2908,
+      "sha256": "79fcaaece4832e28da62e791cdaa42070b64a4470c653a791ca3762e595e2aa2"
     },
     {
       "path": "tests/v2-cache.test.cjs",
@@ -2008,24 +2138,44 @@
       "sha256": "9d6e81917e5e797dd7c39d83ea887225d27c20deba6e33e043512f5131eb4b90"
     },
     {
+      "path": "ui/assets/landscapes/anime_daily-train-day-side.webp",
+      "bytes": 20154,
+      "sha256": "8b0318dcd05e6b2976733732e7142c149929b5dca8dd29a4d8413e979a2bec92"
+    },
+    {
       "path": "ui/assets/landscapes/anime_daily-train-day.webp",
-      "bytes": 192350,
-      "sha256": "c606547be99aa510a3ae0d7d403bcba5a5324eab0e5c0ba388d45440725c8cdd"
+      "bytes": 214208,
+      "sha256": "fe4a183af36650cd98009a0b450932ebf50e1415dea83fc47d9a5345a4f93e8c"
+    },
+    {
+      "path": "ui/assets/landscapes/anime_daily-train-morning-side.webp",
+      "bytes": 18602,
+      "sha256": "ee0336fdac884798910938a9b5a355e3fd8145c396a69a9e064c60500487300f"
     },
     {
       "path": "ui/assets/landscapes/anime_daily-train-morning.webp",
-      "bytes": 172812,
-      "sha256": "d6fd756b9318eae2bc692b655425009b90b8c5fea221245e6f055758c36c04f9"
+      "bytes": 186130,
+      "sha256": "f343078173beccf349cfa07761fb607984b207a2befee457211a271123141b31"
+    },
+    {
+      "path": "ui/assets/landscapes/anime_daily-train-night-side.webp",
+      "bytes": 18130,
+      "sha256": "5ac098bc334859e854e328679a2dbaf585e87f36e83d3a104a29514c2910a677"
     },
     {
       "path": "ui/assets/landscapes/anime_daily-train-night.webp",
-      "bytes": 153484,
-      "sha256": "6a51ca214b3004314b0c23728b4699795e12d57bc4b75752061bb1691bf7d684"
+      "bytes": 176588,
+      "sha256": "0b10efce35915aefcc891f7c994f3d8d630d2dbf05136122cb093cd5b6f750cf"
+    },
+    {
+      "path": "ui/assets/landscapes/anime_daily-train-twilight-side.webp",
+      "bytes": 18712,
+      "sha256": "b6f5c27acf0048679bee539998257d2a13ffe184b27c13e6e19267eba47fed56"
     },
     {
       "path": "ui/assets/landscapes/anime_daily-train-twilight.webp",
-      "bytes": 171734,
-      "sha256": "a856e3e59d61150874a975af0b0bd7ffd2cab4be55067a40cdc3cd4cc38a54d7"
+      "bytes": 187192,
+      "sha256": "c9249da74e0167f4eb486e63a122ed64c298f44eb29750007eb856855eabb502"
     },
     {
       "path": "ui/assets/landscapes/daily_piano-city-day.webp",
@@ -2088,24 +2238,44 @@
       "sha256": "8a8ab3b974bc7d69a7925231fd6dc619999111c7c6d2a1f737de62e74fe75b21"
     },
     {
+      "path": "ui/assets/landscapes/daily_piano-train-day-side.webp",
+      "bytes": 18570,
+      "sha256": "1a777c4e3bc85e94755030a5b71387eb1570394b0c6058a2cf70ddb1fc135082"
+    },
+    {
       "path": "ui/assets/landscapes/daily_piano-train-day.webp",
-      "bytes": 222556,
-      "sha256": "442c7388fc4efd3d9775312981cd00f34fb582cd0042a3e5c4c832e61c90cbb0"
+      "bytes": 181266,
+      "sha256": "1218f911ff4af9933ece8da8ede213bac26919f32a760445a040a736623c3e85"
+    },
+    {
+      "path": "ui/assets/landscapes/daily_piano-train-morning-side.webp",
+      "bytes": 17872,
+      "sha256": "74abe21f07255f4333257506485892b76ec0879ba8c640132ab6f7a913bacb5d"
     },
     {
       "path": "ui/assets/landscapes/daily_piano-train-morning.webp",
-      "bytes": 201232,
-      "sha256": "77e27acf0cb43dcfcda183e0c55fe90d893236839c336c5e6f842fb2408f6bbd"
+      "bytes": 160426,
+      "sha256": "d32dca4d6b346aec29730d21a64ede0eaf2846a51efcb3d79ed07972d49ca3aa"
+    },
+    {
+      "path": "ui/assets/landscapes/daily_piano-train-night-side.webp",
+      "bytes": 17610,
+      "sha256": "507fb4dca199ee000213e543448576b74bd71cd7e722b6ef8b75490435df9e9a"
     },
     {
       "path": "ui/assets/landscapes/daily_piano-train-night.webp",
-      "bytes": 189466,
-      "sha256": "12808b08333e763ad959439d240b6fb421a7bfc6f8f65c3baef480cb3b06f3be"
+      "bytes": 174352,
+      "sha256": "6b56981e99a0679da353525d7b5b3becd818a24c8f4c09137546f98cb161d3e3"
+    },
+    {
+      "path": "ui/assets/landscapes/daily_piano-train-twilight-side.webp",
+      "bytes": 17520,
+      "sha256": "cbf55dcb3a9366eb424a38f8a93abf2b21cba6ababf2324a40d5e763a5fdd333"
     },
     {
       "path": "ui/assets/landscapes/daily_piano-train-twilight.webp",
-      "bytes": 209420,
-      "sha256": "531ce132d8c636872918bf8ccc72793b4376fff45d042402f9742161e752d0ee"
+      "bytes": 178616,
+      "sha256": "34a67165630a5f6ced537dbbdae7530bb24573a4b07d3f3d25053c77538ce47f"
     },
     {
       "path": "ui/assets/landscapes/guitar-city-day.webp",
@@ -2168,24 +2338,44 @@
       "sha256": "bb6555b3dd2ce17782a9f8f7c74a905cef33c2862b6ebc031a7bd54afa96479d"
     },
     {
+      "path": "ui/assets/landscapes/guitar-train-day-side.webp",
+      "bytes": 23006,
+      "sha256": "5fec50cf9df9c109de30ddbf512a68aa164a8efc6ad079b07763c1a4b544b052"
+    },
+    {
       "path": "ui/assets/landscapes/guitar-train-day.webp",
-      "bytes": 233890,
-      "sha256": "12dde52a0e239ef7ee6774acc1232eaa218f3f6e75c6c6d83fc665f1960a548d"
+      "bytes": 194072,
+      "sha256": "0e701abf8b7c55b4e64ce186146eb699e091a44ee219e5c7caa22f6f982691f1"
+    },
+    {
+      "path": "ui/assets/landscapes/guitar-train-morning-side.webp",
+      "bytes": 21364,
+      "sha256": "85f235e6d7dfba31fed63181941bfe2ff3a6a7f287b5c129b15e8c8a938b8ed4"
     },
     {
       "path": "ui/assets/landscapes/guitar-train-morning.webp",
-      "bytes": 224604,
-      "sha256": "10220fb780e95a8d847d0c9b561c75b6eaf16e4129ae53f53a968b31dee52e6e"
+      "bytes": 171734,
+      "sha256": "fc70ad78f1afbab73930c987a3bcaba82d145a1930c76650dc25e7bc51da46a7"
+    },
+    {
+      "path": "ui/assets/landscapes/guitar-train-night-side.webp",
+      "bytes": 17984,
+      "sha256": "f3365881e68c02ea3da2370079fd464320a9a6265d7c06018c453bed4708a9f6"
     },
     {
       "path": "ui/assets/landscapes/guitar-train-night.webp",
-      "bytes": 188126,
-      "sha256": "e47f57720ba8bbf49ecfff70618ef319f5495298e72c61569a35ca9ef70c4654"
+      "bytes": 161708,
+      "sha256": "d8efdd35f61606754bf14ff398f63b94317ebf6e6082d7c1483c803f5e6bc8c8"
+    },
+    {
+      "path": "ui/assets/landscapes/guitar-train-twilight-side.webp",
+      "bytes": 19538,
+      "sha256": "76a9dc50e1a4cd56d8a2b6b41a96cbb0792061eaa9892fe968279de36695a778"
     },
     {
       "path": "ui/assets/landscapes/guitar-train-twilight.webp",
-      "bytes": 213256,
-      "sha256": "0f61ad00f900f5ed638ae41bd1a159378a05b6a2fd1482f76734bfece17a0505"
+      "bytes": 171856,
+      "sha256": "7e2b97f92addc2ff30905d01136b2fbd17629a761b2ec538dd58fe473ad343ba"
     },
     {
       "path": "ui/assets/landscapes/guzheng-city-day.webp",
@@ -2328,24 +2518,44 @@
       "sha256": "848be2bf192b0e3433b9cd542b254fca25c752e876574d3499ac1708185e36b5"
     },
     {
+      "path": "ui/assets/landscapes/lofi-train-day-side.webp",
+      "bytes": 21632,
+      "sha256": "e4a773e88d0493c3a1bffa162d2660ad520b203fcad9cd5b773790fd62e99101"
+    },
+    {
       "path": "ui/assets/landscapes/lofi-train-day.webp",
-      "bytes": 203730,
-      "sha256": "0e9026287ca039e7d77476a5af73c50b189370bbdc26b9e33bcd88b6c02c55fe"
+      "bytes": 224474,
+      "sha256": "be595904cd0490cfdc8c753321afb5f2df8a65b7deaec93d7afff2990e4787b4"
+    },
+    {
+      "path": "ui/assets/landscapes/lofi-train-morning-side.webp",
+      "bytes": 20300,
+      "sha256": "68051778bf69c000b625fa39c4a9107c85221fbf4b98057f84e2178545164e97"
     },
     {
       "path": "ui/assets/landscapes/lofi-train-morning.webp",
-      "bytes": 194872,
-      "sha256": "6707b0274d0014b3a73a071bc95a5b2f64c93c61bb1761bec201dd2003623b51"
+      "bytes": 199802,
+      "sha256": "93d89639c3d6c9077a75ec6b57a0937aeb02228a86397a696c62a2540dee470c"
+    },
+    {
+      "path": "ui/assets/landscapes/lofi-train-night-side.webp",
+      "bytes": 19004,
+      "sha256": "601b041e646dd9522c3f7c4f9e41c3b68259757e61866196edbe620c1fa2461c"
     },
     {
       "path": "ui/assets/landscapes/lofi-train-night.webp",
-      "bytes": 161888,
-      "sha256": "684fb57c1245977576d0db1f64c90faca5d49c2a6080a3b2331d7f06931c7174"
+      "bytes": 191796,
+      "sha256": "d7a42c6f3a97ac3ee0518060667cfbb6100d67cc62a1bf08be834f91f7570f15"
+    },
+    {
+      "path": "ui/assets/landscapes/lofi-train-twilight-side.webp",
+      "bytes": 20406,
+      "sha256": "2d2de8410b079cb1b4af2c25e15f8faf768aa4e10c4993bf61216578361f0f79"
     },
     {
       "path": "ui/assets/landscapes/lofi-train-twilight.webp",
-      "bytes": 191328,
-      "sha256": "55886d042c5853108d3b0847f10af9df9d3646be67107a6fa04051ef9bff83d9"
+      "bytes": 196098,
+      "sha256": "c3d1a12158be9577a88a3900b2af3aef1fd1efde7f642ebcf022be51a43d3d96"
     },
     {
       "path": "ui/assets/landscapes/orchestral-city-day.webp",
@@ -2408,24 +2618,44 @@
       "sha256": "6fe40d00e0048e13e8ac7c2e9f6c3a7fbbeea57de4efcdd1e435d62f4efeef1d"
     },
     {
+      "path": "ui/assets/landscapes/orchestral-train-day-side.webp",
+      "bytes": 22062,
+      "sha256": "e223aa8a1cfb551ba722cdcd2c7a868a5881b808639c126a34b94389c805050a"
+    },
+    {
       "path": "ui/assets/landscapes/orchestral-train-day.webp",
-      "bytes": 207420,
-      "sha256": "3e7988086f7d9efe585e0a04652e78a290509d1379f36a4033e5565795fd555d"
+      "bytes": 200804,
+      "sha256": "a9e8543f443b3cc2c0bcad128d9eacdd6f1c7d828933c2fe63b1d06f74ac8b3b"
+    },
+    {
+      "path": "ui/assets/landscapes/orchestral-train-morning-side.webp",
+      "bytes": 20548,
+      "sha256": "8afbc67ff348ea304e8101d5211628e88efb2b5b3074d27630acbf9656b4510c"
     },
     {
       "path": "ui/assets/landscapes/orchestral-train-morning.webp",
-      "bytes": 190798,
-      "sha256": "e69fc45dbbe1d04d72d9221ec9a5a0bfe06406203207770f5b6081b400d78984"
+      "bytes": 192252,
+      "sha256": "bc4bf5c51d00cbd4940c9afd5dec9a023209c22f9887c52c47cd7f33240d49b8"
+    },
+    {
+      "path": "ui/assets/landscapes/orchestral-train-night-side.webp",
+      "bytes": 18988,
+      "sha256": "eac10c2689245c1da62ed6b9829b905d54f437d8ae96f4e5dab354e708580eb0"
     },
     {
       "path": "ui/assets/landscapes/orchestral-train-night.webp",
-      "bytes": 179476,
-      "sha256": "b2fd0ff263304b63a94a43562ce08ed00d853af68a996e933a6491cebe5d0217"
+      "bytes": 180180,
+      "sha256": "c6f8b90e4aae65de38aca301c9425c22fb0c3fc8200099e096a9c651d9b07eb7"
+    },
+    {
+      "path": "ui/assets/landscapes/orchestral-train-twilight-side.webp",
+      "bytes": 19744,
+      "sha256": "b2f162f66bcd42910d66366689e4f6babd72ac58d6918b9d70d0668bd2d75f97"
     },
     {
       "path": "ui/assets/landscapes/orchestral-train-twilight.webp",
-      "bytes": 187932,
-      "sha256": "933631b72f44d794ba38cabfe716190d46102dcbb1be8d701be66b28a79350ea"
+      "bytes": 196134,
+      "sha256": "8475426432943e8f7471be30a37b0017311702e2ebfa707f86f71a0fcc79027d"
     },
     {
       "path": "ui/assets/landscapes/winterlake-city-day.webp",
@@ -2488,24 +2718,44 @@
       "sha256": "ab5b2947f906a281e62eefefa4791693a37f3c2d64bb619a5790a7836ad45f83"
     },
     {
+      "path": "ui/assets/landscapes/winterlake-train-day-side.webp",
+      "bytes": 21004,
+      "sha256": "d4da0cc3ffee9b5e38d75ada4e785c90a61d0438ed6bd702a79bb9fc5533ef52"
+    },
+    {
       "path": "ui/assets/landscapes/winterlake-train-day.webp",
-      "bytes": 183898,
-      "sha256": "e078cf006c6d1595e053b363035334848f6b23c92c80cde673130c02e70da858"
+      "bytes": 184308,
+      "sha256": "519bfec67cb17a21205b1d4da08666eda95c7cd808dcd9971fc4034be8a77d0a"
+    },
+    {
+      "path": "ui/assets/landscapes/winterlake-train-morning-side.webp",
+      "bytes": 18980,
+      "sha256": "d6619ca660adfd87fb5cd4b1ef58f50f0ade467cb929d99efcb892c7fdd3727a"
     },
     {
       "path": "ui/assets/landscapes/winterlake-train-morning.webp",
-      "bytes": 166730,
-      "sha256": "18b1dd63eebdd5f970150bdf8ada4737ee9515551408ec5c16f58ebbf7bae603"
+      "bytes": 167078,
+      "sha256": "746685077ac3efb40eae5d92860557366febba52a2c5c4c7f9dbcc508dc76568"
+    },
+    {
+      "path": "ui/assets/landscapes/winterlake-train-night-side.webp",
+      "bytes": 17248,
+      "sha256": "825de90ca8596d12691fa57845deac161aeef202457eabeb06eccfbdb16c0340"
     },
     {
       "path": "ui/assets/landscapes/winterlake-train-night.webp",
-      "bytes": 163490,
-      "sha256": "59a0d41e2051484820b6d4397857fbb0904c7952552d778c07ea4553d2bb23f0"
+      "bytes": 178524,
+      "sha256": "257d398935bad6e287f05ae9ba052e841dce1c3374ddfda074c793b3c3b286d6"
+    },
+    {
+      "path": "ui/assets/landscapes/winterlake-train-twilight-side.webp",
+      "bytes": 18534,
+      "sha256": "e34b588b3ba34a6d1d88559960ccdd9c8d7d6afd02578dceca7eda075e184d63"
     },
     {
       "path": "ui/assets/landscapes/winterlake-train-twilight.webp",
-      "bytes": 163260,
-      "sha256": "6fa3054f5f7398f81c226343c3f1760b2995c6ffcb0ed754e2878f6b2a6d30db"
+      "bytes": 172370,
+      "sha256": "b6d5890c2e4d9fffe0bf1e846c70bb17c972b758eae2356052c7c2b32dd05312"
     },
     {
       "path": "ui/assets/rooms.js",
@@ -2674,8 +2924,8 @@
     },
     {
       "path": "ui/mini.css",
-      "bytes": 6332,
-      "sha256": "2768a1e7c8d45ad0fb2fcdafcead4a43c4da02cc7f26f012584eca74c35066de"
+      "bytes": 6655,
+      "sha256": "7e45d5f8ff35fb15dfd969a8a4ebfbd592bfbdbca975b678c9d56e0681910933"
     },
     {
       "path": "ui/mini.html",
@@ -2684,8 +2934,8 @@
     },
     {
       "path": "ui/mini.js",
-      "bytes": 7967,
-      "sha256": "a0291d9ce1cd68b313a912a65d9bd7773ba0c74e5e9c404dca7f0da42ea87c6b"
+      "bytes": 8239,
+      "sha256": "d4a1b54e3eb269f9d013e2201e57ff9e688178bff7fae9e59e0bfe6d46c87d19"
     },
     {
       "path": "ui/motion.js",
@@ -2704,8 +2954,8 @@
     },
     {
       "path": "ui/painting.js",
-      "bytes": 4149,
-      "sha256": "76d21d8c2b9ab0d15bb9ca408fe80c413eddf5055cba54d79d3b09d24f3843ad"
+      "bytes": 4309,
+      "sha256": "4c4e5d2e1de79c1c259978b784a11c8129589b8b5f39203e57218bbac2e20b47"
     },
     {
       "path": "ui/portraits.js",
@@ -2714,8 +2964,8 @@
     },
     {
       "path": "ui/rail.js",
-      "bytes": 9605,
-      "sha256": "3006152bf4828d5bad4716859674f7604e409ef10e61ee6294b59b183b75fdbd"
+      "bytes": 8170,
+      "sha256": "db9c9192d5d72aea78c3ad82b90e73b7fb1d51b18b21e0d660a3968f8e401b0e"
     },
     {
       "path": "ui/remote.js",

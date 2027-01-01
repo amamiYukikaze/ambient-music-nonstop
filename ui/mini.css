@@ -25,7 +25,7 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 .island #room,.island #info{display:none}
 .island main{inset:0 auto auto 0;height:100vh;width:144px;gap:0;overflow:hidden;transition:width .44s cubic-bezier(.2,.86,.25,1)}
 .island main[data-stage=controls]{width:224px}
-.island main[data-stage=styles]{width:min(620px,100vw)}
+.island main[data-stage=styles]{width:min(414px,100vw)}
 .island main[data-stage=level]{width:242px}
 .island main> :not(#rail){transition:opacity .18s ease,transform .33s var(--ease);position:absolute;opacity:0;transform:scale(.44,.68);pointer-events:none}
 .island main>.present:not(#rail){opacity:1;transform:none;position:relative;pointer-events:auto}
@@ -35,9 +35,13 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 .island main>.present + .present,.island #avatar.present{margin-right:0}
 .island #avatar.present{margin-right:6px}
 .island #styles{width:100%;gap:4px;padding:0 2px}
-.island #styles button{width:auto;flex:1;min-width:0;font-size:clamp(10px,2.15vw,13px);letter-spacing:.025em}
+.island #styles button{width:auto;flex:1;min-width:0;font-size:clamp(10px,3vw,12px);letter-spacing:.025em}
 .island #rail{height:2px;left:8px;width:calc(100% - 16px)}
-.island svg{width:17px;height:17px}
+.island svg{width:clamp(13px,39vh,16px);height:clamp(13px,39vh,16px);stroke-width:1.6}
+.widget button svg{width:17px;height:17px}
+.island #bands{padding:0 6px;width:98px;gap:0;justify-content:space-between;border:0;background:transparent;box-shadow:none;cursor:pointer}
+.island #bands i{box-shadow:0 1px 3px #10182897}
+.island #bands:hover i{background:#ffe0af}
 .island main[data-stage=rest] #bands{height:var(--size)}
 .widget{--size:40px;--edge:clamp(16px,4vw,66px)}
 .widget #avatar{display:none}

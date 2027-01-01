@@ -8,9 +8,10 @@ test('eight car projections use real travel direction, depth and curved platform
    const p=railPoint(key,step/100)
    assert(Number.isFinite(p.x)&&p.near>=0&&p.near<=1)
   }
+  for(let j=0;j<=100;j++)assert(railPoint(key,j/100).height<=8)
   assert.equal(end.x>start.x,!['guzheng','orchestral','guitar'].includes(key))
  }
- assert(railPoint('guitar',.31).x>railPoint('guitar',.06).x)
+ assert(railPoint('guitar',.31).x<railPoint('guitar',.06).x)
  assert(railPoint('guitar',.51).near>railPoint('guitar',.3).near)
 })
 test('one bell-free pass, independent wind bed, cancel on removal and shared pause clock',async()=>{
@@ -36,4 +37,19 @@ test('one bell-free pass, independent wind bed, cancel on removal and shared pau
  source.stop();source.disconnect()
  assert(sources[0].stopped&&sources[2].stopped&&!sources[2].onended)
  assert.throws(()=>departure(context,{duration:60},node()))
+})
+
+test('each replacement plate projects only the corresponding side texture within the crop',async()=>{
+ const {drawRail}=await import('../ui/rail.js')
+ for(const style of ['lofi','daily_piano','anime_daily','orchestral','guitar','winterlake']){
+  const tex=style==='daily_piano'?{width:238,height:98}:{width:410,height:74}
+  let count=0
+  const c=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}}),drawImage(image,x,y,w,h){
+   count++;assert.equal(image,tex)
+   assert(x>=0&&y>=0&&x+w<=tex.width&&y+h<=tex.height,style)
+  }},{get:(target,key)=>target[key]??(()=>{})})
+  const draw=t=>drawRail(c,{plates:[{}],railTexture:tex},{style,environment:'train'},t,0,0,580,326)
+  draw(-1);draw(2);assert.equal(count,0)
+  draw(.5);assert(count>0)
+ }
 })

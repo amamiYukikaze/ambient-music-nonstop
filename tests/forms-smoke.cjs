@@ -95,18 +95,19 @@ module.exports=function formsSmoke({app,solo,shots}){
  const stage=async name=>{
   await i.waitForSelector('main[data-stage="'+name+'"]',{timeout:3200})
   await snap(i,name)
-  const width={rest:144,controls:224,styles:620,level:242,switches:144}[name]
+  const width={rest:144,controls:224,styles:414,level:242,switches:144}[name]
   await i.waitForFunction(w=>document.querySelector('main').offsetWidth===w,width,{timeout:3500})
   console.log(name,width)
  }
  assert.equal(await i.locator('select,#ambience,#mix').count(),0)
  await stage('rest')
+ assert.equal(await i.locator('#bands.glass').count(),0)
  console.log('train on island',await p.evaluate(()=>testVoice.trainPosition()))
  assert((await check()).same)
 
  await press(i,'#avatar');await stage('controls')
  await press(i,'#style');await stage('styles')
- assert.equal(await i.locator('#styles button').count(),8)
+ assert.deepEqual(await i.locator('#styles button').allTextContents(),['咖啡','云间','城市','放学','庭院','听泉','木色','冬湖'])
  await press(i,'#styles [aria-pressed=true]')
  await i.waitForSelector('main[data-stage=controls]');assert((await check()).same)
  await press(i,'#speaker');await stage('level')
