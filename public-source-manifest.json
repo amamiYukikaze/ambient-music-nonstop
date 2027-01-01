@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "2.2.0",
-  "build": 103,
+  "build": 104,
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     {
       "path": "BUILD",
       "bytes": 4,
-      "sha256": "45080860abd6d79b808dbd71836bf29e41918f1bf1f05f7ce732ada7674cc816"
+      "sha256": "77a60c200656e08ac5403f38b58657ecec155293323bd5313290399b75cf1c3d"
     },
     {
       "path": "LICENSE",
@@ -36,7 +36,7 @@
     {
       "path": "README.md",
       "bytes": 6834,
-      "sha256": "8dd9a1a62987fe445974013b9f79cf750e7a2ed9c9ed407e9654a38884fff4ff"
+      "sha256": "e41e7777d3861f733a26913e5a2cd0bd5ec9f85f8c0e747a5b966cd932cee3e3"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -150,8 +150,8 @@
     },
     {
       "path": "desktop/forms.cjs",
-      "bytes": 9876,
-      "sha256": "12703e66d8b6606fe73d401b8a16a9242f5046b546c28a7f5b27c5b368912c0d"
+      "bytes": 10579,
+      "sha256": "1788f877760a03994828f0f05e13df3f539e96a2deb453f4caedf0850cb8248c"
     },
     {
       "path": "desktop/hearts.cjs",
@@ -240,8 +240,8 @@
     },
     {
       "path": "docs/ROOSTONE-2.2.md",
-      "bytes": 4514,
-      "sha256": "e79d9654ab48dc9fa39e1b61daf476089b2fb02210f1494e64e7905c92973c77"
+      "bytes": 4751,
+      "sha256": "3b1412564d2a215e0c0080a18de18b8e3dba3f7fd25a0e392f0b1e3d56a87a61"
     },
     {
       "path": "docs/SHA256SUMS-2.1.0.txt",
@@ -251,7 +251,7 @@
     {
       "path": "docs/SHA256SUMS-2.2.0-windows.txt",
       "bytes": 225,
-      "sha256": "222c16ba6273056ba0959bb26324c2b71e75e1f1354ff8d53768e823c0e279be"
+      "sha256": "3922b8f250757648b4ac63e3e4b79c2e6d9e97e37c7b13e487d4e49b3ba47c3b"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
@@ -1875,8 +1875,8 @@
     },
     {
       "path": "tests/forms.test.cjs",
-      "bytes": 7815,
-      "sha256": "812774430a29a44888e4f0344e1639a2bc9b3c10a17e91fb2911942345c77eea"
+      "bytes": 9233,
+      "sha256": "ac13e688ad9243ce4557fd075ebe70b1e37e6bbe68efe8e0bd1c2a4945db03d6"
     },
     {
       "path": "tests/solo-engine.py",
@@ -2895,8 +2895,8 @@
     },
     {
       "path": "ui/forms.js",
-      "bytes": 6990,
-      "sha256": "940182f318a6ca3a14aefc3cda85e1aba304a7ec8cd6dc55791978adce6d7c9c"
+      "bytes": 7035,
+      "sha256": "39f618c41c40947216288e3fa8f006a852e9f1df450edd83cbb5647efad5da68"
     },
     {
       "path": "ui/framing.js",
@@ -2960,8 +2960,8 @@
     },
     {
       "path": "ui/mini.js",
-      "bytes": 18193,
-      "sha256": "75ca9fb08817b8f99abbc70c09192241d38de79804760b7f21459045b351f937"
+      "bytes": 18311,
+      "sha256": "cb138ff0dbc2ae0509d4f28a25824c321dd7157d3a67e6474fd5f294e71267cf"
     },
     {
       "path": "ui/motion.js",
@@ -3070,8 +3070,8 @@
     },
     {
       "path": "ui/widget.css",
-      "bytes": 6493,
-      "sha256": "ec912034bae09d06f7beccc2912b6a9da7dc164152d70498cd0ca3476ff54f33"
+      "bytes": 6583,
+      "sha256": "1c071009f00020ac125382c189712d41948370844037ed696b5e45014909bbf4"
     },
     {
       "path": "ui/widget.js",

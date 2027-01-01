@@ -17,14 +17,14 @@
 
 ## 我该下哪个？
 
-[2.2.0 · Build 103 发行版](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/tag/v2.2.0) 提供 **Solo** 和 **Wing Window** 两个 Windows 播放器。两者都能在完整窗口、悬浮小窗和任务栏灵动岛之间切换，音乐进度和音量保持同步。详见[新版操作与升级说明](docs/ROOSTONE-2.2.md)。
+[2.2.0 · Build 104 发行版](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/tag/v2.2.0) 提供 **Solo** 和 **Wing Window** 两个 Windows 播放器。两者都能在完整窗口、悬浮小窗和任务栏灵动岛之间切换，音乐进度和音量保持同步。详见[新版操作与升级说明](docs/ROOSTONE-2.2.md)。
 
 分翼版的自建后端 **Wing Roost** 继续使用兼容的 [2.1.0 版本](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/tag/v2.1.0)。已部署 Roost 2.1.0 的用户只需更新 Window。
 
 | 使用方式 | 下载文件 | 运行位置 |
 | --- | --- | --- |
-| 独享版 · Solo，本机生成和播放 | [`Roostone-Solo-2.2.0-Build103-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build103-win32-x64.zip) | 有兼容 NVIDIA 显卡的 Windows x64 电脑 |
-| 分翼版 · 窗景 Window，只负责收听 | [`Roostone-Wing-Window-2.2.0-Build103-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build103-win32-x64.zip) | Windows x64，无需模型和生成显卡 |
+| 独享版 · Solo，本机生成和播放 | [`Roostone-Solo-2.2.0-Build104-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build104-win32-x64.zip) | 有兼容 NVIDIA 显卡的 Windows x64 电脑 |
+| 分翼版 · 窗景 Window，只负责收听 | [`Roostone-Wing-Window-2.2.0-Build104-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build104-win32-x64.zip) | Windows x64，无需模型和生成显卡 |
 | 分翼版 · 栖所 Roost，管理自建曲库和账号 | [`Roostone-Wing-Roost-2.1.0.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.1.0/Roostone-Wing-Roost-2.1.0.zip) | 自建服务主机，另备有权提供的音频 |
 
 下载后用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名.zip` 对照[Windows 2.2.0 校验表](docs/SHA256SUMS-2.2.0-windows.txt)或 [Roost 2.1.0 校验表](docs/SHA256SUMS-2.1.0.txt)。Windows 包未签名，请完整解压到新的可写文件夹。若系统阻止启动，请先停下并核实来源，保留安全防护。旧版用户请先看[备份、升级和回退说明](docs/ROOSTONE-2.1.md)。
