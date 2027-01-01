@@ -4,8 +4,8 @@ const fs=require('node:fs')
 const vm=require('node:vm')
 const {EventEmitter}=require('node:events')
 const display={bounds:{x:-1920,y:200,width:1920,height:515},workArea:{x:-1920,y:200,width:1920,height:475}}
-function harness(){
- const screen=Object.assign(new EventEmitter(),{getDisplayMatching:()=>display,getAllDisplays:()=>[display],getCursorScreenPoint:()=>cursor})
+function harness(displays=[display]){
+ const screen=Object.assign(new EventEmitter(),{getDisplayMatching:bounds=>displays.find(d=>d.bounds.y===bounds.y)||displays[0],getAllDisplays:()=>displays,getCursorScreenPoint:()=>cursor})
  const cursor={x:-800,y:705},listeners={},frames=[],actions=[]
  const ipc={on:(k,f)=>{listeners[k]=(...a)=>f(null,...a)}}
  class Window extends EventEmitter{
@@ -58,4 +58,15 @@ test('One persistent audio owner, only one remote, horizontal drag, recover from
  assert(owner.visible&&island.dead)
  l['forms:switch']('island');await Promise.resolve()
  owner.destroy();assert(context.last.dead)
+})
+
+test('ScreenPad uses its whole work area once and the island returns to the primary bar',async()=>{
+ const primary={scaleFactor:1.25,bounds:{x:0,y:0,width:1536,height:864},workArea:{x:0,y:40,width:1536,height:824}}
+ const lower={scaleFactor:1,bounds:{x:0,y:1080,width:1920,height:515},workArea:{x:192,y:1080,width:1728,height:515}}
+ const {listeners:l,context}=harness([primary,lower])
+ l['forms:switch']('widget');await Promise.resolve()
+ for(const key of ['x','y','width','height'])assert.equal(context.last.bounds[key],lower.workArea[key])
+ l['forms:control']('switch','island');await Promise.resolve()
+ assert.equal(context.last.bounds.y,0)
+ assert.equal(context.last.bounds.height,40)
 })

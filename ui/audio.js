@@ -1,3 +1,4 @@
+import {departure,railPosition} from './rail.js';
 export const AMBIENCE_MEMORY_BUDGET=192*1024**2;
 const bufferBytes=buffer=>buffer.length*buffer.numberOfChannels*4;
 /** Legacy archives keep their files; trim only a decoded copy until they rotate out. */
@@ -167,6 +168,7 @@ export class RoomAudio {
     this.current=null;await this.next(true);
   }
   setVolume(value) { this.music.gain.setTargetAtTime(value,this.context.currentTime,.12); }
+  trainPosition(){return railPosition(this)}
   async layer(id,level) {
     if(this.blocked)return;
     const epoch=this.ambienceEpoch;
@@ -194,9 +196,15 @@ export class RoomAudio {
     if(this.blocked||epoch!==this.ambienceEpoch)return;
     if(!this.desiredLayers.get(id)){this.buffers.delete(id);return;}
     if(this.layers.has(id))return this.layer(id,this.desiredLayers.get(id)||0);
-    const source=this.context.createBufferSource(),gain=this.context.createGain();
-    source.buffer=buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(this.limiter);
-    source.start();gain.gain.setTargetAtTime((this.desiredLayers.get(id)||0)*.6,this.context.currentTime,.4);
+    const gain=this.context.createGain();
+    gain.gain.value=0;gain.connect(this.limiter);
+    let source;
+    if(id==='train')source=departure(this.context,buffer,gain,Math.random,this.railStyle);
+    else{
+      source=this.context.createBufferSource();
+      source.buffer=buffer;source.loop=true;source.connect(gain);source.start();
+    }
+    gain.gain.setTargetAtTime((this.desiredLayers.get(id)||0)*.6,this.context.currentTime,.4);
     this.layers.set(id,{source,gain});
   }
   async suspendForMigration(){

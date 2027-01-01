@@ -182,7 +182,7 @@
   {
     "id": "train",
     "file": "train.opus",
-    "sha256": "eeae4c69a5acf2affe9977eab27a73822cc9f865305ae8bba573638d9a783c4d",
+    "sha256": "bc90e04afde7038f3dad2e07506277a523d6f1030f40fbc6ac5b3e19564caf1f",
     "sources": [
       {
         "url": "https://freesound.org/people/SDLx/sounds/259988/",
@@ -190,9 +190,16 @@
         "author": "SDLx",
         "download": "https://raw.githubusercontent.com/rafaelmardojai/blanket/master/data/resources/sounds/train.ogg",
         "source_id": "freesound-259988"
+      },
+      {
+        "url": "https://freesound.org/people/felix.blume/sounds/217506/",
+        "license": "CC0-1.0",
+        "author": "felix.blume; edited by Porrumentzio",
+        "download": "https://raw.githubusercontent.com/rafaelmardojai/blanket/master/data/resources/sounds/wind.ogg",
+        "source_id": "freesound-217506"
       }
     ],
-    "processing": "SDLx stereo rail recording decoded at native 24 kHz. Eight varied passes, 100 ms equal-power overlaps, rumble cut and gentle rail body emphasis, 4 ms softened loop join. 60 s stereo Opus, -24.6 LUFS."
+    "processing": "SDLx field recording, restored clacks with a direction-neutral pass, distance and pitch (0-18 s). One second guard. Separate soft wind by felix.blume (19-59 s) with crossfaded loop. Stereo Opus. Only wind loops."
   },
   {
     "id": "wind",

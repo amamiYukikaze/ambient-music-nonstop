@@ -20,74 +20,113 @@ module.exports=function formsSmoke({app,solo,shots}){
   return m
  }
  return async function smoke(p){
-  await p.waitForSelector('[data-form=widget]')
-  const mark=await p.evaluate(async()=>{
-   const {audio}=await import('./app.js')
-   window.testVoice=audio
-   const buffer=audio.context.createBuffer(1,44100*80,44100)
-   const samples=buffer.getChannelData(0)
-   for(let i=0;i<samples.length;i++)samples[i]=(Math.random()-.5)*.013
-   const api=audio.api;let id=0
-   audio.api=(method,path,...rest)=>path.startsWith('/plays')?Promise.resolve({session_id:++id}):api(method,path,...rest)
-   audio.prepare=async()=>({track:{id:'fixture',title:'Fixture',metadata:{model:'fixture',qc:{final:{lufs:-16}}},style:audio.style,duration:80},buffer})
-   audio.busy=false;audio.notBefore=audio.waitUntil=audio.nextAttempt=0
-   await audio.next(true);window.original=audio.current;return audio.elapsed()
+ watch(p)
+ await p.waitForSelector('[data-form=widget]')
+ const mark=await p.evaluate(async()=>{
+  const {audio}=await import('./app.js')
+  window.testVoice=audio
+  const buffer=audio.context.createBuffer(1,44100*210,44100)
+  const samples=buffer.getChannelData(0)
+  for(let i=0;i<samples.length;i++)samples[i]=(Math.random()-.5)*.013
+  const api=audio.api;let id=0
+  audio.api=(method,path,...rest)=>path.startsWith('/plays')?Promise.resolve({session_id:++id}):api(method,path,...rest)
+  audio.prepare=async()=>({track:{id:'fixture',title:'Fixture',metadata:{model:'fixture',qc:{final:{lufs:-16}}},style:audio.style,duration:210},buffer})
+  audio.busy=false;audio.notBefore=audio.waitUntil=audio.nextAttempt=0
+  await audio.next(true);window.original=audio.current;return audio.elapsed()
+ })
+ const check=async()=>p.evaluate(()=>({t:testVoice.elapsed(),playing:testVoice.playing,same:testVoice.current===original}))
+ async function press(page,selector){
+  await page.waitForTimeout(650)
+  const coords=await page.locator(selector).evaluate(e=>{
+   const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2
+   if(!e.contains(document.elementFromPoint(x,y)))throw Error('covered: '+e.id+' '+JSON.stringify(r))
+   return [x,y]
   })
-  const check=async()=>p.evaluate(()=>({t:testVoice.elapsed(),playing:testVoice.playing,same:testVoice.current===original}))
-  const w=await switchTo(p,'widget')
-  const snap=async(q,label)=>{await q.waitForTimeout(650);if(shots)await q.screenshot({path:require('node:path').join(shots,label+'.png'),timeout:9000})}
-  await w.evaluate(async()=>{
-   const {RoomAtmosphere}=await import('./room-atmosphere.js')
-   window.paintFrames=0
-   const base=RoomAtmosphere.prototype.paint
-   RoomAtmosphere.prototype.paint=function(...args){window.paintFrames++;return base.apply(this,args)}
-  })
-  await snap(w,'default')
-  await w.waitForSelector('.wallpaper')
-  console.log('art',await w.locator('.wallpaper').evaluate(el=>[el.width,el.height,el.style.objectPosition]))
-  for(const [width,height] of [[1728,515],[300,530],[236,145]]){
-   await app.evaluate(({BrowserWindow},[x,y])=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('mini.html')).setSize(x,y),[width,height])
-   await snap(w,''+width)
-  }
-  await w.locator('#mix').click();await snap(w,'mix')
-  assert(await w.evaluate(()=>paintFrames>0))
-  await w.locator('#layer').evaluate(e=>{e.value=22;e.dispatchEvent(new Event('input'))})
-  await w.locator('#mix').click()
-  const i=await switchTo(w,'island')
-  await snap(i,'island')
-  await i.locator('#face').hover({force:true})
-
-  await snap(i,'hover')
-  const before=await check();console.log('island',before)
-  assert(before.t>mark+2&&before.same&&before.playing)
-  await i.locator('#play').click();await i.waitForTimeout(500)
-  const paused=await check();assert(!paused.playing)
-  await i.locator('#mix').click();await snap(i,'panel')
-  assert.equal(await i.locator('#layer').inputValue(),'22')
-  assert(Math.abs((await check()).t-paused.t)<.05)
-  await i.locator('#play').click();await i.waitForTimeout(500)
-  assert((await check()).t>paused.t)
-  await i.locator('#next').click();await i.waitForTimeout(500)
-  assert(!(await check()).same)
-  await i.mouse.move(1,0)
-  await i.waitForFunction(()=>document.querySelector('main').offsetWidth===144,null,{timeout:5500})
-  console.log('folded',await i.locator('main').evaluate(e=>e.offsetWidth))
-  assert.equal(await i.locator('main').evaluate(e=>e.offsetWidth),144)
-  await i.locator('#face').hover({force:true});await i.waitForTimeout(600)
-  await i.locator('[data-form=full]').click();await p.waitForTimeout(400)
-  assert.equal(app.windows().length,1)
-  {
-   const island=await switchTo(p,'island')
-   await island.locator('#face').hover({force:true});await island.waitForTimeout(460)
-   await island.locator('#mix').click();await island.waitForTimeout(450)
-   if(!solo){
-    await island.selectOption('#styles','winterlake')
-    await p.waitForFunction(()=>testVoice.style==='winterlake')
-   }
-   const mini=await switchTo(island,'widget')
-   await mini.locator('[data-form=full]').click();await p.waitForTimeout(300)
-  }
-  console.log('full',await check(),'windows',app.windows().length)
-  assert.deepEqual(errors,[]);assert.equal(app.windows().length,1)
+  await page.mouse.click(...coords)
  }
+ const snap=async(q,label)=>{
+  await q.waitForTimeout(780)
+  if(shots)await q.screenshot({path:require('node:path').join(shots,'glass-'+label)+'.png',timeout:8000})
+ }
+ await p.waitForTimeout(1150)
+ const level=await p.evaluate(async()=>{
+  const a=testVoice
+  await a.layer('train',.3)
+  const current=a.layers.get('train')
+  await a.layer('train',.54)
+  return [a.trainPosition(),a.layers.get('train')===current]
+ })
+ const stereo=await p.evaluate(async()=>{
+   const {departure}=await import('./rail.js')
+   const ctx=new OfflineAudioContext(2,22*24000,24000)
+   const v=departure(ctx,testVoice.buffers.get('train'),ctx.destination,()=>.5,'ambient')
+   const out=await ctx.startRendering()
+   const power=(l,r,ch)=>{const data=out.getChannelData(ch).subarray(l*24000,r*24000)
+    return +(10*Math.log10(data.reduce((v,x)=>v+x*x,0)/data.length)).toFixed(2)}
+   return [[3,6],[8,10],[12,15],[19,21]].map(([a,b])=>[power(a,b,0),power(a,b,1)])
+ })
+ console.log('stereo',stereo)
+ assert(stereo[0][0]>stereo[0][1] && stereo[2][1]>stereo[2][0] && stereo[3][0]<stereo[1][0]-12)
+ console.log('new train',level)
+ assert(level[1])
+ await p.waitForTimeout(1200)
+ const begin=await p.evaluate(()=>testVoice.trainPosition())
+ await p.evaluate(()=>testVoice.context.suspend())
+ await p.waitForTimeout(650)
+ const end=await p.evaluate(()=>testVoice.trainPosition())
+ assert(Math.abs(end-begin)<.02)
+ await p.evaluate(()=>testVoice.context.resume())
+ console.log('frozen train',begin,end)
+
+ assert.equal(await p.evaluate(()=>navigator.mediaSession.playbackState),'playing')
+ const w=await switchTo(p,'widget')
+ await w.waitForSelector('.wallpaper')
+ await snap(w,'widget')
+
+ for(const [width,height] of [[1728,515],[300,530],[236,145]]){
+  await app.evaluate(({BrowserWindow},[x,y])=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('mini.html')).setSize(x,y),[width,height])
+  await snap(w,''+width)
+ }
+ await press(w,'#mix')
+ await w.locator('#layer').evaluate(e=>{e.value=22;e.dispatchEvent(new Event('input'))})
+ await press(w,'#mix')
+ console.log('widget',await check())
+ const i=await switchTo(w,'island')
+ const stage=async name=>{
+  await i.waitForSelector('main[data-stage="'+name+'"]',{timeout:3200})
+  await snap(i,name)
+  const width={rest:144,controls:224,styles:620,level:242,switches:144}[name]
+  await i.waitForFunction(w=>document.querySelector('main').offsetWidth===w,width,{timeout:3500})
+  console.log(name,width)
+ }
+ assert.equal(await i.locator('select,#ambience,#mix').count(),0)
+ await stage('rest')
+ console.log('train on island',await p.evaluate(()=>testVoice.trainPosition()))
+ assert((await check()).same)
+
+ await press(i,'#avatar');await stage('controls')
+ await press(i,'#style');await stage('styles')
+ assert.equal(await i.locator('#styles button').count(),8)
+ await press(i,'#styles [aria-pressed=true]')
+ await i.waitForSelector('main[data-stage=controls]');assert((await check()).same)
+ await press(i,'#speaker');await stage('level')
+ await i.locator('#volume').evaluate(e=>{e.value=36;e.dispatchEvent(new Event('input'))})
+ await p.waitForFunction(()=>document.querySelector('#music-volume').value==='36')
+ await press(i,'#back')
+ if(!solo){
+  await press(i,'#style');await press(i,'#styles [data-id=winterlake]')
+  await p.waitForFunction(()=>testVoice.style==='winterlake')
+ }
+ await press(i,'#avatar')
+ await press(i,'#bands');await stage('switches')
+ await press(i,'[data-form=full]')
+ await p.waitForTimeout(550)
+ assert.equal(app.windows().length,1)
+ const second=await switchTo(p,'island')
+ await press(second,'#bands');await second.waitForTimeout(850)
+ const mini=await switchTo(second,'widget')
+ await press(mini,'[data-form=full]');await p.waitForTimeout(410)
+ assert.equal(app.windows().length,1);assert.deepEqual(errors,[])
+ console.log('returned',await check())
+}
 }

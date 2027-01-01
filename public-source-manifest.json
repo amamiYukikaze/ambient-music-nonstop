@@ -74,8 +74,8 @@
     },
     {
       "path": "builtin-ambience/manifest.json",
-      "bytes": 9618,
-      "sha256": "29699603a100c38fb04e320591ef8ff71e19d19ea4d9a82072f9e191bef18524"
+      "bytes": 10036,
+      "sha256": "ff9eccfec2367f2b1f5a9a091a6d2f629020d76d537567485e3b7aeda16fdab7"
     },
     {
       "path": "builtin-ambience/ocean.opus",
@@ -109,8 +109,8 @@
     },
     {
       "path": "builtin-ambience/train.opus",
-      "bytes": 1289198,
-      "sha256": "e5995b9b36223fd8890288787e126ca9a5253f4daee46f869efae017cb3f84fd"
+      "bytes": 709929,
+      "sha256": "bc90e04afde7038f3dad2e07506277a523d6f1030f40fbc6ac5b3e19564caf1f"
     },
     {
       "path": "builtin-ambience/wind.opus",
@@ -136,6 +136,16 @@
       "path": "desktop/diagnostics.cjs",
       "bytes": 6010,
       "sha256": "0344a6ab9b6618cb8ec823116ea70c93dfafec99c83cf7834a57324f8a78e1e5"
+    },
+    {
+      "path": "desktop/forms-preload.cjs",
+      "bytes": 288,
+      "sha256": "b4c469bccc72a4d23eb0f8d49094238141d55fc6891b5a0e6fc582f71d268f7a"
+    },
+    {
+      "path": "desktop/forms.cjs",
+      "bytes": 5430,
+      "sha256": "a0d2d79b193b90ed8a1d165bc1e62cfdc4f6c0ee4230c46578e83c82b6539c11"
     },
     {
       "path": "desktop/icon.ico",
@@ -169,13 +179,13 @@
     },
     {
       "path": "desktop/player-preload.cjs",
-      "bytes": 1818,
-      "sha256": "6ed5574c49b9ef2760585128ee6d1b350bb4ca27517a5c2635cec135fd64d26f"
+      "bytes": 2039,
+      "sha256": "36fb5ec3cae84ff99f9b085c5f5becb3d945c4b92c37a02be86745ce8248f073"
     },
     {
       "path": "desktop/player.cjs",
-      "bytes": 9929,
-      "sha256": "4c67dfc6c2ada2f0894b836745187f9de177fce4a2d54a27df4c4f957057e140"
+      "bytes": 10012,
+      "sha256": "6928d7311e92f94bfb17b3f37bc02aeaf5156e31b69a581310f1fa922e5d778c"
     },
     {
       "path": "desktop/pools.cjs",
@@ -419,13 +429,18 @@
     },
     {
       "path": "scripts/audit-windows.cjs",
-      "bytes": 3069,
-      "sha256": "438c5aef898be5260b87a1d2e0c681266b6e9cadd8e3db762682d15fabb010c1"
+      "bytes": 3237,
+      "sha256": "73a12b1580b5f9d915ec03803232010c7d6fcac015f10f7fa113fc5d1907d096"
     },
     {
       "path": "scripts/build-v2.cjs",
-      "bytes": 2281,
-      "sha256": "e92c9803558b351a3dbf2911ae0f1e139b9124ab26dcfdf1e153b608240bde8a"
+      "bytes": 2344,
+      "sha256": "42c9c79b1cbad22d2dc7472faa710bfa861be05a275d2336743ffb45568bca96"
+    },
+    {
+      "path": "scripts/form-files.cjs",
+      "bytes": 134,
+      "sha256": "f689378319a8374ee204850132ad29a459199b5cf7e60d08d2f2684eb2be8c20"
     },
     {
       "path": "scripts/freeze-windows.py",
@@ -439,8 +454,8 @@
     },
     {
       "path": "scripts/package-v2.cjs",
-      "bytes": 2370,
-      "sha256": "7f6c7e38032e8122827bc7432fe61f9d017c494bfecb8c1791c6abf3c3d96386"
+      "bytes": 2440,
+      "sha256": "9ed502c29384799043f421bf4190846c6b5ea696bcc3e4fb98caa67cc181528b"
     },
     {
       "path": "scripts/source-index.py",
@@ -489,13 +504,13 @@
     },
     {
       "path": "solo/desktop/main.cjs",
-      "bytes": 8841,
-      "sha256": "ed7796bde0d7a42a516da93747f7869bbb94a0dc3d51884f39c02f458cc0825c"
+      "bytes": 8963,
+      "sha256": "d1c3585a00ce9d9e573f4c81a6a904baefa03df3809842d7b14e3174c3730e44"
     },
     {
       "path": "solo/desktop/preload.cjs",
-      "bytes": 1302,
-      "sha256": "48ed54700d729b771390b185e8a09846d6e62d7e7a7bc8cad538a3f50e08f630"
+      "bytes": 1523,
+      "sha256": "3913ddc541b35060be6d5eef22179125bf035b53c31f04e6783b381ed8db3623"
     },
     {
       "path": "solo/desktop/runtime-device.cjs",
@@ -724,8 +739,8 @@
     },
     {
       "path": "solo/ui/app.js",
-      "bytes": 25081,
-      "sha256": "6f05b9473542523867f473e0f1e8e6e388afee54b99013f269c3b450aaea1b97"
+      "bytes": 25914,
+      "sha256": "fb175fcd03d632cedef2cf30d5c96cd6fc817b5ca9d28b0bcf9de13de7663f7d"
     },
     {
       "path": "solo/ui/assets/brand.png",
@@ -1499,8 +1514,8 @@
     },
     {
       "path": "solo/ui/audio.js",
-      "bytes": 11842,
-      "sha256": "fdf4f4c218d6519dd2e9a71569f011be808f74fc495f6de314aef512e1a58744"
+      "bytes": 12074,
+      "sha256": "2190ea8c72f35de7512f4a563a38f8def8085d1979e975764a6a8332136f5a43"
     },
     {
       "path": "solo/ui/clock.js",
@@ -1609,8 +1624,8 @@
     },
     {
       "path": "solo/ui/room-atmosphere.js",
-      "bytes": 7084,
-      "sha256": "71237ce47a60dd3d86f3154dc7cad29cfd4a6ef364741d21bcef97da7f0cc735"
+      "bytes": 7204,
+      "sha256": "90b338ceefe3b15814ce43662e7d67174dffe459255174f2e894a6fc5b0f25de"
     },
     {
       "path": "solo/ui/room-interactions.css",
@@ -1703,6 +1718,21 @@
       "sha256": "9fd520425fcf7110a90f7f595723874b3086b71211b0012cb2e8b97247b93aa0"
     },
     {
+      "path": "tests/ambience-spectrum.py",
+      "bytes": 1907,
+      "sha256": "b248cbefa863ae1ac7479923d387b049dc53ef8c927c2ad40c022c8b16a5aff3"
+    },
+    {
+      "path": "tests/forms-smoke.cjs",
+      "bytes": 6257,
+      "sha256": "c206dc6f8fb9f2e5c0fc7af3b71fb2f65dde756ed45a5a1e6098e39b83955342"
+    },
+    {
+      "path": "tests/forms.test.cjs",
+      "bytes": 3818,
+      "sha256": "d05331904218eac826c6f321dfb188b018e8b88b7c953066008f4bdee9fafacb"
+    },
+    {
       "path": "tests/solo-engine.py",
       "bytes": 4506,
       "sha256": "07f39d61274ffdb5bd2f8d40071f02e701f6e393035c787819a3109ef44ab52b"
@@ -1711,6 +1741,11 @@
       "path": "tests/solo-first.py",
       "bytes": 2299,
       "sha256": "d51a053e88f8ead35114593bc922a20b7c7ec7d439797a31f1b92b4959ad304a"
+    },
+    {
+      "path": "tests/train.test.cjs",
+      "bytes": 2082,
+      "sha256": "68fbd858348e307ff5c73f6b700062380c52abae8f124d113ac750b4713d0f68"
     },
     {
       "path": "tests/v2-cache.test.cjs",
@@ -1784,8 +1819,8 @@
     },
     {
       "path": "ui/app.js",
-      "bytes": 21710,
-      "sha256": "884bfac9f2ca0cb0d3b2417dc0c64549090ebc622d26ec23739f5a9c1fed2707"
+      "bytes": 22543,
+      "sha256": "dd3636be82a89ed7f903612342b80e5f8cc1908d4aefd7b6828e63dbda8aab89"
     },
     {
       "path": "ui/assets/brand.png",
@@ -2559,8 +2594,8 @@
     },
     {
       "path": "ui/audio.js",
-      "bytes": 13486,
-      "sha256": "f74303911290080ffb25f14bc2e0e2bef91373f8e6e8258bdfee38c55c3e2c24"
+      "bytes": 13718,
+      "sha256": "eaeffaa37c9023eebca730126e17ae647c808c881cac1b95299bb67717ef00c5"
     },
     {
       "path": "ui/cache-targets.js",
@@ -2581,6 +2616,11 @@
       "path": "ui/first-visit.js",
       "bytes": 8484,
       "sha256": "e013a02c6870d818f570933b9ea924c467c26b7e69473b5f0921a19be91a96ae"
+    },
+    {
+      "path": "ui/forms.js",
+      "bytes": 4082,
+      "sha256": "a5bc81920177376ff8bf5f86d84f929553f7feb499a14327be8c0848ce22001e"
     },
     {
       "path": "ui/framing.js",
@@ -2633,6 +2673,21 @@
       "sha256": "b6ffb7e07cfae0883a40f8bbd09874482ef3898a8e8da2624c952f135624f2d0"
     },
     {
+      "path": "ui/mini.css",
+      "bytes": 6332,
+      "sha256": "2768a1e7c8d45ad0fb2fcdafcead4a43c4da02cc7f26f012584eca74c35066de"
+    },
+    {
+      "path": "ui/mini.html",
+      "bytes": 1330,
+      "sha256": "f9996820b3c5add97f2cff475423b71bec3292e3054bcc5798484b16d8892191"
+    },
+    {
+      "path": "ui/mini.js",
+      "bytes": 7967,
+      "sha256": "a0291d9ce1cd68b313a912a65d9bd7773ba0c74e5e9c404dca7f0da42ea87c6b"
+    },
+    {
       "path": "ui/motion.js",
       "bytes": 11624,
       "sha256": "d7d8568206911bde7fb4fd1ab686badd8aa00b6be35b903d15a582d463870ba3"
@@ -2658,14 +2713,19 @@
       "sha256": "485a5fa165cfc3fdf70b0310d89dedccac70e97a40a592f87be920f1e52d3b2c"
     },
     {
+      "path": "ui/rail.js",
+      "bytes": 9605,
+      "sha256": "3006152bf4828d5bad4716859674f7604e409ef10e61ee6294b59b183b75fdbd"
+    },
+    {
       "path": "ui/remote.js",
       "bytes": 23711,
       "sha256": "6dbe8f3ac986c0184e6e9fb82a8e9255db69e2d961052f743868177f8595838a"
     },
     {
       "path": "ui/room-atmosphere.js",
-      "bytes": 7084,
-      "sha256": "71237ce47a60dd3d86f3154dc7cad29cfd4a6ef364741d21bcef97da7f0cc735"
+      "bytes": 7204,
+      "sha256": "90b338ceefe3b15814ce43662e7d67174dffe459255174f2e894a6fc5b0f25de"
     },
     {
       "path": "ui/room-interactions.css",

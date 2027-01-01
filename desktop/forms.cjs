@@ -16,7 +16,21 @@ function install(owner,ipc,file){
  const headless=app.commandLine.hasSwitch('headless')
  let mini,form='full',widget,anchor,drag,offset,span=144
  const notify=(...args)=>{if(!owner.isDestroyed())owner.webContents.send('forms:action',...args)}
+ // Scope native commands to our own windows. Do not seize global shortcuts
+ // from another app when Windows has assigned it the active media session.
+ function mediaKeys(view){
+  const commands={'media-nexttrack':'next','media-next-track':'next','media-play-pause':'toggle','media-play':'play','media-pause':'pause','media-stop':'pause'}
+  view.on('app-command',(event,key)=>{
+   if(Object.hasOwn(commands,key)){event.preventDefault();notify('media',commands[key])}
+  })
+ }
+ mediaKeys(owner)
  const display=()=>screen.getDisplayMatching(widget||owner.getBounds())
+ const hasBar=d=>d.workArea.y>d.bounds.y||d.workArea.height<d.bounds.height
+ function taskbar(){
+  const d=display()
+  return hasBar(d)?d:screen.getAllDisplays().find(hasBar)||screen.getPrimaryDisplay()
+ }
  function shape(){
   if(form!=='island'||!mini)return
   const {width,height}=mini.getBounds()
@@ -26,7 +40,7 @@ function install(owner,ipc,file){
  }
  function position(){
   if(!mini||form!=='island')return
-  const pos=dock(display(),anchor)
+  const pos=dock(taskbar(),anchor)
   offset=pos.offset
   mini.setBounds(pos.bounds)
   shape()
@@ -44,7 +58,12 @@ function install(owner,ipc,file){
   prior?.destroy()
   if(next==='full')return restore()
   const island=next==='island'
-  const d=display(),w=d.workArea
+  const d=island?taskbar():display(),w=d.workArea
+  // ScreenPad already excludes its launcher in the OS work area.
+  if(!island&&!widget){
+   const panel=screen.getAllDisplays().find(p=>Math.abs(p.bounds.width*p.scaleFactor-1920)<3&&Math.abs(p.bounds.height*p.scaleFactor-515)<3)
+   if(panel)widget={...panel.workArea}
+  }
   anchor??=w.x+Math.floor(w.width*.7)
   if(!widget||!screen.getAllDisplays().some(({bounds:b})=>widget.x>=b.x&&widget.x<b.x+b.width&&widget.y>=b.y&&widget.y<b.y+b.height))
    widget={width:460,height:304,x:w.x+w.width-484,y:w.y+w.height-328}
@@ -55,6 +74,7 @@ function install(owner,ipc,file){
    webPreferences:{preload:path.join(__dirname,'forms-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,partition:'roostone-mini'}})
   view.setAlwaysOnTop(true,island?'screen-saver':'floating')
   secureWindow(view,file)
+  mediaKeys(view)
   view.on('closed',()=>{if(view===mini){mini=null;form='full';restore()}})
   view.webContents.once('render-process-gone',()=>{if(view===mini)view.destroy()})
   view.loadFile(file).then(()=>{
@@ -71,13 +91,14 @@ function install(owner,ipc,file){
  const external=trustedHandlers(ipcMain,()=>mini,file)
  external.on('forms:control',(_,action,v,level)=>{
   if(action==='switch')return change(v)
+  if(action==='layer'&&form!=='widget')return
   if(['play','next','style','layer','volume'].includes(action))return notify(action,v,level)
   if(form!=='island')return
   if(action==='width'&&Number.isFinite(v)){span=clamp(Math.ceil(v),144,620);shape()}
   if(action==='grab')drag={x:screen.getCursorScreenPoint().x,anchor:mini.getBounds().x+offset}
   if(action==='release')drag=null
   if(action==='move'&&drag){
-   const b=display().bounds
+   const b=taskbar().bounds
    anchor=clamp(drag.anchor+screen.getCursorScreenPoint().x-drag.x,b.x,b.x+b.width-144)
    position()
   }

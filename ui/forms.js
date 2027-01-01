@@ -4,6 +4,8 @@ const glyphs={
  island:'M7 9h10a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6Z',
  play:'M7 4l12 8-12 8Z',pause:'M8 5v14M16 5v14',
  next:'M5 5l10 7-10 7ZM19 5v14',
+ speaker:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14',
+ style:'M9 17V6l11-3v11M9 17a3 3 0 1 1-3-3h3M20 14a3 3 0 1 1-3-3h3M9 10l11-3',
  mix:'M4 8h4m4 0h8M4 16h8m4 0h4M8 5v6h4V5zM12 13v6h4v-6z'
 }
 export function icon(id){
@@ -20,6 +22,41 @@ export function switches(parent,mode,go){
  }
 }
 export function linkForms(audio,read,action){
+ const media=navigator.mediaSession
+ let lastNext=-Infinity
+ function transport(command){
+  if(command==='next'){
+   if(performance.now()-lastNext<240)return
+   lastNext=performance.now()
+   document.getElementById('next').click()
+  }else if(command==='toggle'||(command==='pause'&&audio.playing)||(command==='play'&&!audio.playing)){
+   document.getElementById('play').click()
+  }
+ }
+ if(media){
+  for(const [key,command] of Object.entries({play:'play',pause:'pause',stop:'pause',nexttrack:'next'})){
+   try{media.setActionHandler(key,()=>transport(command))}catch{}
+  }
+  let title,voice
+  const sync=()=>{
+   const current=audio.current
+   const name=current?.track?.title||document.getElementById('track-title').textContent
+   if(name!==title){
+    title=name
+    media.metadata=new MediaMetadata({title:name||'栖声',artist:'Roostone'})
+   }
+   const state=audio.playing&&current?'playing':current?'paused':'none'
+   if(media.playbackState!==state)media.playbackState=state
+   const duration=current?.buffer.duration
+   if(duration>0&&Number.isFinite(duration)){
+    media.setPositionState?.({duration,playbackRate:1,position:Math.min(duration,Math.max(0,audio.elapsed()))})
+   }else if(voice)media.setPositionState?.()
+   voice=current
+  }
+  setInterval(sync,1000)
+  audio.context.addEventListener('statechange',sync)
+  sync()
+ }
  const bridge=window.playerForms
  if(!bridge)return
  const row=document.createDocumentFragment()
@@ -40,7 +77,7 @@ export function linkForms(audio,read,action){
    }
   }
   audio.analyser.getByteFrequencyData(bins)
-  bridge.frame({...s,style:audio.style,playing:audio.playing,live:!!audio.current,
+  bridge.frame({...s,trainPosition:audio.trainPosition(),style:audio.style,playing:audio.playing,live:!!audio.current,
    duration:audio.current?.buffer.duration||0,time:audio.elapsed(),
    title:document.getElementById('track-title').textContent,
    status:document.getElementById('play-status').textContent,
@@ -48,6 +85,7 @@ export function linkForms(audio,read,action){
    bands:Array.from({length:22},(_,i)=>audio.playing?bins[Math.round(2*180**(i/21))]/255:0)})
  }
  bridge.listen((key,v,n)=>{
+  if(key==='media')return transport(v)
   if(key==='form'){
    clearInterval(timer);lastScene=null
    if(v!=='full'){update();timer=setInterval(update,100)}

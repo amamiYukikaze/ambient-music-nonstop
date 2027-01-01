@@ -1,3 +1,4 @@
+import {drawRail} from './rail.js';
 import {LivingRoom} from './living.js';
 import {coverPoint} from './scenes.js';
 const palette={amber:'255,191,99',sun:'255,224,162',ice:'166,209,243',mint:'201,234,163',steam:'243,242,237',shade:'0,0,0'};
@@ -31,7 +32,7 @@ export class RoomAtmosphere{
   this.ctx.globalAlpha=1;this.ctx.globalCompositeOperation='source-over';
   this.frames++;const ms=performance.now()-start;this.totalMs+=ms;this.maxMs=Math.max(this.maxMs,ms);
  }
- paint(scene,t,opacity,w,h,art,{layers,weather}){
+ paint(scene,t,opacity,w,h,art,{layers,weather,trainPosition}){
   const foreground=.7;
   const c=this.ctx,unit=Math.max(w/1672,h/941)*1672,P=(x,y)=>coverPoint(x,y,w,h,1672,941,scene.focus),draw=(key,x,y,rx,ry,a,angle=0)=>{c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=opacity*a;c.drawImage(this.sprites[key],-rx,-ry,rx*2,ry*2);c.restore();};
   const level=id=>layers.get(id)||0;
@@ -46,6 +47,7 @@ export class RoomAtmosphere{
   c.save();c.beginPath();
   scene.opening.forEach(([x,y],i)=>i?c.lineTo(...P(x,y)):c.moveTo(...P(x,y)));
   c.closePath();c.clip();
+  drawRail(c,art,scene,trainPosition,left,top,right-left,bottom-top);
   if(sky!=='clear'){
    const rain=sky==='rain',strength=level(rain?'rain':'snow');
    c.lineCap='round';

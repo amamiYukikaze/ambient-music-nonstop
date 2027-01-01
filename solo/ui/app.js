@@ -39,7 +39,7 @@ function weather(){return resolveWeather(layers,weatherMode);}
 const audio=new RoomAudio(api,toast,()=>{if(!audio.blocked){preferences.playing=audio.playing;save();}renderPlayback();updateScene();refresh().catch(e=>toast(e.message));});
 audio.setVolume(Math.max(0,Math.min(100,Number(preferences.volume)||0))/100);
 if(preferences.style)audio.style=({bright_piano:'daily_piano',hybrid:'orchestral'})[preferences.style]||preferences.style;
-const canvas=visuals(audio,()=>({layers,weather:weatherMode,enabled:preferences.effects!==false})),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
+const canvas=visuals(audio,()=>({layers,trainPosition:audio.trainPosition(),weather:weatherMode,enabled:preferences.effects!==false})),fmt=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 export {audio,navigation,canvas as visualEngine};
 const sceneNames={beach:['沙滩','≈'],ocean:['海洋','≋'],birds:['鸟鸣','♧'],campfire:['篝火','♨'],fireplace:['壁炉','♨'],forest:['森林','♧'],rain:['屋檐大雨','☂'],stream:['溪流','⌁'],fireflies:['萤火虫','✧'],snow:['大雪','❄'],train:['火车','▣'],wind:['风声','〰'],thunder:['雷声','ϟ']};
 let miniStyles=[];
@@ -98,6 +98,7 @@ async function updateScene(force=false){
  stack.insertBefore(image,$('scene-fx'));
  image.getBoundingClientRect();
  currentScene=actual;
+ audio.railStyle=SCENES[actual].style;audio.layers.get('train')?.source.style?.(audio.railStyle);
  canvas.painting(SCENES[actual],image);
  image.classList.add('selected');
  if(last){
