@@ -9,6 +9,7 @@ import {SCENES,DEFAULT_SCENE} from './scenes.js'
 import {initializeFraming} from './framing.js'
 const $=s=>document.querySelector(s)
 const {control,listen}=window.remoteRoom
+document.getElementById('mini-ace').onclick=()=>control('ace-credit')
 const root=$('main'),fx=$('#fx'),face=$('#face'),styles=$('#styles'),sounds=$('#sounds')
 let mode,data,room,sceneKey,lastPlaying,lastList
 import {installGlassMotion,bubblePress} from './glass-motion.js'
@@ -98,7 +99,7 @@ const liquid =
     '0.5457,0.5929,0.6365,0.6767,0.7135,0.7469,0.7772,0.8046,0.8291,0.8511,' +
     '0.8707,0.8881,0.9035,0.9171,0.9291,0.9397,0.9489,0.957,0.964,0.9701,' +
     '0.9753,0.9799,0.9838,0.9872,0.99,0.9925,0.9945,0.9963,0.9977,0.999,1)'
-let shrink,cleanup,span=144,trigger
+let shrink,cleanup,span=234,trigger
 const quiet=()=>data?.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches
 const center=node=>{const r=node.getBoundingClientRect();return r.left+r.width/2}
 const leaves=el=>el.matches('button,#level')?[el]:Array.from(el.querySelectorAll('button,label'))
@@ -131,7 +132,8 @@ function morph(next,ids){
  }
  page=next;root.dataset.stage=next
  slider.inert=next!=='level';speaker.inert=next!=='controls'
- const width=root.offsetWidth
+ const width=root.offsetWidth+90
+ document.getElementById('mini-ace').style.right=(width-90)+'px'
  clearTimeout(cleanup)
  cleanup=setTimeout(()=>{
   for(const el of root.children){

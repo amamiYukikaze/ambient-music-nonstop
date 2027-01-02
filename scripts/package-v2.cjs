@@ -22,6 +22,7 @@ async function bundle(solo){
  if(!solo)require('./notices.cjs')(d)
  else{
   const back=path.join(d,'resources/backend')
+  copy('solo/desktop/ace',path.join(d,'Notices/ACE-Music'))
   copy('solo/server',path.join(back,'server'))
   copy('builtin-ambience',path.join(back,'builtin-ambience'))
   copy(path.join(dir,'package.json'),path.join(back,'package.json'))

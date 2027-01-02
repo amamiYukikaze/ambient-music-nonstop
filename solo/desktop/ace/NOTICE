@@ -1,0 +1,15 @@
+Based on ACE Music v1 Flash by TimeDomain, Inc.
+https://acemusic.ai
+https://huggingface.co/ACE-Music/ACE-Music-V1-Flash
+
+Converted for audio.cpp from upstream weights revision
+5d871e92f030e22ff9f2f8b1c61c78ffc7de6549.
+
+Modifications: weights converted to GGUF and selected tensors quantized or cast;
+decoder transposed convolutions phase-packed into ordinary convolutions;
+loop initialization and injection factors materialized for native inference;
+configuration, tokenizers and a py3langid language classifier embedded.
+The optional speculative drafter is omitted.
+
+The original model license is included in LICENSE. The py3langid classifier
+license is included in LICENSE-py3langid.

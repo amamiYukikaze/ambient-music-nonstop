@@ -10,3 +10,7 @@
 - [ACE Music](https://acemusic.ai) v1 Flash may be used by the service. No generation engine, weights or music tracks are distributed with this player. The source license does not grant model or music rights.
 
 The self-hosted AMN server is a separate distribution under AGPL-3.0-only. Its GPL-covered Mutagen integration and its own LICENSE and NOTICE.md are outside the scope of the player license.
+
+### [ACE Music](https://acemusic.ai)
+
+ACE Music v1 Flash is licensed under the ACE Music v1 Flash Community License Agreement, Copyright © 2026 TimeDomain, Inc. All Rights Reserved. The upstream code license (Apache-2.0) does not apply to model weights. No weights are included.

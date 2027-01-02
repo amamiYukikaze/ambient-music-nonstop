@@ -4,7 +4,7 @@ import {installGlassMotion} from './glass-motion.js';
 import {sharedTransport} from './shared-transport.js';
 import {roomClock} from './clock.js';
 installGlassMotion();
-document.getElementById('ace-credit').onclick=()=>window.ambient.aceMusic();
+document.querySelectorAll('#ace-credit,[data-ace]').forEach(b=>b.onclick=()=>window.ambient.aceMusic());
 import {attachHomeBrightness} from './home-brightness.js';
 
 import {firstVisit} from './first-visit.js';

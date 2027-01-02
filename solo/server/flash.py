@@ -37,7 +37,23 @@ def command(req, output):
             '--seed',str(int(req['seed'])),'--out-format','float32','--output-gain-db','-6',
             '--out',str(output),'--log']
 
+def terms_accepted():
+    import os
+    try:
+        return Path(os.environ['ROOSTONE_ACE_RECEIPT']).read_text('ascii') == 'a1a67b8bb86ac2b13a203a5029acf119c79b72f6e7c8715d848d5fe1316a4f16:' + REVISION
+    except (KeyError, OSError, UnicodeError):
+        return False
+
+
+def require_terms():
+    if not terms_accepted():
+        raise ValueError('请先阅读并接受 ACE Music 社区许可及附录 A 使用政策')
+
+
 def render(owner, req, log_path):
+    require_terms()
+    from .provisioning import check_notices
+    check_notices(Path(req['model_root']))
     from .models import MODELS
     from .qc import probe
     start=time.monotonic()

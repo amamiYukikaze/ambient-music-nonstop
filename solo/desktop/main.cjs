@@ -24,6 +24,21 @@ const dataRoot=path.resolve(process.env.AMBIENT_DATA_DIR||(
   fs.existsSync('D:/AmbMusicNonstop/library.sqlite3')?'D:/AmbMusicNonstop':
   fs.existsSync(path.join(previousData,'library.sqlite3'))?previousData:path.join(app.getPath('userData'),'data')));
 process.env.AMBIENT_DATA_DIR=dataRoot;
+const receipt=path.join(app.getPath('userData'),'ace-music.accepted');
+process.env.ROOSTONE_ACE_RECEIPT=receipt;
+const terms=fs.readFileSync(path.join(__dirname,'ace','LICENSE'));
+const digest=crypto.createHash('sha256').update(terms).digest('hex');
+const stamp=digest+':992ec990d757354e82d0854ef2a00e7950a8c6c6';
+function accepted(){try{return fs.readFileSync(receipt,'ascii')===stamp}catch{return false}}
+trustedIpc.handle('ace-terms',()=>({text:terms.toString('utf8'),accepted:accepted()}));
+trustedIpc.handle('ace-confirm',async()=>{
+ if(digest!=='a1a67b8bb86ac2b13a203a5029acf119c79b72f6e7c8715d848d5fe1316a4f16')throw Error('许可版本异常');
+ const answer=await dialog.showMessageBox(win,{type:'question',title:'ACE Music v1 Flash',message:'你是否同意社区许可协议及附录 A 可接受使用政策？',detail:'同意后可下载、校验和使用权重。已开启的自动补库和等待中的任务将可继续执行。',buttons:['暂不接受','我已阅读并同意'],defaultId:0,cancelId:0,noLink:true});
+ if(answer.response!==1)return false;
+ fs.writeFileSync(receipt+'.tmp',stamp,{mode:0o600});
+ fs.renameSync(receipt+'.tmp',receipt);
+ return accepted();
+});
 const root=runtimeRoot({packaged:app.isPackaged,localRoot,dataRoot,override:process.env.AMBIENT_RUNTIME_DIR});
 const python = path.join(root, '.venv-solo/Scripts/python.exe');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');

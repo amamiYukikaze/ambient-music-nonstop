@@ -1,13 +1,15 @@
-# 栖声 · Roostone 2.2.0 · Solo Build 109 / Window Build 107
+# 栖声 · Roostone 2.2.0 · Build 110
 
 ## Windows 播放器
 
 2.2.0 的两个附件均为 Windows x64 播放器。分翼版后端继续使用 [`Roostone-Wing-Roost-2.1.0.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.1.0/Roostone-Wing-Roost-2.1.0.zip)，已部署 Roost 2.1.0 的用户可直接沿用现有服务。
 
-- 独享版 [`Roostone-Solo-2.2.0-Build109-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build109-win32-x64.zip) 在本机运行生成和播放。
-- 分翼版窗景 [`Roostone-Wing-Window-2.2.0-Build107-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build107-win32-x64.zip) 连接自建栖所，无需在听众电脑上运行模型。
+- 独享版 [`Roostone-Solo-2.2.0-Build110-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build110-win32-x64.zip) 在本机运行生成和播放。
+- 分翼版窗景 [`Roostone-Wing-Window-2.2.0-Build110-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build110-win32-x64.zip) 连接自建栖所，无需在听众电脑上运行模型。
 
-Solo Build 109 更新了「窗边咖啡」的默认配方。电钢琴主奏，保留轻鼓和柔和的底鼓。默认 180 秒的咖啡曲入库前，程序会对原始 48 kHz WAV 按 8 秒分段筛查持续密集的打击声。需要复核的曲目不会自动入库。短暂加花不会单独导致拒收。少于 21 个完整分段的短曲不适用这项筛查，其他质检仍保留。自动检测仍可能误判。升级只迁移未改动的旧默认配方，保留自定义配方、已有曲库和播放次数。
+Solo 使用 [ACE Music](https://acemusic.ai) v1 Flash。下载或导入权重前，请在模型页阅读[社区许可与附录 A](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/24af681c6be59f85cca8213a898de2e0b854ea04/LICENSE)，自行选择是否接受。未接受时暂停生成和补库，已有音乐可继续收听。权重不随应用分发。上游代码的 Apache-2.0 不适用于模型权重。[GGUF 转换方](https://huggingface.co/audio-cpp/ACE-Music-V1-Flash-GGUF/tree/992ec990d757354e82d0854ef2a00e7950a8c6c6) 的原始许可、修改声明及补充说明位于解压后的 Notices/ACE-Music。自备权重时请保留同一版本的 LICENSE、LICENSE-py3langid、README.md 和 NOTICE。
+
+Solo 更新了「窗边咖啡」的默认配方。电钢琴主奏，保留轻鼓和柔和的底鼓。默认 180 秒的咖啡曲入库前，程序会对原始 48 kHz WAV 按 8 秒分段筛查持续密集的打击声。需要复核的曲目不会自动入库。短暂加花不会单独导致拒收。少于 21 个完整分段的短曲不适用这项筛查，其他质检仍保留。自动检测仍可能误判。升级只迁移未改动的旧默认配方，保留自定义配方、已有曲库和播放次数。
 
 在新的可写文件夹完整解压，打开对应的 `Roostone-Solo.exe` 或 `Roostone-Wing-Window.exe`。Windows 程序未签名。核对来源与 SHA-256，遇系统拦截请停止，保留系统安全保护。升级前退出旧程序并备份数据目录。用户自己的曲库、模型与账号无需随安装包转移。
 

@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('ambient', {
   chooseFolder: () => ipcRenderer.invoke('choose-folder'),
   chooseImport: kind => ipcRenderer.invoke('choose-import',kind),
   image: id => ipcRenderer.invoke('image',id),
+  aceTerms:()=>ipcRenderer.invoke('ace-terms'),
+  confirmAce:()=>ipcRenderer.invoke('ace-confirm'),
   aceMusic: () => ipcRenderer.invoke('ace-music'),
   brightness: request => ipcRenderer.invoke('brightness',request),
   claimSetupIntro: () => ipcRenderer.invoke('setup-intro'),

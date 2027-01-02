@@ -14,3 +14,11 @@
 @media(prefers-reduced-motion:reduce) {
   .home-header .brand img.brand-mark, .setup-intro img[src$="Roostone.svg"] { animation:none }
 }
+
+#ace-credit,.ace-link{font:500 14px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif;letter-spacing:normal;white-space:nowrap;color:#fff8e9;background:#172633cc;border:1px solid #ffffff38;border-radius:22px;padding:3px 10px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-app-region:no-drag}
+.ace-link+.ace-link{margin-left:8px}
+.ace-link:hover,#ace-credit:hover{background:#344958}
+.ace-terms{width:min(700px,90vw);max-height:90vh;overflow:auto;border-radius:22px;color:#fff8ee;background:#162737fa;border:1px solid #ffffff38;padding:24px;font-size:14px}
+.ace-terms::backdrop{background:#030e1bbb}
+.ace-terms pre{white-space:pre-wrap;overflow:auto;height:38vh;padding:12px;line-height:1.55;font:14px/1.55 "Segoe UI",sans-serif;user-select:text;background:#060f1b77;border-radius:12px}
+.ace-terms button.glass{padding:9px 16px}

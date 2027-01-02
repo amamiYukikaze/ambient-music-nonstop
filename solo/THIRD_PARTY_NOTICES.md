@@ -10,3 +10,8 @@
 - The public CLAP screening bank contains text-derived vectors only. No personal music collection, reference recordings, generated private library or audition audio is included.
 
 - Western typography uses [Datto D-DIN](https://github.com/amcchord/datto-d-din), Copyright 2017 Datto Inc., designed by Charles Nix / Monotype, under the **SIL Open Font License 1.1**. Unmodified regular, bold and italic WOFF2 files and original copyright/license/FONTLOG are included in `ui/assets/fonts/`. These font files retain their OFL license.
+
+### [ACE Music](https://acemusic.ai)
+
+ACE Music v1 Flash is licensed under the ACE Music v1 Flash Community License Agreement, Copyright © 2026 TimeDomain, Inc. All Rights Reserved. The upstream code license (Apache-2.0) does not apply to model weights. No weights are included.
+See Notices/ACE-Music for the community license with Exhibit A, converter NOTICE, model card, supplemental NOTICE.txt and classifier license. The GGUF converter modified the weights for audio.cpp. The app verifies the accompanying files for both downloads and local imports.

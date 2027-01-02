@@ -1,14 +1,17 @@
+import {modelTerms} from './model-terms.js';
 import {railFrame} from './rail.js'
 import {soundVolume} from './sound-volume.js';
 import {installGlassMotion} from './glass-motion.js';
 import {sharedTransport} from './shared-transport.js';
 import {roomClock} from './clock.js';
 installGlassMotion();
-document.getElementById('ace-credit').onclick=()=>window.ambient.aceMusic();
+document.querySelectorAll('#ace-credit,[data-ace]').forEach(b=>b.onclick=()=>window.ambient.aceMusic());
 import {attachHomeBrightness} from './home-brightness.js';
 import {ensureSetup} from './setup.js';
 import {registerCustomScenes} from './custom-scenes.js';
 await ensureSetup((method,path,body)=>window.ambient.request(method,path,body));
+document.querySelector('#review-ace').onclick=()=>modelTerms(true);
+if((await window.ambient.request('GET','/setup')).setup.models_verified)await modelTerms();
 import {librarySettings} from './library-settings.js';
 import {initializeFraming} from './framing.js';
 import {RoomAudio} from './audio.js';
@@ -244,8 +247,8 @@ const outputReady=outputDevices.init().catch(()=>toast('暂时无法读取音频
 $('refresh-outputs').onclick=()=>outputDevices.refresh().catch(()=>toast('暂时无法刷新输出设备，请稍后重试。'));
 window.addEventListener('pagehide',()=>outputDevices.dispose());
 export {outputDevices};
-$('generate').onclick=async()=>{try{await api('POST','/jobs',{style:audio.style,duration:state.settings.duration,count:3});toast('三段新的声音已经加入生成队列。');await refresh();}catch(e){toast(e.message);}};
-$('auto-generate').onchange=async e=>{try{await api('PATCH','/settings',{auto_generate:e.target.checked});await refresh();}catch(e){toast(e.message);e.target.checked=state.settings.auto_generate;}};
+$('generate').onclick=async()=>{try{if(!await modelTerms())return;await api('POST','/jobs',{style:audio.style,duration:state.settings.duration,count:3});toast('三段新的声音已经加入生成队列。');await refresh();}catch(e){toast(e.message);}};
+$('auto-generate').onchange=async e=>{try{if(e.target.checked&&!await modelTerms()){e.target.checked=false;return}await api('PATCH','/settings',{auto_generate:e.target.checked});await refresh();}catch(e){toast(e.message);e.target.checked=state.settings.auto_generate;}};
 $('credits-toggle').onclick=()=>{const open=$('credits-panel').classList.toggle('open');$('credits-toggle').setAttribute('aria-expanded',String(open));$('credits-panel').inert=!open;};
 function tab(id){for(const x of ['tracks','events']){const on=id===x;$(x+'-tab').setAttribute('aria-selected',String(on));$(x+'-tab').tabIndex=on?0:-1;const panel=$(x==='tracks'?'track-list':'events');panel.classList.toggle('active',on);panel.inert=!on;}}
 for(const x of ['tracks','events']){$(x+'-tab').onclick=()=>tab(x);$(x+'-tab').onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const other=x==='tracks'?'events':'tracks';tab(other);$(other+'-tab').focus();}};}

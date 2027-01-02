@@ -10,6 +10,29 @@ import os,json,hashlib
 with TemporaryDirectory() as folder:
     os.environ['AMBIENT_DATA_DIR']=folder
     from server import provisioning as p,flash,config,preferences as prefs,database as db,queue
+    # Isolated mock only. Never create a real acceptance record.
+    with patch.object(flash,'terms_accepted',return_value=False):
+        for local in [True,False]:
+            try:p.start_download([flash.ID,'Q4_0'],folder,local_only=local)
+            except ValueError as e:assert 'ACE Music' in str(e)
+            else:raise AssertionError('model access before consent')
+        try:flash.render(None,{},None)
+        except ValueError as e:assert 'ACE Music' in str(e)
+        else:raise AssertionError('render before consent')
+        with patch.object(queue,'settings',return_value={}), patch.object(queue,'rows',return_value=[]), patch.object(prefs,'read_config',return_value={'setup':{'models_verified':True}}):
+            try:queue.enqueue('lofi')
+            except ValueError as e:assert 'ACE Music' in str(e)
+            else:raise AssertionError('queue before consent')
+    import shutil
+    notices=Path(folder)/'notices'
+    shutil.copytree(repo/'solo'/'desktop'/'ace',notices)
+    p.check_notices(notices)
+    (notices/'NOTICE').write_bytes(b'invalid')
+    try:p.check_notices(notices)
+    except ValueError:pass
+    else:raise AssertionError('modified conversion notice')
+    print('offline license, conversion and pre-consent guards OK')
+    flash.terms_accepted=lambda:True
     root=Path(folder).resolve()
     assert config.DATA==root
     with patch('server.builtin_assets.repair_builtins'):db.initialize()

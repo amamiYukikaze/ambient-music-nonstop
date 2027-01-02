@@ -1,5 +1,5 @@
 // The original renderer owns all audio, storage and account IPC for its lifetime.
-const {app,BrowserWindow,ipcMain,screen}=require('electron')
+const {app,BrowserWindow,ipcMain,screen,shell}=require('electron')
 const {trustedHandlers,secureWindow}=require('./security.cjs')
 const path=require('node:path')
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
@@ -19,7 +19,7 @@ function dock(display,anchor){
  const {bounds:b,workArea:w}=display
  const top=w.y-b.y,bottom=b.y+b.height-w.y-w.height
  const height=clamp(Math.max(top,bottom),32,48)
- const width=Math.min(b.width,414)
+ const width=Math.min(b.width,504)
  // Reserve room to open leftwards even when dragged to the left edge.
  const left=clamp(anchor-width,b.x,b.x+b.width-width)
  return {bounds:{x:left,y:top>bottom?b.y:b.y+b.height-height,width,height}}
@@ -28,13 +28,13 @@ function install(owner,ipc,file){
  if(app.isPackaged){
   const {version,productName,buildNumber}=require('../package.json')
   const label=productName+' '+version+' · Build '+buildNumber
-  app.setAboutPanelOptions({applicationName:productName,applicationVersion:version,version:'Build '+buildNumber})
+  app.setAboutPanelOptions({applicationName:productName,applicationVersion:version,version:'Build '+buildNumber,credits:'ACE Music · https://acemusic.ai',website:'https://acemusic.ai'})
   owner.on('page-title-updated',event=>{event.preventDefault();owner.setTitle(label)})
   owner.setTitle(label)
  }
  const headless=app.commandLine.hasSwitch('headless')
  let tileDrag,guard,recoveredAt=0
- let tile,dockView,alone=false,widget,anchor,drag,span=144
+ let tile,dockView,alone=false,widget,anchor,drag,span=234
  const notify=(...args)=>{if(!owner.isDestroyed())owner.webContents.send('forms:action',...args)}
  // Scope native commands to our own windows. Do not seize global shortcuts
  // from another app when Windows has assigned it the active media session.
@@ -138,7 +138,7 @@ function install(owner,ipc,file){
    resizable:!island,movable:!island,maximizable:false,minimizable:false,fullscreenable:false,
    minWidth:island?1:360,minHeight:island?1:280,hasShadow:!island,skipTaskbar:island,autoHideMenuBar:true,
    webPreferences:{preload:path.join(__dirname,'forms-preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,partition:'roostone-mini'}})
-  if(island){dockView=view;span=144}else tile=view
+  if(island){dockView=view;span=234}else tile=view
   view.setAlwaysOnTop(true,island?'screen-saver':'floating')
   secureWindow(view,file)
   mediaKeys(view)
@@ -191,6 +191,7 @@ function install(owner,ipc,file){
   const external=trustedHandlers(ipcMain,()=>island?dockView:tile,file)
   external.on(island?'forms:dock':'forms:control',(_,action,v,level)=>{
    if(!(island?dockView:tile))return
+   if(action==='ace-credit'){void shell.openExternal('https://acemusic.ai');return}
    if(action==='visibility'&&typeof v==='boolean'){
     const view=island?dockView:tile
     if(!!view.occluded===!v)return
@@ -217,7 +218,7 @@ function install(owner,ipc,file){
     }
     return
    }
-   if(action==='width'&&Number.isFinite(v)){span=clamp(Math.ceil(v),144,414);shape()}
+   if(action==='width'&&Number.isFinite(v)){span=clamp(Math.ceil(v),234,504);shape()}
    if(action==='grab')drag={x:screen.getCursorScreenPoint().x,anchor}
    if(action==='release')drag=null
    if(action==='move'&&drag){

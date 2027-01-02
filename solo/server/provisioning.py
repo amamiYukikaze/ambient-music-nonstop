@@ -101,6 +101,12 @@ def _verified(path,item,progress=None):
     if progress:progress(count)
     return digest.hexdigest()==item['checksum']
 
+def check_notices(folder):
+    for name,size,checksum in CATALOG[flash.ID][2]:
+        if not _verified(folder/name,dict(size=size,checksum=checksum)):
+            raise ValueError('模型许可或转换声明缺失或已改变，请重新校验模型')
+
+
 def _download(items,directory,token):
     import requests
     from huggingface_hub import hf_hub_url
@@ -144,6 +150,7 @@ def _download(items,directory,token):
 
 @exclusive
 def start_download(variants,directory,token=None,local_only=False):
+    flash.require_terms()
     global _thread
     from .database import rows
     quantization=flash.selected(variants)
@@ -199,6 +206,7 @@ def setup_status():
 
 @exclusive
 def begin_first(library_path,weights,enabled,pins=None):
+    flash.require_terms()
     from .database import rows
     from .queue import enqueue
     from .preferences import replace_styles

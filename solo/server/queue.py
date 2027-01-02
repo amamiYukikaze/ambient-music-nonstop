@@ -35,6 +35,7 @@ def enqueue(style='lofi',duration=None):
     from .preferences import read_config
     setup=read_config()['setup']
     if not setup.get('models_verified'):raise ValueError('请先在高级设置中验证 Flash 权重')
+    flash.require_terms()
     quantization=flash.selected(setup.get('models'))
     spec=STYLE_MAP[style]; rnd=random.SystemRandom(); id=uuid.uuid4().hex
     # Cycle through all arrangements before repeating one, including across restarts.
@@ -260,7 +261,7 @@ class Producer:
                 if time.time()<self.cooldown:self.stop.wait(5);continue
                 from .preferences import read_config
                 from .provisioning import snapshot
-                if not read_config()['setup'].get('models_verified') or snapshot()['active']:
+                if not flash.terms_accepted() or not read_config()['setup'].get('models_verified') or snapshot()['active']:
                     # Preserve jobs interrupted in an earlier version until the new
                     # runtime and the selected weight have passed verification.
                     self.stop.wait(2)

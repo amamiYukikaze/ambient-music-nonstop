@@ -1,3 +1,4 @@
+import {modelTerms} from './model-terms.js';
 const id='ace-music-v1-flash';
 export function flashOptions(host,models){
  const model=models.find(m=>m.id===id);
@@ -8,7 +9,9 @@ export function flashOptions(host,models){
  const title=document.createElement('p');
  title.className='fine';
  title.textContent='ACE Music v1 Flash · '+(model.installed?'已校验 '+model.quantization:'启用前请校验权重')+'。选择模型总目录，包含 ace-music-v1-flash 和 clap 两个子目录。';
- host.append(title);
+ const credit=document.createElement('button');credit.type='button';credit.className='ace-link';credit.textContent='ACE Music';credit.onclick=()=>window.ambient.aceMusic();
+ const review=document.createElement('button');review.type='button';review.className='ace-link';review.textContent='模型许可与使用政策';review.onclick=()=>modelTerms(true);
+ host.append(credit,review,title);
  for(const q of list){
   const label=document.createElement('label'),r=document.createElement('input');
   label.className='choice';

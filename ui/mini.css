@@ -24,7 +24,7 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
 .island main{inset:0 0 auto auto;height:100vh;width:144px;gap:0;overflow:visible}
 .island #rail{transform-origin:left}
 .island main[data-stage=controls]{width:224px}
-.island main[data-stage=styles]{width:min(414px,100vw)}
+.island main[data-stage=styles]{width:min(414px,100vw - 90px)}
 .island main[data-stage=level]{width:242px}
 .island main> :not(#rail){position:absolute;visibility:hidden;pointer-events:none}
 .island main>.leaving:not(#rail){visibility:visible;pointer-events:none;z-index:-1}
@@ -118,3 +118,9 @@ output{font-variant-numeric:tabular-nums;font-size:11px;width:30px;text-align:ri
    Hover and transitions still use the original curves. */
 body:is(.widget,.island) .glass:not(:hover)::before{animation-play-state:paused}
 body.widget .clock-colon{animation-timing-function:steps(10)}
+
+#mini-ace{position:absolute;z-index:20;box-sizing:border-box;width:86px;padding:3px 4px;border-radius:22px;background:#16222cef;color:#fff8e9;border:1px solid #fff4;font:500 14px/18px "Segoe UI",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-app-region:no-drag}
+#mini-ace:hover{background:#394e60}
+.widget #mini-ace{top:15px;left:12px}
+.island #mini-ace{top:50%;translate:0 -50%;transition:right .65s cubic-bezier(.2,.84,.22,1)}
+@media(prefers-reduced-motion:reduce){.island #mini-ace{transition:none}}

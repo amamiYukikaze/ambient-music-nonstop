@@ -7,6 +7,11 @@ with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp).resolve()
     os.environ["AMBIENT_DATA_DIR"] = str(root)
     from server import database as db, config, preferences, provisioning, flash
+    with patch.object(flash,'terms_accepted',return_value=False):
+        try:provisioning.begin_first(str(root/'Library'),{},[])
+        except ValueError as e:assert 'ACE Music' in str(e)
+        else:raise AssertionError('first render before consent')
+    flash.terms_accepted=lambda:True  # This process only; no real receipt.
     assert config.DATA == root
     with patch("server.builtin_assets.repair_builtins"):
         db.initialize()

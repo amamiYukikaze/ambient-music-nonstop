@@ -1,0 +1,9 @@
+ACE Music v1 Flash is licensed under the ACE Music v1 Flash Community License Agreement, Copyright © 2026 TimeDomain, Inc. All Rights Reserved.
+
+ACE Music — https://acemusic.ai
+Community License and Acceptable Use Policy (Exhibit A): LICENSE
+Official license: https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/24af681c6be59f85cca8213a898de2e0b854ea04/LICENSE
+GGUF conversion: https://huggingface.co/audio-cpp/ACE-Music-V1-Flash-GGUF/tree/992ec990d757354e82d0854ef2a00e7950a8c6c6
+See the unmodified NOTICE and README.md for the converter's changes.
+The Apache-2.0 license for upstream code does not license the weights.
+No model weights are shipped in this application.

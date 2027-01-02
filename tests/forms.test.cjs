@@ -73,9 +73,9 @@ test('Right edge is stable through every width after dragging and switching form
  l['forms:switch']('island');await Promise.resolve()
  const edge=()=>context.last.bounds.x+context.last.shape[0].x+context.last.shape[0].width
  for(const dx of [65,-8000,8000,-500]){
-  const right=Math.max(-1920+414,Math.min(0,edge()+dx))
+  const right=Math.max(-1920+504,Math.min(0,edge()+dx))
   l['forms:dock']('grab');cursor.x+=dx;l['forms:dock']('move');l['forms:dock']('release')
-  for(const w of [144,224,414,224,242,224,144]){
+  for(const w of [234,314,504,314,332,314,234]){
    l['forms:dock']('width',w)
    assert.equal(edge(),right);assert.equal(context.last.shape[0].width,w)
   }
