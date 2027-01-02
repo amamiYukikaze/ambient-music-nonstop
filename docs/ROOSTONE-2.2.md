@@ -1,11 +1,12 @@
 # 栖声 · Roostone 2.2.0 · Build 110
 
-## Windows 播放器
+## 下载与升级
 
-2.2.0 的两个附件均为 Windows x64 播放器。分翼版后端继续使用 [`Roostone-Wing-Roost-2.1.0.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.1.0/Roostone-Wing-Roost-2.1.0.zip)，已部署 Roost 2.1.0 的用户可直接沿用现有服务。
+分翼版自建后端 **Wing Roost 2.2.0** 同步发行，协议 3 和运行代码保持不变。已部署 Roost 2.1.0 的用户无需升级后端，新装请使用 Roost 2.2.0。
 
 - 独享版 [`Roostone-Solo-2.2.0-Build110-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build110-win32-x64.zip) 在本机运行生成和播放。
 - 分翼版窗景 [`Roostone-Wing-Window-2.2.0-Build110-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build110-win32-x64.zip) 连接自建栖所，无需在听众电脑上运行模型。
+- 自建栖所 [`Roostone-Wing-Roost-2.2.0.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Roost-2.2.0.zip) 的部署步骤见包内的 `amn-server/DEPLOY.md`。
 
 Solo 使用 [ACE Music](https://acemusic.ai) v1 Flash。下载或导入权重前，请在模型页阅读[社区许可与附录 A](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/24af681c6be59f85cca8213a898de2e0b854ea04/LICENSE)，自行选择是否接受。未接受时暂停生成和补库，已有音乐可继续收听。权重不随应用分发。上游代码的 Apache-2.0 不适用于模型权重。[GGUF 转换方](https://huggingface.co/audio-cpp/ACE-Music-V1-Flash-GGUF/tree/992ec990d757354e82d0854ef2a00e7950a8c6c6) 的原始许可、修改声明及补充说明位于解压后的 Notices/ACE-Music。自备权重时请保留同一版本的 LICENSE、LICENSE-py3langid、README.md 和 NOTICE。
 
@@ -37,7 +38,7 @@ Solo 更新了「窗边咖啡」的默认配方。电钢琴主奏，保留轻鼓
 
 启用列车环境声后，每趟约 18 秒，发车间隔随机 3 至 5 分钟。列车经过时左右声像与距离随轨迹变化，间歇仅有轻风循环。录音许可和处理细节见 [环境声署名](https://github.com/amamiYukikaze/ambient-music-nonstop/blob/v2.2.0/AMBIENCE_ATTRIBUTION.md)。
 
-[Windows 2.2.0 的 SHA-256](https://github.com/amamiYukikaze/ambient-music-nonstop/blob/v2.2.0/docs/SHA256SUMS-2.2.0-windows.txt) · [Roost 2.1.0 的 SHA-256](https://github.com/amamiYukikaze/ambient-music-nonstop/blob/v2.1.0/docs/SHA256SUMS-2.1.0.txt)
+[三份安装包的 SHA-256 校验表](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/SHA256SUMS-2.2.0.txt)
 
 ## 构建记录
 
@@ -50,5 +51,8 @@ Solo 更新了「窗边咖啡」的默认配方。电钢琴主奏，保留轻鼓
 | 2.2.0 | 105 | Solo、Wing Window（贴片频谱留白与最小尺寸、逐层环境声音量、灵动岛频谱缩小退场） |
 | 2.2.0 | 106 | Solo、Wing Window（鹤标、启动字标、列车双向通行与昼夜发车间隔） |
 | 2.2.0 | 107 | Solo、Wing Window（贴片只绘制可见区域，合并雨滴绘制，隐藏窗释放动态背景，遮挡后暂停画面传输） |
+| 2.2.0 | 108 | Solo（调整窗边咖啡配方与打击乐筛查） |
+| 2.2.0 | 109 | Solo（在原始 WAV 上使用校准后的打击乐检测） |
+| 2.2.0 | 110 | Solo、Wing Window（播放器显示 ACE Music 署名，Solo 增加模型许可与使用政策确认） |
 
-窗口标题显示版本和构建号，Windows 的文件版本为 2.2.0.107。构建号独立递增，升级比较仍使用正式版本。制作下一组新成品前先将根目录 `BUILD` 加一，两端共用同一编号。用 `node scripts/audit-windows.cjs <目录>` 核对两端内容和编号后，再用 `python scripts/archive-windows.py <目录>` 归档并逐文件回读核对。已审核包沿用原字节及编号。
+窗口标题显示版本和构建号，Windows 的文件版本为 2.2.0.110。构建号独立递增，升级比较仍使用正式版本。制作下一组新成品前先将根目录 `BUILD` 加一，两端共用同一编号。用 `node scripts/audit-windows.cjs <目录>` 核对两端内容和编号后，再用 `python scripts/archive-windows.py <目录>` 归档并逐文件回读核对。已审核包沿用原字节及编号。
