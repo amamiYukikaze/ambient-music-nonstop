@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": "2.2.0",
-  "build": 108,
+  "build": 109,
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     {
       "path": "BUILD",
       "bytes": 4,
-      "sha256": "ce678067b339bdf19e0ed36e1f3a8c007439b2135a412cfda3ea1169e32dd1fc"
+      "sha256": "98ef8a73c127ede2e6548dabea6eeec13a2cdff5a905f8e68f194c5c2fb036a7"
     },
     {
       "path": "LICENSE",
@@ -36,7 +36,7 @@
     {
       "path": "README.md",
       "bytes": 6858,
-      "sha256": "bb8e6b342a1d84bd951ae3a4ab59f91f6b8962c9c79e977eb965a105534d3db7"
+      "sha256": "14223dcd641cb65a1a8d1efc1dd305461e37f758868819981835ec4577b4d280"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -240,8 +240,8 @@
     },
     {
       "path": "docs/ROOSTONE-2.2.md",
-      "bytes": 5636,
-      "sha256": "f5b45bf3bf20c79bd8af4a760220b0003ecc92e2b0c22fb0c7cebd60866b4db1"
+      "bytes": 5810,
+      "sha256": "9d1ded4678c19a5486e21c4b69923e07ca0cdb9d9a9edcd498b0021af063e9c8"
     },
     {
       "path": "docs/SHA256SUMS-2.1.0.txt",
@@ -251,7 +251,7 @@
     {
       "path": "docs/SHA256SUMS-2.2.0-windows.txt",
       "bytes": 225,
-      "sha256": "343d308966238eabe72414da0c9d989368ce174f37172f1d537d32e0d9b605e2"
+      "sha256": "0609813ac03c51443175cfb00ae421d9dd86ae2ff005c1adcdc46b66e986ffa2"
     },
     {
       "path": "docs/screenshots/roostone-solo-start.png",
@@ -595,8 +595,8 @@
     },
     {
       "path": "solo/scripts/qc_worker.py",
-      "bytes": 2538,
-      "sha256": "e2efcb008ca2ec67cd51266f9ff33bfa97407865217dde49cc8ef31658617340"
+      "bytes": 2846,
+      "sha256": "8346b7790452db741bd659ab84588c4f1c8e37f96460d0bd1e29c129f6f281ca"
     },
     {
       "path": "solo/scripts/runtime-backend.lock",
@@ -647,6 +647,11 @@
       "path": "solo/server/assets.py",
       "bytes": 4511,
       "sha256": "1941dbf2b9e50d07b8d7ab9d833580d497c1d19bc5259ec77d64a277506886cc"
+    },
+    {
+      "path": "solo/server/beats.py",
+      "bytes": 1719,
+      "sha256": "be7051bd02ae0250a2cbb5581027a7fe148715e6de58af320af495c9a68131d7"
     },
     {
       "path": "solo/server/builtin_assets.py",
@@ -730,8 +735,8 @@
     },
     {
       "path": "solo/server/rhythm.py",
-      "bytes": 3789,
-      "sha256": "2bf63f9d5a34e9372dd655049dbd426c38ad434e012b20d10a25bcb513804460"
+      "bytes": 2595,
+      "sha256": "9750423593043febf847072a149d40ccefa800bdaab154fdd12c0902c795e998"
     },
     {
       "path": "solo/server/style_qc.py",
@@ -1885,8 +1890,8 @@
     },
     {
       "path": "tests/solo-coffee.py",
-      "bytes": 2994,
-      "sha256": "4e59c80b7b121ceda549e78533d138e00a499695993c73800364027c28da4a39"
+      "bytes": 3113,
+      "sha256": "61cbc32f46bcd2176632b8221a4827febebbe45c84f793e4373d7ae89aa3307a"
     },
     {
       "path": "tests/solo-engine.py",

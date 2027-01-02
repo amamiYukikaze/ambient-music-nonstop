@@ -5,34 +5,39 @@ import json, os, sys, tempfile
 import numpy as np
 
 sys.path.insert(0,str(Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/'solo'))
-from server.rhythm import percussion_report, inspect_groove, require_groove
+import io,soundfile as sf
+from server.beats import measure, classify
+from server.rhythm import inspect_percussion, require_percussion
 from server.qc import Rejection
 
-# Deterministic non-musical test signals, never rendered or written to disk.
-rng=np.random.default_rng(108)
-bed=rng.normal(0,.01,96000)
-def block(interval,gain):
-    x=bed.copy()
-    for k in range(600,len(x)-1200,interval):
-        t=np.arange(1200)/12000
-        x[k:k+1200]+=.4*np.exp(-35*t)*np.sin(2*np.pi*64*t)
-        x[k:k+1200]+=gain*rng.normal(size=1200)*np.exp(-70*t)
-    return x
+rng=np.random.default_rng(63)
+for label,freq,level,expect in [('low-only',4,0,'clear'),('soft-taps',1.5,.014,'clear'),('continuous-bursts',5,.17,'review'),('short-fill',5,.17,'clear')]:
+ a=rng.normal(0,.0001,180*48000).astype('f')
+ for i in range(5000,len(a)-8000,24000):
+  t=np.arange(8000)/48000
+  a[i:i+8000]+=.3*np.sin(2*np.pi*68*t)*np.exp(-32*t)
+ for i in range(6000,(180 if label!='short-fill' else 14)*48000-3200,int(48000/freq)):
+  a[i:i+3200]+=level*rng.normal(size=3200)*np.exp(-np.arange(3200)/790)
+ b=io.BytesIO();sf.write(b,a,48000,format='WAV');b.seek(0)
+ v=inspect_percussion(b);print(label,v['decision'],len(v['busy_s']),v['hits_s'],v['strong_s'])
+ assert v['decision']==expect
+ b.seek(0)
+ assert v==classify(measure(b))
+ try:require_percussion(v)
+ except Rejection:assert expect=='review'
+ else:assert expect=='clear'
 
-normal=block(4900,.034)
-dense=block(2000,.21)
-for frame in [normal,block(2000,0),block(2000,.003),block(6000,.21)]:
-    assert not percussion_report(np.tile(frame,3))['rejected']
-for n,expected in [(10,False),(19,True)]:
-    x=np.concatenate([dense]*n+[normal]*(22-n))
-    r=percussion_report(x)
-    assert r['dense_windows']==n and r['rejected']==expected,r
-    print('synthetic',n,r['windows'],expected)
-    with patch('server.rhythm.decode',return_value=x[:,None]):
-        report=inspect_groove('unused',None)
-        try:require_groove(report)
-        except Rejection as e:assert expected and 'dominant_percussion' in str(e)
-        else:assert not expected
+
+b=io.BytesIO()
+sf.write(b,a[:30*48000],48000,format='WAV')
+b.seek(0)
+assert inspect_percussion(b)['decision']=='out_of_scope'
+b=io.BytesIO()
+sf.write(b,a,44100,format='WAV')
+b.seek(0)
+try:inspect_percussion(b)
+except ValueError:pass
+else:raise AssertionError('wrong sample rate')
 
 with tempfile.TemporaryDirectory() as profile:
     os.environ['AMBIENT_DATA_DIR']=profile

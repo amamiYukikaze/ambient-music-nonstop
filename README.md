@@ -17,13 +17,13 @@
 
 ## 我该下哪个？
 
-[2.2.0 · Solo Build 108 / Window Build 107 发行版](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/tag/v2.2.0) 提供 **Solo** 和 **Wing Window** 两个 Windows 播放器。两者都能在完整窗口、悬浮小窗和任务栏灵动岛之间切换，音乐进度和音量保持同步。详见[新版操作与升级说明](docs/ROOSTONE-2.2.md)。
+[2.2.0 · Solo Build 109 / Window Build 107 发行版](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/tag/v2.2.0) 提供 **Solo** 和 **Wing Window** 两个 Windows 播放器。两者都能在完整窗口、悬浮小窗和任务栏灵动岛之间切换，音乐进度和音量保持同步。详见[新版操作与升级说明](docs/ROOSTONE-2.2.md)。
 
 分翼版的自建后端 **Wing Roost** 继续使用兼容的 [2.1.0 版本](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/tag/v2.1.0)。已部署 Roost 2.1.0 的用户只需更新 Window。
 
 | 使用方式 | 下载文件 | 运行位置 |
 | --- | --- | --- |
-| 独享版 · Solo，本机生成和播放 | [`Roostone-Solo-2.2.0-Build108-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build108-win32-x64.zip) | 有兼容 NVIDIA 显卡的 Windows x64 电脑 |
+| 独享版 · Solo，本机生成和播放 | [`Roostone-Solo-2.2.0-Build109-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build109-win32-x64.zip) | 有兼容 NVIDIA 显卡的 Windows x64 电脑 |
 | 分翼版 · 窗景 Window，只负责收听 | [`Roostone-Wing-Window-2.2.0-Build107-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build107-win32-x64.zip) | Windows x64，无需模型和生成显卡 |
 | 分翼版 · 栖所 Roost，管理自建曲库和账号 | [`Roostone-Wing-Roost-2.1.0.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.1.0/Roostone-Wing-Roost-2.1.0.zip) | 自建服务主机，另备有权提供的音频 |
 
