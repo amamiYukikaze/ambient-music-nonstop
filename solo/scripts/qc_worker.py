@@ -30,9 +30,9 @@ try:
         meta['tonality']=report
         (out/'tonality-report.json').write_text(json.dumps(report,indent=2),encoding='utf8')
         require_tonality(report)
-    if request['style']=='lofi' and request.get('bpm'):
+    if request['style']=='lofi':
         from server.rhythm import inspect_groove, require_groove
-        meta['groove']=inspect_groove(out/archive_file,request['bpm'])
+        meta['groove']=inspect_groove(out/archive_file,request.get('bpm'))
         require_groove(meta['groove'])
     vector.tofile(out/'embedding.bin')
     signature.tofile(out/'fingerprint.bin')

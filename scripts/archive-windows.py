@@ -9,7 +9,7 @@ build=int(Path('BUILD').read_text())
 assert build>=101 and all(x.isdecimal() for x in version.split('.'))
 assert not (root/'SHA256SUMS.txt').exists()
 lines=[]
-for name in ['Roostone-Wing-Window','Roostone-Solo']:
+for name in (['Roostone-Solo'] if sys.argv[2:]==['--solo'] else ['Roostone-Wing-Window','Roostone-Solo']):
  folder=root/(name+'-win32-x64')
  out=root/(f'{name}-{version}-Build{build}-win32-x64.zip')
  files=sorted(x for x in folder.rglob('*') if x.is_file())

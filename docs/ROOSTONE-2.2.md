@@ -1,11 +1,13 @@
-# 栖声 · Roostone 2.2.0 · Build 107
+# 栖声 · Roostone 2.2.0 · Solo Build 108 / Window Build 107
 
 ## Windows 播放器
 
 2.2.0 的两个附件均为 Windows x64 播放器。分翼版后端继续使用 [`Roostone-Wing-Roost-2.1.0.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.1.0/Roostone-Wing-Roost-2.1.0.zip)，已部署 Roost 2.1.0 的用户可直接沿用现有服务。
 
-- 独享版 [`Roostone-Solo-2.2.0-Build107-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build107-win32-x64.zip) 在本机运行生成和播放。
+- 独享版 [`Roostone-Solo-2.2.0-Build108-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Solo-2.2.0-Build108-win32-x64.zip) 在本机运行生成和播放。
 - 分翼版窗景 [`Roostone-Wing-Window-2.2.0-Build107-win32-x64.zip`](https://github.com/amamiYukikaze/ambient-music-nonstop/releases/download/v2.2.0/Roostone-Wing-Window-2.2.0-Build107-win32-x64.zip) 连接自建栖所，无需在听众电脑上运行模型。
+
+Solo Build 108 更新了「窗边咖啡」的默认配方。电钢琴主奏，保留轻鼓和柔和的底鼓。新曲入库前会按 8 秒分段筛查持续密集的打击声，短暂加花不会单独导致拒收。自动检测仍可能误判。升级只迁移未改动的旧默认配方，保留自定义配方、已有曲库和播放次数。
 
 在新的可写文件夹完整解压，打开对应的 `Roostone-Solo.exe` 或 `Roostone-Wing-Window.exe`。Windows 程序未签名。核对来源与 SHA-256，遇系统拦截请停止，保留系统安全保护。升级前退出旧程序并备份数据目录。用户自己的曲库、模型与账号无需随安装包转移。
 

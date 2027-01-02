@@ -10,7 +10,7 @@ function check(name,b){
  if(/\.(?:json|js|cjs|py|ps1|css|html|md|txt)$/i.test(name))assert(!secret.test(b.toString('utf8')),name)
  if(/\.opus$/i.test(name))assert.equal(digest(b),sounds.find(x=>x.file===path.basename(name))?.sha256,name)
 }
-for(const solo of [true,false]){
+for(const solo of process.argv[3]==='--solo'?[true]:[true,false]){
  const name=solo?'Roostone-Solo':'Roostone-Wing-Window'
  const root=path.resolve(process.argv[2]||'dist',name+'-win32-x64'),arc=path.join(root,'resources/app.asar')
  const files=asar.listPackage(arc).map(n=>n.replaceAll('\\','/').replace(/^\//,'')).filter(n=>!asar.statFile(arc,path.normalize(n)).files)

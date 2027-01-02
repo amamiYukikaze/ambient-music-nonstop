@@ -8,7 +8,7 @@
       70,
       82
     ],
-    "prompt_revision": "roostone-flash-2.1.0-r1",
+    "prompt_revision": "roostone-flash-2.2.0-coffee-r2",
     "instruments": [
       "warm Rhodes",
       "muted guitar",
@@ -21,9 +21,9 @@
       "easygoing"
     ],
     "prompts": [
-      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano and gentle brushed drums. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
-      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano and gentle brushed drums. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
-      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano and gentle brushed drums. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
+      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano carrying the melody over soft sustained chords, mellow cafe chill beats with a quiet rounded kick and sparse brushed taps tucked behind the keys, wide gaps between hits. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano carrying the melody over soft sustained chords, mellow cafe chill beats with a quiet rounded kick and sparse brushed taps tucked behind the keys, wide gaps between hits. A descending bass figure with staggered short replies. No vocals, references or borrowed themes.",
+      "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano carrying the melody over soft sustained chords, mellow cafe chill beats with a quiet rounded kick and sparse brushed taps tucked behind the keys, wide gaps between hits. A patient opening, a luminous middle passage and a soft decrescendo. No vocals, references or borrowed themes."
     ],
     "lm_enabled": false,
     "timesignature": "4",
@@ -36,7 +36,7 @@
       "preserve_edges": true
     },
     "tonal_policy": "major-v6",
-    "prompt": "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano and gentle brushed drums. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
+    "prompt": "Original instrumental composition in {key} at {bpm} BPM with warm muted electric piano carrying the melody over soft sustained chords, mellow cafe chill beats with a quiet rounded kick and sparse brushed taps tucked behind the keys, wide gaps between hits. A gentle rising phrase gives way to a quiet still ending. No vocals, references or borrowed themes.",
     "negative_prompt": "",
     "keys": [
       "C Major",

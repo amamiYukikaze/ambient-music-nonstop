@@ -114,6 +114,12 @@ def _migrate_solo(document,raw):
     defaults={s['id']:s for s in _bundled_styles}
     updates=[s for s in styles if isinstance(s,dict) and isinstance(s.get('id'),str) and
              s['id'] in defaults and _V15_RECIPES.get(s['id'])==_recipe_hash(s)] if isinstance(styles,list) else []
+    # Upgrade only a pristine shipped coffee recipe; leave user edits intact.
+    if isinstance(styles,list):
+        updates.extend(s for s in styles if isinstance(s,dict) and s.get('id')=='lofi'
+                       and s.get('prompt_revision')=='roostone-flash-2.1.0-r1'
+                       and s.get('model_variant')==flash.ID
+                       and _recipe_hash(s)=='222953311a22d325fbfd4964f849a1d2a9c69947439bba540a205d42e223cbe5')
     if not (obsolete or prior or updates):return
     backup=CONFIG_FILE.with_name('config.before-solo-'+hashlib.sha256(raw).hexdigest()[:16]+'.json')
     if not backup.exists():

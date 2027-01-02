@@ -35,11 +35,48 @@ def pulse_report(flux, bpm):
                 method='10 s onset autocorrelation, 4 s hop; tempo estimates may have metrical ambiguity')
 
 
+def percussion_report(signal):
+    """Solo heuristic, mono 12 kHz. Count persistent, prominent broadband attacks.
+    Ignore sub-bass in the onset detector; a kick by itself is not excessive.
+    """
+    n=8*12000
+    window=np.hanning(480).astype(np.float32)
+    counts=[]
+    for start in range(0,len(signal)-n+1,n):
+        audio=signal[start:start+n]
+        frames=np.lib.stride_tricks.sliding_window_view(audio,480)[::120]
+        power=np.abs(np.fft.rfft(frames*window))**2
+        # 25 Hz bins. Require simultaneous low-mid and upper transients,
+        # strong relative to the entire mix, not merely an audible hi-hat.
+        mid=power[:,8:64].sum(axis=1)
+        high=power[:,64:220].sum(axis=1)
+        mix=power[:,1:].sum(axis=1)
+        floor=max(float(np.mean(mix)),1e-10)
+        def attacks(band,level):
+            before=np.median(np.lib.stride_tricks.sliding_window_view(band,6)[:-2],axis=1)
+            return (band[7:]>4*before)&(band[7:]>level*floor)
+        peaks=np.flatnonzero(attacks(mid,.12)&attacks(high,.06))
+        # Cluster adjacent attack frames and flams.
+        counts.append(int(np.count_nonzero(np.diff(peaks,prepend=-100)>=9)))
+    dense=sum(c>=32 for c in counts)
+    return dict(method='solo-broadband-v1',window_seconds=8,windows=len(counts),
+                dense_windows=dense,attacks=counts,
+                rejected=len(counts)>=3 and 3*dense>=2*len(counts))
+
+
 def inspect_groove(path,bpm):
-    import librosa
     signal=decode(path,12000,channels=1).ravel()
-    flux=librosa.onset.onset_strength(y=signal,sr=12000,hop_length=120,n_fft=1024)
-    return pulse_report(flux,bpm)
+    report={}
+    if bpm:
+        import librosa
+        flux=librosa.onset.onset_strength(y=signal,sr=12000,hop_length=120,n_fft=1024)
+        report=pulse_report(flux,bpm)
+    percussion=percussion_report(signal)
+    report['percussion']=percussion
+    if percussion['rejected'] and not report.get('rejected'):
+        report.update(rejected=True,reason='dominant_percussion')
+    report.setdefault('rejected',False)
+    return report
 
 
 def require_groove(report):
